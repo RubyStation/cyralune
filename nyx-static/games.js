@@ -4,17 +4,17 @@
 const GAMES = [
   {id:'2048', name:'2048', category:'Puzzle', description:'Join matching tiles and reach 2048.', cover:'./games/2048/meta/apple-touch-icon.png', playUrl:'./games/2048/index.html'},
   {id:'snowrider3d', name:'Snow Rider 3D', category:'Arcade', description:'A downhill winter arcade favorite.', playUrl:'./games/snowrider3d/index.html?v=20261201-3'},
-  {id:'polytrack', name:'PolyTrack', category:'Driving', description:'Minimal racing, sharp turns, and time trials.'},
+  {id:'polytrack', name:'PolyTrack', category:'Driving', description:'Minimal racing, sharp turns, and time trials.', playUrl:'./games/polytrack/index.html'},
   {id:'geometrydash', name:'Geometry Dash', category:'Arcade', description:'A fast-paced rhythm platforming favorite.'},
-  {id:'subwaysurfers', name:'Subway Surfers', category:'Arcade', description:'The classic endless-running adventure.'},
+  {id:'subwaysurfers', name:'Subway Surfers', category:'Arcade', description:'The classic endless-running adventure.', playUrl:'./games/subwaysurfers/index.html'},
   {id:'cookieclicker', name:'Cookie Clicker', category:'Other', description:'The original incremental clicking phenomenon.'},
-  {id:'crossyroad', name:'Crossy Road', category:'Arcade', description:'Hop through traffic in this arcade classic.'},
+  {id:'crossyroad', name:'Crossy Road', category:'Arcade', description:'Hop through traffic in this arcade classic.', playUrl:'./games/crossyroad/index.html'},
   {id:'run3', name:'Run 3', category:'Platformer', description:'Run and jump through twisting space tunnels.'},
-  {id:'driftboss', name:'Drift Boss', category:'Driving', description:'Precision drifts on a winding track.'},
+  {id:'driftboss', name:'Drift Boss', category:'Driving', description:'Precision drifts on a winding track.', playUrl:'./games/driftboss/index.html'},
   {id:'stickmanhook', name:'Stickman Hook', category:'Platformer', description:'Swing across obstacles and keep your momentum.', playUrl:'./games/stickmanhook/index.html'},
   {id:'basketrandom', name:'Basket Random', category:'Sports', description:'Chaotic, playful basketball challenges.', playUrl:'./games/basketrandom/index.html'},
   {id:'soccerrandom', name:'Soccer Random', category:'Sports', description:'Quick matches with unpredictable physics.', playUrl:'./games/soccerrandom/index.html'},
-  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.'}
+  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'}
 ];
 
 const $ = selector => document.querySelector(selector);
