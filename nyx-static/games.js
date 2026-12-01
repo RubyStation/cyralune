@@ -14,7 +14,8 @@ const GAMES = [
   {id:'stickmanhook', name:'Stickman Hook', category:'Platformer', description:'Swing across obstacles and keep your momentum.', playUrl:'./games/stickmanhook/index.html'},
   {id:'basketrandom', name:'Basket Random', category:'Sports', description:'Chaotic, playful basketball challenges.', playUrl:'./games/basketrandom/index.html'},
   {id:'soccerrandom', name:'Soccer Random', category:'Sports', description:'Quick matches with unpredictable physics.', playUrl:'./games/soccerrandom/index.html'},
-  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'}
+  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'},
+  {id:'krillion', name:'Krillion', category:'Puzzle', description:'Daily trivia: find an uncommon correct answer and dive deeper.', cover:'./assets/games/krillion.svg', externalUrl:'https://krillion.io/'}
 ];
 
 const $ = selector => document.querySelector(selector);
@@ -55,7 +56,7 @@ function gameCard(game) {
   button.type = 'button';
   button.className = 'game-cover-card';
   button.dataset.gameId = game.id;
-  button.setAttribute('aria-label', `View ${game.name}${game.playUrl ? ' game' : ' artwork'}`);
+  button.setAttribute('aria-label', `View ${game.name}${(game.playUrl || game.externalUrl) ? ' game' : ' artwork'}`);
 
   const artwork = document.createElement('span');
   artwork.className = 'game-cover-artwork';
@@ -88,12 +89,18 @@ function gameCard(game) {
     $('#game-preview-image').alt = `${game.name} game cover`;
     $('#game-preview-title').textContent = game.name;
     $('#game-preview-description').textContent = game.description;
-    $('#game-preview-kicker').textContent = game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
-    $('#game-preview-note').textContent = game.id === 'snowrider3d'
+    $('#game-preview-kicker').textContent = game.externalUrl ? 'OFFICIAL WEBSITE' : game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
+    $('#game-preview-note').textContent = game.externalUrl
+      ? 'Opens the official Krillion website in a new tab. Daily questions and scores are managed by its developer.'
+      : game.id === 'snowrider3d'
       ? 'Snow Rider runs on Cryalune using local Unity game files. The first launch can take a little longer. Use the X in the top-right corner to return here.'
       : game.playUrl
         ? 'Play right here in Cryalune. Select the X in the top-right corner of the game to return to this screen.'
         : 'Gameplay is coming later. This preview shows the original game cover without changing the artwork.';
+    const external = $('#game-preview-external');
+    external.hidden = !game.externalUrl;
+    if (game.externalUrl) external.href = game.externalUrl;
+    else external.removeAttribute('href');
     $('#game-preview-test').hidden = !game.playUrl;
     $('#game-preview-test').textContent = 'Play';
     modal.showModal();
