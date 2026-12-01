@@ -47,6 +47,24 @@ test('2048 has a local game player without changing the Chrome New Tab favicon',
   for (const file of src) assert.ok(existsSync(new URL(`../nyx-static/games/2048/${file}`, import.meta.url)), `Missing 2048 asset ${file}`);
 });
 
+test('Snow Rider uses the shared full-tab player with an explicit WebGL test state', () => {
+  const snowPage = readFileSync(new URL('../nyx-static/games/snowrider3d/index.html', import.meta.url), 'utf8');
+  const boot = readFileSync(new URL('../nyx-static/games/snowrider3d/boot.js', import.meta.url), 'utf8');
+  assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html', testMode:true/);
+  assert.match(games, /game\.testMode \? 'Test Snow Rider 3D' : 'Play'/);
+  assert.match(games, /window\.addEventListener\('message'/);
+  assert.match(games, /event\.origin !== location\.origin \|\| event\.source !== frame\.contentWindow/);
+  assert.match(snowPage, /id="gameContainer"/);
+  assert.match(snowPage, /id="retry"/);
+  assert.match(boot, /SnowRider3D-gd-1\.json/);
+  assert.match(boot, /Build\/UnityLoader\.js/);
+  assert.match(boot, /cryalune-game-status/);
+  assert.match(boot, /getContext\('webgl2'\)/);
+  assert.match(boot, /getContext\('webgl'\)/);
+  assert.match(boot, /which are unavailable in this browser/);
+  assert.doesNotMatch(snowPage, /googletagmanager|storage\/js\/cloak/);
+});
+
 test('Play fills the browser tab and exit returns to the same game preview', () => {
   assert.match(theme, /\.game-player-dialog\s*\{[^}]*position:fixed;inset:0/);
   assert.match(theme, /\.game-player-dialog\s*\{[^}]*width:100vw;height:100dvh/);

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c1017">
+  <title>Snow Rider 3D — Cryalune</title>
+  <style>
+    * { box-sizing:border-box }
+    html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#0c1017;color:#edf1f6;font-family:system-ui,sans-serif }
+    #gameContainer { width:100%;height:100%;position:relative;touch-action:none }
+    #loading { position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;
+      background:radial-gradient(ellipse at center,#222f40,#0b1018 75%);text-align:center }
+    #loading[hidden] { display:none }
+    .loading-card { width:min(390px,100%);padding:30px 24px;border-radius:18px;background:#111923;
+      border:1px solid #ffffff2c;box-shadow:0 18px 55px #0007 }
+    h1 { font-size:clamp(23px,5vw,34px);margin:0 0 10px;font-weight:650 }
+    p { font-size:15px;line-height:1.55;color:#c4ccd7;margin:0 0 15px }
+    progress { display:block;width:100%;height:9px;margin:17px 0 8px;accent-color:#d3d9e3 }
+    progress[hidden] { display:none }
+    #details { font-size:13px;color:#abb5c2;margin:0 }
+    #retry { display:block;width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;
+      color:#131820;background:#e2e6ec;font:650 15px system-ui,sans-serif;cursor:pointer }
+    #retry[hidden] { display:none }
+  </style>
+</head>
+<body>
+  <div id="gameContainer" aria-label="Snow Rider 3D game"></div>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="loading-card">
+      <h1>Snow Rider 3D</h1>
+      <p id="message">Downloading the Unity game engine. The first load may take a little while.</p>
+      <progress id="progress" max="100" value="0"></progress>
+      <p id="details">Preparing game files…</p>
+      <button id="retry" type="button" hidden>Try again</button>
+    </div>
+  </div>
+  <script src="./boot.js"></script>
+</body>
+</html>

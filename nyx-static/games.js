@@ -1,8 +1,9 @@
 // Game artwork is saved locally from PeteZah's public game-cover collection.
-// 2048 is playable locally. Other covers remain artwork previews until tested.
+// 2048 is playable locally. Snow Rider 3D is an experimental WebGL game test;
+// other covers remain previews until their gameplay files are verified.
 const GAMES = [
   {id:'2048', name:'2048', category:'Puzzle', description:'Join matching tiles and reach 2048.', cover:'./games/2048/meta/apple-touch-icon.png', playUrl:'./games/2048/index.html'},
-  {id:'snowrider3d', name:'Snow Rider 3D', category:'Arcade', description:'A downhill winter arcade favorite.'},
+  {id:'snowrider3d', name:'Snow Rider 3D', category:'Arcade', description:'A downhill winter arcade favorite.', playUrl:'./games/snowrider3d/index.html', testMode:true},
   {id:'polytrack', name:'PolyTrack', category:'Driving', description:'Minimal racing, sharp turns, and time trials.'},
   {id:'geometrydash', name:'Geometry Dash', category:'Arcade', description:'A fast-paced rhythm platforming favorite.'},
   {id:'subwaysurfers', name:'Subway Surfers', category:'Arcade', description:'The classic endless-running adventure.'},
@@ -85,11 +86,14 @@ function gameCard(game) {
     $('#game-preview-image').alt = `${game.name} game cover`;
     $('#game-preview-title').textContent = game.name;
     $('#game-preview-description').textContent = game.description;
-    $('#game-preview-kicker').textContent = game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
-    $('#game-preview-note').textContent = game.playUrl
-      ? 'Play right here in Cryalune. Select the X in the top-right corner of the game to return to this screen.'
-      : 'Gameplay is coming later. This preview shows the original game cover without changing the artwork.';
+    $('#game-preview-kicker').textContent = game.testMode ? 'GAMEPLAY TEST' : game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
+    $('#game-preview-note').textContent = game.testMode
+      ? 'Snow Rider uses a larger Unity download. Test whether it loads on your Chromebook. Use the X in the top-right corner to return here.'
+      : game.playUrl
+        ? 'Play right here in Cryalune. Select the X in the top-right corner of the game to return to this screen.'
+        : 'Gameplay is coming later. This preview shows the original game cover without changing the artwork.';
     $('#game-preview-test').hidden = !game.playUrl;
+    $('#game-preview-test').textContent = game.testMode ? 'Test Snow Rider 3D' : 'Play';
     modal.showModal();
   });
   return button;
@@ -139,12 +143,20 @@ frame.addEventListener('load', () => {
         gameStatus.textContent = 'The game did not initialize. Close and select Play to try again.';
         return;
       }
-      gameStatus.textContent = `${selectedGame.name} loaded. Use the arrow keys or swipe to move tiles.`;
+      gameStatus.textContent = selectedGame.testMode
+        ? `${selectedGame.name} page opened. The game engine is still loading.`
+        : `${selectedGame.name} loaded. Use the arrow keys or swipe to move tiles.`;
       frame.contentWindow.focus();
     } catch {
       gameStatus.textContent = 'The game opened. Check whether the tiles respond to your controls.';
     }
   }, 350);
+});
+
+window.addEventListener('message', event => {
+  if (!player.open || event.origin !== location.origin || event.source !== frame.contentWindow) return;
+  if (event.data?.type !== 'cryalune-game-status' || event.data.game !== selectedGame?.id) return;
+  if (event.data.status === 'ready' || event.data.status === 'error') gameStatus.textContent = event.data.text;
 });
 
 $('#game-close').addEventListener('click', () => player.close());
