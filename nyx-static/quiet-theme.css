@@ -889,3 +889,16 @@ html.low-data-mode .game-cover-artwork img {display:none}
 .cr-changelog .cr-change-more[open] {display:flex;flex-direction:column;gap:24px}
 .cr-changelog .cr-change-more[open] > summary {order:2}
 .cr-changelog .cr-change-more[open] > .cr-change-archive {order:1;margin-top:0}
+
+/* Motion-only refinement: no changes to layout, artwork or colors. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.low-data-mode) .view:not([hidden]) {animation:cr-motion-enter .42s cubic-bezier(.22,1,.36,1) both}
+  html:not(.low-data-mode) [data-video-pane]:not([hidden]) {animation:cr-motion-enter .32s cubic-bezier(.22,1,.36,1) both}
+  html:not(.low-data-mode) #nav a {transition:color .24s ease,background-color .24s ease,transform .25s cubic-bezier(.22,1,.36,1)}
+  html:not(.low-data-mode) #nav a:active {transform:scale(.96)}
+  html:not(.low-data-mode) #nav::before {transition:transform .48s cubic-bezier(.22,1,.36,1)}
+  html:not(.low-data-mode) .cr-change-more[open] > .cr-change-archive {animation:cr-motion-enter .36s cubic-bezier(.22,1,.36,1) both}
+  html:not(.low-data-mode) .cr-change-more summary svg {transition:transform .28s ease}
+  html:not(.low-data-mode) .button:active,html:not(.low-data-mode) .video-tab:active {scale:.98}
+  @keyframes cr-motion-enter {from {opacity:0;translate:0 7px} to {opacity:1;translate:0 0}}
+}
