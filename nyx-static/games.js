@@ -20,10 +20,10 @@ const GAMES = [
 const $ = selector => document.querySelector(selector);
 const search = $('#games-query');
 const grid = $('#games-grid');
+const filters = $('#games-filters');
 const modal = $('#game-preview-dialog');
-const categories = ['Arcade', 'Driving', 'Platformer', 'Sports', 'Puzzle', 'Other'];
-const gamesView = document.querySelector('[data-view="games"]');
-const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const categories = ['All', 'Arcade', 'Driving', 'Platformer', 'Sports', 'Puzzle', 'Other'];
+let category = 'All';
 let lastTrigger = null;
 const player = $('#game-player-dialog');
 const frame = $('#game-frame');
@@ -32,6 +32,22 @@ let selectedGame = null;
 
 function gameArtwork(game) {
   return game.cover || `./assets/games/${game.id}.png`;
+}
+
+function renderFilters() {
+  filters.replaceChildren(...categories.map(name => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `games-filter${category === name ? ' active' : ''}`;
+    button.textContent = name;
+    button.setAttribute('aria-pressed', String(category === name));
+    button.addEventListener('click', () => {
+      category = name;
+      renderFilters();
+      renderGames();
+    });
+    return button;
+  }));
 }
 
 function gameCard(game) {
@@ -86,36 +102,15 @@ function gameCard(game) {
 }
 
 function renderGames() {
+  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const words = normalize(search.value).split(' ').filter(Boolean);
-  const matching = GAMES.filter(game => {
-    const haystack = normalize(`${game.name} ${game.category} ${game.description}`);
-    return words.every(word => haystack.includes(word));
-  });
-  const shelves = categories.map(category => {
-    const items = matching.filter(game => game.category === category);
-    if (!items.length) return null;
-    const section = document.createElement('section');
-    section.className = 'game-shelf';
-    const header = document.createElement('div');
-    header.className = 'game-shelf-heading';
-    const heading = document.createElement('h2');
-    heading.id = 'game-genre-' + category.toLowerCase();
-    heading.textContent = category === 'Driving' ? 'Racing & Driving' : category;
-    section.setAttribute('aria-labelledby', heading.id);
-    const count = document.createElement('span');
-    count.textContent = `${items.length} game${items.length === 1 ? '' : 's'}`;
-    header.append(heading, count);
-    const cards = document.createElement('div');
-    cards.className = 'games-grid';
-    cards.append(...items.map(gameCard));
-    section.append(header, cards);
-    return section;
-  }).filter(Boolean);
-  grid.replaceChildren(...shelves);
+  const matching = GAMES.filter(game =>
+    (words.length > 0 || category === 'All' || category === game.category) &&
+    words.every(word => normalize(`${game.name} ${game.category} ${game.description}`).includes(word))
+  );
+  grid.replaceChildren(...matching.map(gameCard));
   $('#games-count').textContent = `${matching.length} of ${GAMES.length} games`;
   $('#games-empty').hidden = matching.length !== 0;
-  const playable = GAMES.filter(game => game.playUrl).length;
-  $('#games-availability').textContent = `${playable} PLAYABLE GAMES · ${GAMES.length - playable} PREVIEWS`;
 }
 
 search.addEventListener('input', renderGames);
@@ -179,11 +174,12 @@ player.addEventListener('close', () => {
   }
 });
 
-// Do not create game artwork or player resources until this page is opened.
+const gamesView = document.querySelector('[data-view="games"]');
 let galleryRendered = false;
 function ensureGallery() {
   if (gamesView.hidden || galleryRendered) return;
   galleryRendered = true;
+  renderFilters();
   renderGames();
 }
 new MutationObserver(ensureGallery).observe(gamesView, {attributes:true, attributeFilter:['hidden']});
