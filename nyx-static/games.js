@@ -88,7 +88,7 @@ function gameCard(game) {
     $('#game-preview-description').textContent = game.description;
     $('#game-preview-kicker').textContent = game.testMode ? 'GAMEPLAY TEST' : game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
     $('#game-preview-note').textContent = game.testMode
-      ? 'Snow Rider uses a larger Unity download. Test whether it loads on your Chromebook. Use the X in the top-right corner to return here.'
+      ? 'Snow Rider uses a larger local Unity download. If loading fails, open Loading details and copy the error report. Use the X in the top-right corner to return here.'
       : game.playUrl
         ? 'Play right here in Cryalune. Select the X in the top-right corner of the game to return to this screen.'
         : 'Gameplay is coming later. This preview shows the original game cover without changing the artwork.';

@@ -79,6 +79,21 @@ This test is not attached to any anime episode or watch-progress record.
 After testing, remove the marked temporary pane/tab, related JavaScript and
 CSS, and `nyx-static/assets/temporary-chromebook-test.mp4`.
 
+### Snow Rider 3D Chromebook test
+
+Open **Games → Snow Rider 3D → Test Snow Rider 3D**. The permitted Unity
+WebGL build is bundled under `nyx-static/games/snowrider3d/build/` and loads
+through relative paths from the same Firebase site. It does not depend on
+PeteZah's proxy or an external game-file CDN.
+
+If the game does not start, its loading screen has **Show loading details**
+and **Copy error report**. The report lists WebGL/WebAssembly availability,
+startup stage, and same-origin HTTP HEAD checks for the loader, configuration,
+and three Unity data files. These checks do not download game files again.
+A failed HEAD request is only a clue, not proof that GET is blocked. No
+Developer Tools or school security setting changes are needed to collect it.
+The X button returns to the same game's Play preview.
+
 ### Connect actual episodes to the player
 
 The catalog provides **episode names, not episode video files**. A title shows
