@@ -30,6 +30,7 @@
       background:#080e15;border:1px solid #465364;color:#dbe9f8;font:12px/1.45 ui-monospace,monospace }
     #copy-report,#check-files { display:block;margin-top:10px;width:100%;padding:11px;border:1px solid #7c8b9e;border-radius:9px;
       background:#243346;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer }
+    #check-files[hidden] { display:none }
   </style>
 </head>
 <body>
@@ -50,6 +51,36 @@
       </details>
     </div>
   </div>
-  <script src="./boot.js"></script>
+  <script>
+    // This small fallback runs even when the separate game loader fails to load.
+    window.__cryaluneSnowBootStarted = false;
+    window.addEventListener('load', () => {
+      if (window.__cryaluneSnowBootStarted) return;
+      document.querySelector('#message').textContent = 'The Snow Rider startup script did not run.';
+      document.querySelector('#details').textContent = 'The browser may be using an old file or unable to load boot.js.';
+      document.querySelector('#diagnostics').open = true;
+      const report = document.querySelector('#diagnostic-report');
+      report.value =
+        'Snow Rider startup report\nStage: boot.js did not execute\n' +
+        'The game page opened, but its separate loader did not run.\n' +
+        'Possible causes: a cached script, a failed request, or browser/security restrictions.\n' +
+        'To test, open /games/snowrider3d/boot.js directly in a new tab.\n' +
+        'If the browser blocks that page, note its exact message.';
+      document.querySelector('#check-files').hidden = true;
+      const copy = document.querySelector('#copy-report');
+      copy.addEventListener('click', async () => {
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+          await navigator.clipboard.writeText(report.value);
+          copy.textContent = 'Report copied!';
+        } catch {
+          report.focus();
+          report.select();
+          copy.textContent = 'Select report text, then press Ctrl+C';
+        }
+      });
+    });
+  </script>
+  <script src="./boot.js?v=20261201-3"></script>
 </body>
 </html>

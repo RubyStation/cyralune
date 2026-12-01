@@ -81,6 +81,37 @@ test('Snow Rider has selectable, developer-tools-free diagnostics', () => {
   assert.match(page, /id="diagnostic-report" readonly/);
   assert.match(page, /id="check-files"/);
   assert.match(page, /id="copy-report"/);
+  assert.match(page, /window\.__cryaluneSnowBootStarted = false/);
+  assert.match(page, /boot\.js\?v=/);
+  assert.match(boot, /window\.__cryaluneSnowBootStarted = true/);
+});
+
+test('the HTML fallback explains a missing boot.js and still permits copying the report', async () => {
+  const inline = page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(inline, 'Missing independent HTML fallback');
+  const elements = new Map();
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, {
+      hidden: false, value: '', textContent: '', handlers: {},
+      addEventListener(type, callback) { this.handlers[type] = callback; },
+      focus() {}, select() {}
+    });
+    return elements.get(id);
+  };
+  let copied = '';
+  const window = {handlers: {}, addEventListener(type, callback) { this.handlers[type] = callback; }};
+  vm.runInNewContext(inline, {
+    window,
+    document: {querySelector: element},
+    navigator: {clipboard: {async writeText(text) {copied = text;}}}
+  });
+  assert.equal(window.__cryaluneSnowBootStarted, false);
+  window.handlers.load();
+  assert.match(element('#message').textContent, /startup script did not run/);
+  assert.match(element('#diagnostic-report').value, /boot\.js did not execute/);
+  assert.equal(element('#check-files').hidden, true);
+  await element('#copy-report').handlers.click();
+  assert.match(copied, /Snow Rider startup report/);
 });
 
 test('a stalled game allows file checks before an error is raised', async () => {

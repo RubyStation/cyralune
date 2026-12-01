@@ -1,4 +1,5 @@
 // Snow Rider's permitted Unity export lives on the same host as Cryalune.
+window.__cryaluneSnowBootStarted = true;
 // Diagnostics use same-origin HEAD requests only; they do not relay or bypass
 // network restrictions, and they never download the large game files twice.
 const gameRoot = './build/';

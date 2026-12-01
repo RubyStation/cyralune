@@ -11,7 +11,7 @@ test('Games has a separate navigable page, search, filters and accessible previe
   assert.match(page, /href="#games" data-page="games"/);
   for (const id of ['games-query','games-filters','games-grid','game-preview-dialog','game-preview-close'])
     assert.match(page, new RegExp(`id="${id}"`));
-  assert.match(page, /src="\.\/games\.js"/);
+  assert.match(page, /src="\.\/games\.js(?:\?v=[^"]+)?"/);
   assert.match(theme, /\.games-grid \{display:grid/);
   assert.equal(restoreData({lastPage:'games'}).lastPage, 'games');
 });
@@ -57,7 +57,7 @@ test('Snow Rider uses the shared full-tab player with an explicit WebGL test sta
   assert.match(boot, /loadScript\(`\$\{gameRoot\}UnityLoader\.js`\)/);
   assert.match(boot, /instantiate\('gameContainer', `\$\{gameRoot\}config\.json`/);
   assert.doesNotMatch(boot, /cdn\.jsdelivr\.net|https?:\/\//);
-  assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html', testMode:true/);
+  assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html(?:\?v=[^']+)?', testMode:true/);
   assert.match(games, /game\.testMode \? 'Test Snow Rider 3D' : 'Play'/);
   assert.match(games, /window\.addEventListener\('message'/);
   assert.match(games, /event\.origin !== location\.origin \|\| event\.source !== frame\.contentWindow/);
