@@ -819,27 +819,24 @@ html.low-data-mode #nav::before {transition:none}
   .game-test-launch {width:calc(100% - 32px);margin:0 16px 12px}
 }
 .game-player-dialog {
-  box-sizing:border-box;width:min(940px,calc(100vw - 24px));max-width:none;
-  max-height:calc(100dvh - 20px);padding:0;color:#eef0f4;
-  background:#0f1218;border:1px solid #ffffff3b;border-radius:19px;
-  box-shadow:0 35px 100px #000c;overflow:auto;
+  position:fixed;inset:0;box-sizing:border-box;
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:0;overflow:hidden;border:0;border-radius:0;
+  background:#faf8ef;color:#eef0f4;
 }
-.game-player-dialog::backdrop {background:#030406e8;backdrop-filter:blur(9px)}
-.game-player-layout {display:flex;flex-direction:column;gap:0;padding:18px}
-.game-player-header {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
-.game-player-header .kicker {font-size:11px;margin:0 0 3px}
-.game-player-header h2 {font-size:25px;line-height:1.15;font-weight:650;margin:0}
-.game-player-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.game-player-actions .button {min-height:38px;padding:7px 15px;font-size:14px}
-.game-player-actions #game-close {background:#cfd2d8;color:#15181d;border-color:#cfd2d8}
-#game-player-status {min-height:24px;margin:3px 0 10px;font-size:13px;color:#c0c5cf}
-.game-frame-host {display:grid;place-items:center;min-height:0;border:1px solid #ffffff29;border-radius:12px;overflow:hidden;background:#faf8ef}
-#game-frame {display:block;width:100%;height:min(670px,calc(100dvh - 199px));min-height:440px;border:0;background:#faf8ef}
-.game-player-hint {margin:12px 2px 0;color:#a7aeb9;font-size:13px;line-height:1.5}
-.game-player-dialog:fullscreen {width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
-.game-player-dialog:fullscreen .game-player-layout {height:100%;padding:18px}
-.game-player-dialog:fullscreen .game-frame-host {flex:1}
-.game-player-dialog:fullscreen #game-frame {height:100%;min-height:0}
+.game-player-dialog::backdrop {background:#030406}
+#game-frame {position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#faf8ef}
+.game-exit-button {
+  position:absolute;z-index:10;
+  top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+  display:grid;place-items:center;width:48px;height:48px;padding:0;
+  border:1px solid #ffffff6b;border-radius:13px;
+  background:#11151ee8;color:#fff;box-shadow:0 5px 22px #0007;
+  cursor:pointer;transition:background .18s ease,transform .18s ease;
+}
+.game-exit-button svg {display:block;width:22px;height:22px;pointer-events:none}
+.game-exit-button:hover {background:#343b48;transform:translateY(-1px)}
+.game-exit-button:focus-visible {outline:3px solid #f2f3f5;outline-offset:3px}
 html.low-data-mode .game-cover-artwork img {display:none}
 @media(max-width:700px) {
   .games-intro {display:block;margin-top:10px}
@@ -848,12 +845,10 @@ html.low-data-mode .game-cover-artwork img {display:none}
   .games-count {font-size:11px}
   .games-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .game-cover-caption {min-height:67px}
-  .game-player-layout {padding:12px}
-  .game-player-header {align-items:start}
-  .game-player-actions .button {padding:6px 11px}
-  #game-frame {height:min(620px,calc(100dvh - 230px));min-height:400px}
+  .game-exit-button {width:44px;height:44px;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
 }
 @media(prefers-reduced-motion:reduce) {
   .game-cover-card,.games-filter,.games-search {transition:none}
   .game-cover-card:hover,.game-cover-card:focus-visible {transform:none}
+  .game-exit-button {transition:none}
 }
