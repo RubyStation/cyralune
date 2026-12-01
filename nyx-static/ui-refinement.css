@@ -1,0 +1,106 @@
+/* Cryalune v1.1.0 — Lunar Refinement.
+   Isolated visual enhancements: original layout, artwork and application logic are unchanged. */
+:root {
+  --cr-silver: #e2e8f2;
+  --cr-edge: rgba(200,215,239,.27);
+  --cr-motion: cubic-bezier(.2,.72,.2,1);
+  --cr-shadow: 0 16px 38px rgba(0,0,0,.46),inset 0 1px rgba(236,244,255,.07);
+}
+body {font-family:"Aptos","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.58;-webkit-font-smoothing:antialiased}
+.page-intro h1,.games-intro h1 {font-weight:680;letter-spacing:-.052em}
+.section-title h2,.cr-changelog .cr-change-heading h2 {font-weight:680;letter-spacing:-.035em}
+.settings-card h3,.game-cover-caption strong,.cr-changelog .cr-change-card h3 {font-weight:650;letter-spacing:-.019em}
+.kicker {font-weight:650;letter-spacing:.19em}
+.home-title {font-family:Georgia,"Times New Roman",serif;letter-spacing:.25em}
+/* Silver outlines and layered depth. */
+.glass,.media-card,.feature-card,.anime-poster-card,.game-cover-card,.cr-changelog .cr-change-card {
+  border-color:var(--cr-edge);
+  box-shadow:var(--cr-shadow);
+  transition:transform .28s var(--cr-motion),border-color .22s ease,box-shadow .3s var(--cr-motion);
+}
+@media (hover:hover) and (pointer:fine) {
+  .glass:hover,.cr-changelog .cr-change-card:hover {
+    border-color:rgba(226,236,255,.54);
+    box-shadow:0 20px 42px #0009,0 0 20px rgba(176,198,235,.12),inset 0 1px rgba(236,244,255,.14);
+  }
+  .media-card:hover,.feature-card:hover,.anime-poster-card:hover,.game-cover-card:hover {
+    border-color:rgba(231,240,255,.77);
+    box-shadow:0 22px 44px #000a,0 0 0 1px rgba(204,220,247,.22),0 0 32px rgba(var(--cr-art-rgb,180,196,226),.26);
+  }
+  .button:hover,.icon-button:hover,.games-filter:hover {
+    border-color:rgba(231,240,255,.67);
+    box-shadow:0 7px 18px #0006,0 0 15px rgba(198,215,244,.17),inset 0 1px rgba(236,244,255,.14);
+  }
+}
+.media-card:focus-visible,.anime-poster-card:focus-visible,.game-cover-card:focus-visible {
+  border-color:rgba(231,240,255,.85);
+  box-shadow:0 15px 35px #0009,0 0 22px rgba(var(--cr-art-rgb,180,196,226),.26);
+}
+/* Distinct search focus, with no resizing or shifts to surrounding layout. */
+.search-bar,.home-search,.anime-library-heading .search-bar,.games-search {
+  border-color:rgba(207,222,245,.27);
+  transition:border-color .24s ease,box-shadow .3s var(--cr-motion),background-color .24s ease;
+}
+.search-bar:focus-within,.home-search:focus-within,.anime-library-heading .search-bar:focus-within,.games-search:focus-within {
+  border-color:rgba(232,241,255,.82);
+  background-color:#232936;
+  box-shadow:0 0 0 3px rgba(179,201,239,.13),0 0 28px rgba(179,201,239,.19),inset 0 1px rgba(245,249,255,.12);
+}
+.search-bar:focus-within .search-icon,.home-search:focus-within .search-icon,.games-search:focus-within svg {color:#f2f6ff}
+/* Faded dividing lines; existing spacing and border widths are retained. */
+.games-intro,.cr-changelog .cr-change-card ul,.game-preview-copy .game-preview-note {
+  border-image:linear-gradient(90deg,rgba(226,235,251,.48),rgba(163,181,212,.14) 65%,transparent) 1;
+}
+.section-title,.anime-library-heading,.cr-changelog .cr-change-heading {
+  border-bottom:1px solid transparent;
+  border-image:linear-gradient(90deg,rgba(226,235,251,.32),rgba(163,181,212,.1) 60%,transparent) 1;
+  padding-bottom:12px;
+}
+/* Cinematic dialog frames and backgrounds, never applied to the full-tab game surface. */
+dialog:not(.game-player-dialog) {
+  border-color:rgba(220,231,250,.4);
+  box-shadow:0 35px 100px #000d,0 0 0 1px rgba(207,222,247,.11),0 0 42px rgba(143,168,211,.12);
+}
+dialog:not(.game-player-dialog)::backdrop {
+  background:rgba(3,5,9,.78);
+  -webkit-backdrop-filter:blur(13px) saturate(.78);
+  backdrop-filter:blur(13px) saturate(.78);
+}
+html.low-data-mode dialog:not(.game-player-dialog)::backdrop {backdrop-filter:none;-webkit-backdrop-filter:none;background:#030509e8}
+/* Artwork effects do not change src, sizing, pixel filters or fallback logic. */
+html:not(.low-data-mode) .cr-art-pending {
+  background-image:linear-gradient(110deg,#252a35 25%,#414b5d 47%,#252a35 68%);
+  background-size:230% 100%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.low-data-mode) .cr-art-pending {animation:cr-skeleton 1.45s linear 5}
+  @keyframes cr-skeleton {from {background-position:140% 0} to {background-position:-140% 0}}
+  html:not(.low-data-mode) img.cr-art-arrived {animation:cr-art-in .42s ease-out}
+  @keyframes cr-art-in {from {opacity:.2} to {opacity:1}}
+  html:not(.low-data-mode) #nav .nav-icon svg {
+    transition:scale .27s var(--cr-motion),translate .27s var(--cr-motion),filter .27s ease;
+  }
+  html:not(.low-data-mode) #nav a.active .nav-icon svg {
+    scale:1.12;translate:0 -2px;filter:drop-shadow(0 0 6px rgba(217,232,255,.52));
+  }
+  html:not(.low-data-mode) #nav a.active .nav-icon svg {animation:cr-nav-icon .32s var(--cr-motion) both}
+  @keyframes cr-nav-icon {from {scale:.92;opacity:.65} to {scale:1.12;opacity:1}}
+  html:not(.low-data-mode) .search-icon svg,html:not(.low-data-mode) .games-search svg {transition:scale .24s var(--cr-motion),filter .24s ease}
+  html:not(.low-data-mode) .search-bar:focus-within .search-icon svg,html:not(.low-data-mode) .home-search:focus-within .search-icon svg,html:not(.low-data-mode) .games-search:focus-within svg {scale:1.13;filter:drop-shadow(0 0 5px #d1e1ff80)}
+  html:not(.low-data-mode) dialog[open]:not(.game-player-dialog):not(.player-dialog) {animation:cr-modal-in .29s var(--cr-motion) both}
+  html:not(.low-data-mode) dialog[open]:not(.game-player-dialog)::backdrop {animation:cr-backdrop-in .24s ease-out}
+  @keyframes cr-modal-in {from {opacity:0;scale:.965;translate:0 8px} to {opacity:1;scale:1;translate:0 0}}
+  @keyframes cr-backdrop-in {from {opacity:0} to {opacity:1}}
+  @media (hover:hover) and (pointer:fine) {
+    html:not(.low-data-mode) .cr-magnetic {translate:var(--cr-magnet-x,0px) var(--cr-magnet-y,0px)}
+    html:not(.low-data-mode) .cr-magnetic:not(.cr-magnet-moving) {transition:translate .2s var(--cr-motion),background-color .2s ease,border-color .2s ease,box-shadow .25s ease,transform .2s ease}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .glass,.media-card,.feature-card,.anime-poster-card,.game-cover-card,.cr-changelog .cr-change-card,
+  .search-bar,.home-search,.games-search,.cr-magnetic {transition:none!important;animation:none!important}
+}
+html.low-data-mode .glass,html.low-data-mode .media-card,html.low-data-mode .feature-card,
+html.low-data-mode .anime-poster-card,html.low-data-mode .game-cover-card,
+html.low-data-mode .cr-changelog .cr-change-card,html.low-data-mode .search-bar,
+html.low-data-mode .home-search,html.low-data-mode .games-search {transition:none;animation:none}
