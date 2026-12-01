@@ -902,3 +902,15 @@ html.low-data-mode .game-cover-artwork img {display:none}
   html:not(.low-data-mode) .button:active,html:not(.low-data-mode) .video-tab:active {scale:.98}
   @keyframes cr-motion-enter {from {opacity:0;translate:0 7px} to {opacity:1;translate:0 0}}
 }
+
+/* Scroll-triggered entrance effects; ordinary content stays visible without JS. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.low-data-mode) .cr-scroll-reveal {
+    animation:cr-scroll-in .55s cubic-bezier(.22,1,.36,1) var(--cr-reveal-delay,0ms) backwards;
+  }
+  html:not(.low-data-mode) .cr-scroll-reveal:focus-within {animation:none}
+  @keyframes cr-scroll-in {
+    from {opacity:0;translate:0 18px}
+    to {opacity:1;translate:0 0}
+  }
+}
