@@ -9,6 +9,7 @@ const details = document.querySelector('#details');
 const retry = document.querySelector('#retry');
 const diagnostics = document.querySelector('#diagnostics');
 const diagnosticReport = document.querySelector('#diagnostic-report');
+const checkFilesButton = document.querySelector('#check-files');
 const copyReport = document.querySelector('#copy-report');
 
 const requiredFiles = [
@@ -23,7 +24,7 @@ let lastError = 'None';
 let lastProgress = 'Not reported';
 let ready = false;
 let failed = false;
-let checkingFiles = false;
+let fileCheckPromise;
 let startupTimer;
 
 function shortError(error) {
@@ -66,10 +67,9 @@ function report(status, text) {
   }
 }
 
-async function checkLocalFiles() {
-  if (checkingFiles) return;
-  checkingFiles = true;
-  await Promise.all(requiredFiles.map(async file => {
+function checkLocalFiles() {
+  if (fileCheckPromise) return fileCheckPromise;
+  fileCheckPromise = Promise.all(requiredFiles.map(async file => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
@@ -87,8 +87,8 @@ async function checkLocalFiles() {
       clearTimeout(timer);
       updateReport();
     }
-  }));
-  note('File checks finished');
+  })).then(() => note('File checks finished'));
+  return fileCheckPromise;
 }
 
 function fail(reason, error, canRetry = true, inspectFiles = true) {
@@ -128,6 +128,12 @@ function loadScript(url) {
 }
 
 retry.addEventListener('click', () => location.reload());
+checkFilesButton.addEventListener('click', async () => {
+  checkFilesButton.disabled = true;
+  checkFilesButton.textContent = 'Checking local files…';
+  await checkLocalFiles();
+  checkFilesButton.textContent = 'File checks complete';
+});
 copyReport.addEventListener('click', async () => {
   updateReport();
   try {

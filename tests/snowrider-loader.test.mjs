@@ -77,8 +77,18 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 
 test('Snow Rider has selectable, developer-tools-free diagnostics', () => {
   assert.match(page, /id="diagnostics"/);
+  assert.doesNotMatch(page, /id="diagnostics" hidden/);
   assert.match(page, /id="diagnostic-report" readonly/);
+  assert.match(page, /id="check-files"/);
   assert.match(page, /id="copy-report"/);
+});
+
+test('a stalled game allows file checks before an error is raised', async () => {
+  const h = harness({autoReady: false});
+  await flush();
+  await h.elements.get('#check-files').handlers.click();
+  assert.equal(h.requests.length, 5);
+  assert.match(h.elements.get('#diagnostic-report').value, /framework\.unityweb: HTTP 200/);
 });
 
 test('successful Snow Rider initialization hides the loading screen without extra downloads', async () => {

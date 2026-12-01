@@ -28,7 +28,7 @@
     #diagnostic-help { margin:10px 0;font-size:13px }
     #diagnostic-report { display:block;width:100%;min-height:160px;resize:vertical;padding:10px;border-radius:8px;
       background:#080e15;border:1px solid #465364;color:#dbe9f8;font:12px/1.45 ui-monospace,monospace }
-    #copy-report { display:block;margin-top:10px;width:100%;padding:11px;border:1px solid #7c8b9e;border-radius:9px;
+    #copy-report,#check-files { display:block;margin-top:10px;width:100%;padding:11px;border:1px solid #7c8b9e;border-radius:9px;
       background:#243346;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer }
   </style>
 </head>
@@ -41,10 +41,11 @@
       <progress id="progress" max="100" value="0"></progress>
       <p id="details">Preparing game files…</p>
       <button id="retry" type="button" hidden>Try again</button>
-      <details id="diagnostics" hidden>
+      <details id="diagnostics">
         <summary>Show loading details</summary>
         <p id="diagnostic-help">No Developer Tools needed. Copy this report and send it to me so we can identify the problem.</p>
-        <textarea id="diagnostic-report" readonly aria-label="Snow Rider loading report" spellcheck="false"></textarea>
+        <textarea id="diagnostic-report" readonly aria-label="Snow Rider loading report" spellcheck="false">Waiting for the game loader to start. If this never changes, boot.js might not have loaded.</textarea>
+        <button id="check-files" type="button">Check game files now</button>
         <button id="copy-report" type="button">Copy error report</button>
       </details>
     </div>
