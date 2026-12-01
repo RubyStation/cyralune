@@ -143,7 +143,7 @@
       <section data-view="games" class="view" hidden>
         <div class="games-intro">
           <div><p class="kicker">THE LUNAR ARCADE</p><h1>Games<span class="games-title-dot">.</span></h1><p>Familiar favorites. A new Cryalune look.</p></div>
-          <span class="games-preview-label">ARTWORK COLLECTION · PREVIEW</span>
+          <span class="games-preview-label">FIRST GAME TEST · 2048</span>
         </div>
         <div class="games-toolbar">
           <label class="games-search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Search games</span><input id="games-query" type="search" placeholder="Search games…" autocomplete="off" maxlength="90"></label>
@@ -152,7 +152,7 @@
         <div id="games-filters" class="games-filters" role="group" aria-label="Game categories"></div>
         <div id="games-grid" class="games-grid"></div>
         <p id="games-empty" class="games-empty" hidden>No games match your search. Try another name or category.</p>
-        <p class="games-attribution">Original game-cover artwork from <a href="https://github.com/PeteZah-Games/PeteZahGames" target="_blank" rel="noopener noreferrer">PeteZah Games</a>. This is a visual preview; game playback is not connected yet. Images belong to their respective owners.</p>
+        <p class="games-attribution">Game-cover artwork from <a href="https://github.com/PeteZah-Games/PeteZahGames" target="_blank" rel="noopener noreferrer">PeteZah Games</a>. 2048 is available as a gameplay test; the other games are artwork previews for now. Original game files and licenses remain credited to their creators.</p>
       </section>
 
       <section data-view="detail" class="view" hidden>
@@ -177,7 +177,23 @@
   <dialog id="game-preview-dialog" class="game-preview-dialog" aria-labelledby="game-preview-title">
     <button id="game-preview-close" type="button" class="game-preview-close" aria-label="Close game preview">×</button>
     <img id="game-preview-image" alt="" width="420" height="420">
-    <div class="game-preview-copy"><p class="kicker">GAME ARTWORK PREVIEW</p><h2 id="game-preview-title"></h2><p id="game-preview-description"></p><p class="game-preview-note">Gameplay is coming later. This preview shows the original game cover without changing the artwork.</p></div>
+    <div class="game-preview-copy"><p class="kicker" id="game-preview-kicker">GAME ARTWORK PREVIEW</p><h2 id="game-preview-title"></h2><p id="game-preview-description"></p><p id="game-preview-note" class="game-preview-note">Gameplay is coming later. This preview shows the original game cover without changing the artwork.</p><button id="game-preview-test" type="button" class="button primary game-test-launch" hidden>Test 2048 on Cryalune</button></div>
+  </dialog>
+
+  <dialog id="game-player-dialog" class="game-player-dialog" aria-labelledby="game-player-title">
+    <div class="game-player-layout">
+      <div class="game-player-header">
+        <div><p class="kicker">THE LUNAR ARCADE · GAMEPLAY TEST</p><h2 id="game-player-title">2048</h2></div>
+        <div class="game-player-actions">
+          <button id="game-reload" class="button" type="button" title="Reload game">Reload</button>
+          <button id="game-fullscreen" class="button" type="button" title="Toggle fullscreen">Fullscreen</button>
+          <button id="game-close" class="button" type="button">Close</button>
+        </div>
+      </div>
+      <p id="game-player-status" role="status" aria-live="polite">Preparing 2048…</p>
+      <div class="game-frame-host"><iframe id="game-frame" title="2048 gameplay test" allowfullscreen></iframe></div>
+      <p class="game-player-hint">Use the arrow keys or swipe to move tiles. This local game saves its score on this device. Let us know if it works on your Chromebook before we add the regular Play button.</p>
+    </div>
   </dialog>
 
   <dialog id="media-detail-dialog" class="media-detail-dialog" aria-labelledby="media-detail-title">

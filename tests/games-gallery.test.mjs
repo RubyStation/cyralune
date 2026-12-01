@@ -18,8 +18,8 @@ test('Games has a separate navigable page, search, filters and accessible previe
 
 test('all game covers are bundled locally at their original resolution', () => {
   const ids = [...games.matchAll(/\{id:'([a-z0-9]+)', name:/g)].map(match => match[1]);
-  assert.equal(ids.length, 12);
-  for (const id of ids) {
+  assert.equal(ids.length, 13);
+  for (const id of ids.filter(id => id !== '2048')) {
     const path = new URL(`../nyx-static/assets/games/${id}.png`, import.meta.url);
     assert.ok(existsSync(path), `Missing ${id} artwork`);
     const bytes = readFileSync(path);
@@ -27,4 +27,23 @@ test('all game covers are bundled locally at their original resolution', () => {
     assert.ok(bytes.length > 1000, `Empty ${id} artwork`);
   }
   assert.doesNotMatch(games, /petezah:\/\/|\/f\/g\/|window\.open\(/);
+});
+
+test('2048 has a local test-only player without changing the Chrome New Tab favicon', () => {
+  const gamePage = readFileSync(new URL('../nyx-static/games/2048/index.html', import.meta.url), 'utf8');
+  const license = readFileSync(new URL('../nyx-static/games/2048/LICENSE.txt', import.meta.url), 'utf8');
+  assert.match(page, /id="game-preview-test"/);
+  assert.match(page, /id="game-player-dialog"/);
+  assert.match(page, /id="game-frame"/);
+  assert.match(games, /testUrl:'\.\/games\/2048\/index\.html'/);
+  assert.match(games, /frame\.src = TEST_GAME_URL/);
+  assert.match(games, /#game-reload/);
+  assert.match(games, /#game-fullscreen/);
+  assert.match(games, /#game-close/);
+  assert.match(page, /href="\.\/assets\/new-tab-official-dark\.png\?v=3"/);
+  assert.doesNotMatch(gamePage, /googletagmanager|storage\/js\/cloak|rel="shortcut icon"/);
+  assert.match(gamePage, /js\/game_manager\.js/);
+  assert.match(license, /MIT License/i);
+  const src = ['js/game_manager.js','js/keyboard_input_manager.js','js/grid.js','js/tile.js','js/application.js','style/main.css','style/fonts/ClearSans-Regular-webfont.woff','meta/apple-touch-icon.png'];
+  for (const file of src) assert.ok(existsSync(new URL(`../nyx-static/games/2048/${file}`, import.meta.url)), `Missing 2048 asset ${file}`);
 });
