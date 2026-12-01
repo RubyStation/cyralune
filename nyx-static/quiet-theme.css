@@ -884,3 +884,8 @@ html.low-data-mode .game-cover-artwork img {display:none}
 .cr-changelog .cr-change-archive {margin-top:20px}
 @media(max-width:1100px) {.cr-changelog .cr-change-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px) {.cr-changelog {margin-top:36px}.cr-changelog .cr-change-grid {grid-template-columns:minmax(0,1fr);gap:12px}.cr-changelog .cr-change-card {min-height:0;padding:18px}.cr-changelog .cr-change-card ul {margin-top:0}}
+
+/* Keep the changelog toggle below the archive when expanded. */
+.cr-changelog .cr-change-more[open] {display:flex;flex-direction:column;gap:24px}
+.cr-changelog .cr-change-more[open] > summary {order:2}
+.cr-changelog .cr-change-more[open] > .cr-change-archive {order:1;margin-top:0}
