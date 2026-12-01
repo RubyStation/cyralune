@@ -47,3 +47,15 @@ test('2048 has a local test-only player without changing the Chrome New Tab favi
   const src = ['js/game_manager.js','js/keyboard_input_manager.js','js/grid.js','js/tile.js','js/application.js','style/main.css','style/fonts/ClearSans-Regular-webfont.woff','meta/apple-touch-icon.png'];
   for (const file of src) assert.ok(existsSync(new URL(`../nyx-static/games/2048/${file}`, import.meta.url)), `Missing 2048 asset ${file}`);
 });
+
+test('game preview adapts to viewport height and keeps its launch control outside scrolling copy', () => {
+  const copy = page.match(/<div class="game-preview-copy">[\s\S]*?<\/div>/)?.[0];
+  assert.ok(copy, 'Missing game preview copy');
+  assert.doesNotMatch(copy, /game-preview-test/, 'Launch button must not scroll with description');
+  assert.match(page, /<button id="game-preview-test"/);
+  assert.match(theme, /\.game-preview-dialog\s*\{[^}]*max-height:calc\(100dvh - 24px\)/);
+  assert.match(theme, /\.game-preview-dialog\[open\]\s*\{display:grid/);
+  assert.match(theme, /\.game-preview-copy\s*\{[^}]*overflow-y:auto/);
+  assert.match(theme, /@media\(min-width:720px\) and \(max-height:820px\)/);
+  assert.match(theme, /@media\(max-width:480px\), \(max-height:500px\)/);
+});
