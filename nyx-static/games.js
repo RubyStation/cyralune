@@ -16,7 +16,7 @@ const GAMES = [
   {id:'soccerrandom', name:'Soccer Random', category:'Sports', description:'Quick matches with unpredictable physics.', playUrl:'./games/soccerrandom/index.html'},
   {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'},
   // PeteZah-Games/Games-lib at 1534c55d4771fa93742120c8c0ef29d2ee48f089.
-  {"id": "animal-arena", "name": "Animal Arena", "category": "Arcade", "description": "Compete in quick animal arena matches.", "playUrl": "./games/animal-arena/index.html", "cover": "./assets/games/animal-arena.webp"},
+  {"id": "animal-arena", "name": "Animal Arena", "category": "Arcade", "description": "Compete in quick animal arena matches.", "playUrl": "./games/animal-arena/index.html?v=20261201-1", "cover": "./assets/games/animal-arena.webp"},
   {"id": "asmallworldcup", "name": "A Small World Cup", "category": "Sports", "description": "Flick your player to score goals.", "playUrl": "./games/asmallworldcup/index.html", "cover": "./assets/games/asmallworldcup.webp"},
   {"id": "astray", "name": "Astray", "category": "Puzzle", "description": "Guide a ball through a 3D maze.", "playUrl": "./games/astray/index.html", "cover": "./assets/games/astray.webp"},
   {"id": "ball-dodge", "name": "Ball Dodge", "category": "Arcade", "description": "Dodge obstacles and stay in play.", "playUrl": "./games/ball-dodge/index.html", "cover": "./assets/games/ball-dodge.webp"},
@@ -25,17 +25,17 @@ const GAMES = [
   {"id": "flappy-bird", "name": "Flappy Bird", "category": "Arcade", "description": "Tap to fly between the pipes.", "playUrl": "./games/flappy-bird/index.html", "cover": "./assets/games/flappy-bird.webp"},
   {"id": "google-snake", "name": "Google Snake", "category": "Arcade", "description": "Collect fruit and keep your growing snake clear of obstacles.", "playUrl": "./games/google-snake/index.html", "cover": "./assets/games/google-snake.webp"},
   {"id": "hextris", "name": "Hextris", "category": "Puzzle", "description": "Rotate the hexagon and match incoming blocks.", "playUrl": "./games/hextris/index.html", "cover": "./assets/games/hextris.webp"},
-  {"id": "papery-planes", "name": "Papery Planes", "category": "Arcade", "description": "Steer a paper plane past obstacles.", "playUrl": "./games/papery-planes/index.html", "cover": "./assets/games/papery-planes.webp"},
+  {"id": "papery-planes", "name": "Papery Planes", "category": "Arcade", "description": "Steer a paper plane past obstacles.", "playUrl": "./games/papery-planes/index.html?v=20261201-1", "cover": "./assets/games/papery-planes.webp"},
   {"id": "shadow-trick", "name": "Shadow Trick", "category": "Platformer", "description": "Switch into a shadow to get through each level.", "playUrl": "./games/shadow-trick/index.html", "cover": "./assets/games/shadow-trick.webp"},
   {"id": "slope", "name": "Slope", "category": "Arcade", "description": "Guide a rolling ball down a fast-moving track.", "playUrl": "./games/slope/index.html", "cover": "./assets/games/slope.webp"},
   {"id": "spacehuggers", "name": "Space Huggers", "category": "Platformer", "description": "Explore procedurally generated levels in a pixel platformer.", "playUrl": "./games/spacehuggers/index.html", "cover": "./assets/games/spacehuggers.webp"},
-  {"id": "chicken-merge-2", "name": "Chicken Merge 2", "category": "Other", "description": "Merge chickens and build a stronger defense.", "playUrl": "./games/chicken-merge-2/index.html", "cover": "./assets/games/chicken-merge-2.webp"},
-  {"id": "super-fowlst-2", "name": "Super Fowlst 2", "category": "Arcade", "description": "Bounce through new rooms with hazards and power-ups.", "playUrl": "./games/super-fowlst-2/index.html", "cover": "./assets/games/super-fowlst-2.webp"},
+  {"id": "chicken-merge-2", "name": "Chicken Merge 2", "category": "Other", "description": "Merge chickens and build a stronger defense.", "playUrl": "./games/chicken-merge-2/index.html?v=20261201-1", "cover": "./assets/games/chicken-merge-2.webp"},
+  {"id": "super-fowlst-2", "name": "Super Fowlst 2", "category": "Arcade", "description": "Bounce through new rooms with hazards and power-ups.", "playUrl": "./games/super-fowlst-2/index.html?v=20261201-1", "cover": "./assets/games/super-fowlst-2.webp"},
   {"id": "tetris", "name": "Tetris", "category": "Puzzle", "description": "Rotate falling blocks and clear complete rows.", "playUrl": "./games/tetris/index.html", "cover": "./assets/games/tetris.webp"},
-  {"id": "tightrope-theatre", "name": "Tightrope Theatre", "category": "Platformer", "description": "Balance a unicycle through tricky theater stages.", "playUrl": "./games/tightrope-theatre/index.html", "cover": "./assets/games/tightrope-theatre.webp"},
+  {"id": "tightrope-theatre", "name": "Tightrope Theatre", "category": "Platformer", "description": "Balance a unicycle through tricky theater stages.", "playUrl": "./games/tightrope-theatre/index.html?v=20261201-1", "cover": "./assets/games/tightrope-theatre.webp"},
   {"id": "tunnelrush", "name": "Tunnel Rush", "category": "Arcade", "description": "Steer around obstacles in a twisting tunnel.", "playUrl": "./games/tunnelrush/index.html", "cover": "./assets/games/tunnelrush.webp"},
-  {"id": "yokai-dungeon", "name": "Yokai Dungeon", "category": "Arcade", "description": "Push blocks to clear rooms full of yokai.", "playUrl": "./games/yokai-dungeon/index.html", "cover": "./assets/games/yokai-dungeon.webp"},
-  {"id": "zooplop", "name": "Zooplop", "category": "Puzzle", "description": "Drop matching animals together to create bigger ones.", "playUrl": "./games/zooplop/index.html", "cover": "./assets/games/zooplop.webp"},
+  {"id": "yokai-dungeon", "name": "Yokai Dungeon", "category": "Arcade", "description": "Push blocks to clear rooms full of yokai.", "playUrl": "./games/yokai-dungeon/index.html?v=20261201-1", "cover": "./assets/games/yokai-dungeon.webp"},
+  {"id": "zooplop", "name": "Zooplop", "category": "Puzzle", "description": "Drop matching animals together to create bigger ones.", "playUrl": "./games/zooplop/index.html?v=20261201-1", "cover": "./assets/games/zooplop.webp"},
 ];
 
 const $ = selector => document.querySelector(selector);

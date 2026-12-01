@@ -3,6 +3,7 @@
 
 import base64
 import gzip
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -458,6 +459,50 @@ ENTRY_PAGES = {
 }
 
 
+# These bundled SDK versions contain blank script URL placeholders. Treat
+# those as configuration errors before the browser requests the game page
+# as a script. The SDK already handles rejected dependencies.
+SDK_CORES = {
+    "animal-arena": "poki-sdk-core.js",
+    "chicken-merge-2": "sdk-core.js",
+    "papery-planes": "poki-sdk-core.js",
+    "super-fowlst-2": "sdk-core.js",
+    "tightrope-theatre": "poki-sdk-core.js",
+    "yokai-dungeon": "sdk-core.js",
+    "zooplop": "sdk-core.js",
+}
+
+
+def replace_once(path, before, after):
+    original = path.read_bytes()
+    if original.count(before) != 1:
+        raise ValueError(f"Expected one startup match in {path}")
+    path.write_bytes(original.replace(before, after, 1))
+
+
+def repair_startup(checkout):
+    chicken = checkout / "chicken-merge-2"
+    replace_once(chicken / "sdk.js", b'./poki-sdk-core.js', b'./sdk-core.js')
+    # sdk.js loads the core itself and drains its startup queue on load.
+    replace_once(
+        chicken / "index.html",
+        b'<script src="./sdk-core.js" type="text/javascript" crossorigin="anonymous"></script>',
+        b'',
+    )
+    for game, core in SDK_CORES.items():
+        path = checkout / game / core
+        original = path.read_bytes()
+        updated, count = re.subn(
+            rb'var i\s*=\s*document\.createElement\("script"\);(?=\s*i\.type)',
+            lambda match: b'if (!t) return e(new Error("Missing SDK script URL")); '
+            + match.group(),
+            original,
+        )
+        if count != 1:
+            raise ValueError(f"Expected one SDK script loader in {path}")
+        path.write_bytes(updated)
+
+
 def main():
     destination = Path(__file__).resolve().parents[1] / "nyx-static" / "games"
     with tempfile.TemporaryDirectory(prefix="cryalune-games-") as temporary:
@@ -473,6 +518,7 @@ def main():
             (checkout / game / "index.html").write_bytes(
                 gzip.decompress(base64.b64decode(encoded))
             )
+        repair_startup(checkout)
         for game in GAMES:
             if not (checkout / game / "index.html").is_file():
                 raise FileNotFoundError(f"Missing launch page for {game}")
