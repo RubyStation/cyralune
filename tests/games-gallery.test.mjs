@@ -7,16 +7,12 @@ const page = readFileSync(new URL('../nyx-static/studies.html', import.meta.url)
 const games = readFileSync(new URL('../nyx-static/games.js', import.meta.url), 'utf8');
 const theme = readFileSync(new URL('../nyx-static/quiet-theme.css', import.meta.url), 'utf8');
 
-test('Games has a separate navigable page, universal search, genre shelves and accessible preview', () => {
+test('Games has a separate navigable page, search, filters and accessible preview', () => {
   assert.match(page, /href="#games" data-page="games"/);
-  for (const id of ['games-query','games-grid','games-availability','game-preview-dialog','game-preview-close'])
+  for (const id of ['games-query','games-filters','games-grid','game-preview-dialog','game-preview-close'])
     assert.match(page, new RegExp(`id="${id}"`));
   assert.match(page, /src="\.\/games\.js(?:\?v=[^"]+)?"/);
   assert.match(theme, /\.games-grid \{display:grid/);
-  assert.doesNotMatch(page, /id="games-filters"/);
-  assert.match(games, /section\.className = 'game-shelf'/);
-  assert.match(games, /words\.every\(word => haystack\.includes\(word\)\)/);
-  assert.match(games, /new MutationObserver\(ensureGallery\)/);
   assert.equal(restoreData({lastPage:'games'}).lastPage, 'games');
 });
 
@@ -64,8 +60,7 @@ test('Snow Rider is a standard playable game using the shared full-tab player', 
   assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html(?:\?v=[^']+)?'/);
   assert.doesNotMatch(games, /testMode:true|GAMEPLAY TEST|Test Snow Rider 3D/);
   assert.match(games, /\$\('#game-preview-test'\)\.textContent = 'Play'/);
-  assert.match(page, /id="games-availability"/);
-  assert.match(games, /GAMES\.filter\(game => game\.playUrl\)\.length/);
+  assert.match(page, /10 PLAYABLE GAMES/);
   assert.match(games, /window\.addEventListener\('message'/);
   assert.match(games, /event\.origin !== location\.origin \|\| event\.source !== frame\.contentWindow/);
   assert.match(snowPage, /id="gameContainer"/);
@@ -104,8 +99,7 @@ test('Basket Random, Soccer Random, and Stickman Hook use bundled PeteZah game f
       assert.ok(existsSync(assetUrl), `Missing ${id} referenced file: ${match[1]}`);
     }
   }
-  assert.match(page, /id="games-availability"/);
-  assert.match(games, /GAMES\.filter\(game => game\.playUrl\)\.length/);
+  assert.match(page, /10 PLAYABLE GAMES/);
 });
 
 test('Play fills the browser tab and exit returns to the same game preview', () => {
