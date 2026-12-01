@@ -14,15 +14,7 @@ const GAMES = [
   {id:'stickmanhook', name:'Stickman Hook', category:'Platformer', description:'Swing across obstacles and keep your momentum.', playUrl:'./games/stickmanhook/index.html'},
   {id:'basketrandom', name:'Basket Random', category:'Sports', description:'Chaotic, playful basketball challenges.', playUrl:'./games/basketrandom/index.html'},
   {id:'soccerrandom', name:'Soccer Random', category:'Sports', description:'Quick matches with unpredictable physics.', playUrl:'./games/soccerrandom/index.html'},
-  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'},
-  {id:'lunarpairs', name:'Lunar Pairs', category:'Puzzle', description:'Match pairs of celestial symbols in as few moves as possible.', original:true, color:'#245366', glyph:'✦', playUrl:'./games/originals/index.html?game=lunarpairs'},
-  {id:'circuitbloom', name:'Circuit Bloom', category:'Puzzle', description:'Toggle neighboring lights to restore the entire circuit.', original:true, color:'#325941', glyph:'◇', playUrl:'./games/originals/index.html?game=circuitbloom'},
-  {id:'orbitshift', name:'Orbit Shift', category:'Puzzle', description:'Slide numbered tiles into their correct order.', original:true, color:'#50416e', glyph:'▦', playUrl:'./games/originals/index.html?game=orbitshift'},
-  {id:'wordnebula', name:'Word Nebula', category:'Puzzle', description:'Unscramble astronomy and science words.', original:true, color:'#694866', glyph:'Aa', playUrl:'./games/originals/index.html?game=wordnebula'},
-  {id:'sumforge', name:'Sum Forge', category:'Puzzle', description:'Solve quick number puzzles against the clock.', original:true, color:'#6c5232', glyph:'±', playUrl:'./games/originals/index.html?game=sumforge'},
-  {id:'cometcatch', name:'Comet Catch', category:'Arcade', description:'Catch moving comets before the round ends.', original:true, color:'#345c7a', glyph:'✶', playUrl:'./games/originals/index.html?game=cometcatch'},
-  {id:'chromatic', name:'Chromatic', category:'Puzzle', description:'Choose the ink color, not the word on the screen.', original:true, color:'#733f50', glyph:'◉', playUrl:'./games/originals/index.html?game=chromatic'},
-  {id:'starsequence', name:'Star Sequence', category:'Puzzle', description:'Remember an ever-growing sequence of illuminated stars.', original:true, color:'#395b60', glyph:'⋆', playUrl:'./games/originals/index.html?game=starsequence'}
+  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'}
 ];
 
 const $ = selector => document.querySelector(selector);
@@ -39,10 +31,6 @@ const gameStatus = $('#game-player-status');
 let selectedGame = null;
 
 function gameArtwork(game) {
-  if (game.original) {
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480"><rect width="480" height="480" fill="'+game.color+'"/><circle cx="240" cy="190" r="140" fill="none" stroke="#ffffff" stroke-opacity=".2" stroke-width="2"/><circle cx="240" cy="190" r="110" fill="#09121d" fill-opacity=".45"/><text x="240" y="231" text-anchor="middle" font-size="105" fill="#f0f5ff" font-family="system-ui,sans-serif">'+game.glyph+'</text><text x="240" y="365" text-anchor="middle" font-size="35" font-weight="600" fill="#fff" font-family="system-ui,sans-serif">'+game.name+'</text><text x="240" y="410" text-anchor="middle" letter-spacing="3" font-size="17" fill="#dbe5f3" font-family="system-ui,sans-serif">CRYALUNE ORIGINALS</text></svg>';
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
   return game.cover || `./assets/games/${game.id}.png`;
 }
 
