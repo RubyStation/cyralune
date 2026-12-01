@@ -96,6 +96,18 @@ A failed HEAD request is only a clue, not proof that GET is blocked. No
 Developer Tools or school security setting changes are needed to collect it.
 The X button returns to the same game's Play preview.
 
+### Additional PeteZah arcade games
+
+**Basket Random**, **Soccer Random**, and **Stickman Hook** are bundled locally
+under `nyx-static/games/` and open through Cryalune's existing full-tab Play
+dialog. Their game files came from the respective `basket-random`,
+`soccer-random`, and `stickman-hook` directories of
+<https://github.com/PeteZah-Games/Games-lib>. The game launchers no longer
+reference PeteZah's page-level sitelock or analytics scripts; their gameplay
+assets and engine files stay with the game. Each title must still be tested
+on the target Chromebook after Firebase deployment. The remaining game
+covers are artwork previews, not playable copies.
+
 ### Connect actual episodes to the player
 
 The catalog provides **episode names, not episode video files**. A title shows

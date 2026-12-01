@@ -1,6 +1,6 @@
 // Game artwork is saved locally from PeteZah's public game-cover collection.
-// 2048 and Snow Rider 3D are playable locally; other covers remain previews
-// until the full gameplay files and redistribution permissions are verified.
+// Playable games use self-hosted files (including builds from PeteZah's library).
+// Other game covers remain previews until their full files are verified.
 const GAMES = [
   {id:'2048', name:'2048', category:'Puzzle', description:'Join matching tiles and reach 2048.', cover:'./games/2048/meta/apple-touch-icon.png', playUrl:'./games/2048/index.html'},
   {id:'snowrider3d', name:'Snow Rider 3D', category:'Arcade', description:'A downhill winter arcade favorite.', playUrl:'./games/snowrider3d/index.html?v=20261201-3'},
@@ -11,9 +11,9 @@ const GAMES = [
   {id:'crossyroad', name:'Crossy Road', category:'Arcade', description:'Hop through traffic in this arcade classic.'},
   {id:'run3', name:'Run 3', category:'Platformer', description:'Run and jump through twisting space tunnels.'},
   {id:'driftboss', name:'Drift Boss', category:'Driving', description:'Precision drifts on a winding track.'},
-  {id:'stickmanhook', name:'Stickman Hook', category:'Platformer', description:'Swing across obstacles and keep your momentum.'},
-  {id:'basketrandom', name:'Basket Random', category:'Sports', description:'Chaotic, playful basketball challenges.'},
-  {id:'soccerrandom', name:'Soccer Random', category:'Sports', description:'Quick matches with unpredictable physics.'},
+  {id:'stickmanhook', name:'Stickman Hook', category:'Platformer', description:'Swing across obstacles and keep your momentum.', playUrl:'./games/stickmanhook/index.html'},
+  {id:'basketrandom', name:'Basket Random', category:'Sports', description:'Chaotic, playful basketball challenges.', playUrl:'./games/basketrandom/index.html'},
+  {id:'soccerrandom', name:'Soccer Random', category:'Sports', description:'Quick matches with unpredictable physics.', playUrl:'./games/soccerrandom/index.html'},
   {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.'}
 ];
 
@@ -145,7 +145,9 @@ frame.addEventListener('load', () => {
       }
       gameStatus.textContent = selectedGame.id === 'snowrider3d'
         ? 'Snow Rider page opened. The game engine is still loading.'
-        : `${selectedGame.name} loaded. Use the arrow keys or swipe to move tiles.`;
+        : selectedGame.id === '2048'
+          ? '2048 loaded. Use the arrow keys or swipe to move tiles.'
+          : `${selectedGame.name} opened. Follow the in-game instructions to play.`;
       frame.contentWindow.focus();
     } catch {
       gameStatus.textContent = 'The game opened. Check whether the tiles respond to your controls.';

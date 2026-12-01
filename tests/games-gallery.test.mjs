@@ -60,7 +60,7 @@ test('Snow Rider is a standard playable game using the shared full-tab player', 
   assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html(?:\?v=[^']+)?'/);
   assert.doesNotMatch(games, /testMode:true|GAMEPLAY TEST|Test Snow Rider 3D/);
   assert.match(games, /\$\('#game-preview-test'\)\.textContent = 'Play'/);
-  assert.match(page, /SNOW RIDER PLAYABLE/);
+  assert.match(page, /5 PLAYABLE GAMES/);
   assert.match(games, /window\.addEventListener\('message'/);
   assert.match(games, /event\.origin !== location\.origin \|\| event\.source !== frame\.contentWindow/);
   assert.match(snowPage, /id="gameContainer"/);
@@ -75,6 +75,31 @@ test('Snow Rider is a standard playable game using the shared full-tab player', 
   assert.match(boot, /getContext\('webgl'\)/);
   assert.match(boot, /which are unavailable in this browser/);
   assert.doesNotMatch(snowPage, /googletagmanager|storage\/js\/cloak/);
+});
+
+test('Basket Random, Soccer Random, and Stickman Hook use bundled PeteZah game files', () => {
+  const packages = {
+    basketrandom: ['index.html', 'box2d.wasm', 'box2d.wasm.js', 'data.json', 'scripts/main.js', 'scripts/c3runtime.js', 'scripts/supportcheck.js'],
+    soccerrandom: ['index.html', 'box2d.wasm', 'box2d.wasm.js', 'data.json', 'scripts/main.js', 'scripts/c3runtime.js', 'scripts/supportcheck.js'],
+    stickmanhook: ['index.html', 'bundle.js', 'poki3.js']
+  };
+  for (const [id, files] of Object.entries(packages)) {
+    assert.match(games, new RegExp(`id:'${id}'[^\\n]*playUrl:'\\.\\/games\\/${id}\\/index\\.html'`));
+    const root = `../nyx-static/games/${id}/`;
+    for (const file of files) {
+      const path = new URL(root + file, import.meta.url);
+      assert.ok(existsSync(path), `Missing ${id} game asset: ${file}`);
+      assert.ok(readFileSync(path).length > 0, `Empty ${id} game asset: ${file}`);
+    }
+    const html = readFileSync(new URL(root + 'index.html', import.meta.url), 'utf8');
+    assert.doesNotMatch(html, /sitelock\.js|\/js\/all\.js|cloudflareinsights\.com/);
+    for (const match of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"]+)"/g)) {
+      if (/^https?:\/\//.test(match[1])) continue;
+      const assetUrl = new URL(match[1], new URL(root + 'index.html', import.meta.url));
+      assert.ok(existsSync(assetUrl), `Missing ${id} referenced file: ${match[1]}`);
+    }
+  }
+  assert.match(page, /5 PLAYABLE GAMES/);
 });
 
 test('Play fills the browser tab and exit returns to the same game preview', () => {
