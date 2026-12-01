@@ -126,7 +126,8 @@ test('game preview adapts to viewport height and keeps its launch control outsid
 });
 
 
-test('Krillion launches its official site without changing the local player', () => {
+test('Krillion attempts direct official embedding with a standard external fallback', () => {
+  assert.match(games, /id:'krillion'[^\n]*playUrl:'https:\/\/krillion\.io\/'/);
   assert.match(games, /id:'krillion'[^\n]*externalUrl:'https:\/\/krillion\.io\/'/);
   assert.match(page, /id="game-preview-external"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
   assert.match(games, /external\.href = game\.externalUrl/);
