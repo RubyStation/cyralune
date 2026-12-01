@@ -4,6 +4,58 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
 <title>Crossy Road | nate-games</title>
+<script>
+// Show startup failures in-page so Chromebook players can report them without DevTools.
+(() => {
+  const errors = [];
+  const record = message => {
+    if (message && !errors.includes(message)) errors.push(message);
+  };
+  window.addEventListener('error', event => {
+    if (event.target !== window) {
+      const path = event.target?.src || event.target?.href;
+      if (path) record('File failed: ' + path.split('/').slice(-2).join('/'));
+    } else if (event.message) {
+      record('JavaScript: ' + event.message);
+    }
+  }, true);
+  window.addEventListener('unhandledrejection', event => {
+    record('Promise: ' + String(event.reason?.message || event.reason));
+  });
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const wrapper = document.getElementById('container');
+      const hasGameCanvas = !!document.querySelector('#container canvas');
+      if (hasGameCanvas) return;
+      let webgl = false;
+      try { webgl = !!document.createElement('canvas').getContext('webgl'); } catch (_) {}
+      const notice = document.createElement('div');
+      notice.id = 'crossy-startup-diagnostic';
+      notice.setAttribute('role', 'alert');
+      notice.style.cssText = 'position:fixed;z-index:999999;left:50%;top:50%;transform:translate(-50%,-50%);width:min(510px,90vw);padding:24px;border-radius:16px;background:#152434;color:white;font:15px/1.5 system-ui,sans-serif;box-shadow:0 15px 60px #0009;text-align:left';
+      const heading = document.createElement('strong');
+      heading.textContent = 'Crossy Road startup details';
+      heading.style.fontSize = '21px';
+      const detail = document.createElement('p');
+      detail.style.whiteSpace = 'pre-wrap';
+      detail.textContent = [
+        'WebGL: ' + (webgl ? 'available' : 'unavailable'),
+        'Game container: ' + (wrapper ? (getComputedStyle(wrapper).display === 'none' ? 'hidden' : 'visible') : 'missing'),
+        'Game canvas: not ready',
+        ...errors.slice(0, 5)
+      ].join('\n');
+      const hint = document.createElement('p');
+      hint.textContent = 'Please send these details to me so I can fix the exact cause.';
+      const retry = document.createElement('button');
+      retry.textContent = 'Try loading again';
+      retry.style.cssText = 'padding:10px 16px;border:0;border-radius:8px;background:#62cee8;color:#11222c;font-weight:bold;cursor:pointer';
+      retry.addEventListener('click', () => location.reload());
+      notice.append(heading, detail, hint, retry);
+      document.body.append(notice);
+    }, 16000);
+  });
+})();
+</script>
 <link rel="shortcut icon" href="https://play-lh.googleusercontent.com/2yH_JCxn7D9FttXZViPhmvIEDfRhio5qdLdWJLxcIfh8PjIkVeBgt_Gj7q21dIRp97g" type="image/x-icon">
 <link rel="stylesheet" href="style.css" />
 <link rel="stylesheet" async href="app-store-interstitial.css" />
