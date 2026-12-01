@@ -14,8 +14,7 @@ const GAMES = [
   {id:'stickmanhook', name:'Stickman Hook', category:'Platformer', description:'Swing across obstacles and keep your momentum.', playUrl:'./games/stickmanhook/index.html'},
   {id:'basketrandom', name:'Basket Random', category:'Sports', description:'Chaotic, playful basketball challenges.', playUrl:'./games/basketrandom/index.html'},
   {id:'soccerrandom', name:'Soccer Random', category:'Sports', description:'Quick matches with unpredictable physics.', playUrl:'./games/soccerrandom/index.html'},
-  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'},
-  {id:'krillion', name:'Krillion', category:'Puzzle', description:'Daily trivia: find an uncommon correct answer and dive deeper.', cover:'./assets/games/krillion.svg', playUrl:'https://krillion.io/', externalUrl:'https://krillion.io/'}
+  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'}
 ];
 
 const $ = selector => document.querySelector(selector);
@@ -56,7 +55,7 @@ function gameCard(game) {
   button.type = 'button';
   button.className = 'game-cover-card';
   button.dataset.gameId = game.id;
-  button.setAttribute('aria-label', `View ${game.name}${(game.playUrl || game.externalUrl) ? ' game' : ' artwork'}`);
+  button.setAttribute('aria-label', `View ${game.name}${game.playUrl ? ' game' : ' artwork'}`);
 
   const artwork = document.createElement('span');
   artwork.className = 'game-cover-artwork';
@@ -89,18 +88,12 @@ function gameCard(game) {
     $('#game-preview-image').alt = `${game.name} game cover`;
     $('#game-preview-title').textContent = game.name;
     $('#game-preview-description').textContent = game.description;
-    $('#game-preview-kicker').textContent = game.externalUrl ? 'OFFICIAL GAME · EMBED TEST' : game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
-    $('#game-preview-note').textContent = game.externalUrl
-      ? 'Try the official Krillion game in Cryalune’s player. If embedding is unavailable, use the official website link below. Daily questions and scores are managed by Krillion.'
-      : game.id === 'snowrider3d'
+    $('#game-preview-kicker').textContent = game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
+    $('#game-preview-note').textContent = game.id === 'snowrider3d'
       ? 'Snow Rider runs on Cryalune using local Unity game files. The first launch can take a little longer. Use the X in the top-right corner to return here.'
       : game.playUrl
         ? 'Play right here in Cryalune. Select the X in the top-right corner of the game to return to this screen.'
         : 'Gameplay is coming later. This preview shows the original game cover without changing the artwork.';
-    const external = $('#game-preview-external');
-    external.hidden = !game.externalUrl;
-    if (game.externalUrl) external.href = game.externalUrl;
-    else external.removeAttribute('href');
     $('#game-preview-test').hidden = !game.playUrl;
     $('#game-preview-test').textContent = 'Play';
     modal.showModal();
@@ -129,11 +122,9 @@ modal.addEventListener('close', () => { $('#game-preview-image').hidden = false;
 
 function loadGame() {
   if (!selectedGame?.playUrl) return;
-  gameStatus.textContent = selectedGame.externalUrl ? 'Opening official game in the embedded player. Availability depends on the original website.' : `Loading ${selectedGame.name} from Cryalune…`;
+  gameStatus.textContent = `Loading ${selectedGame.name} from Cryalune…`;
   $('#game-player-title').textContent = selectedGame.name;
   frame.title = `${selectedGame.name} game`;
-  if (selectedGame.externalUrl) frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
-  else frame.removeAttribute('sandbox');
   frame.src = selectedGame.playUrl;
 }
 
@@ -146,10 +137,6 @@ $('#game-preview-test').addEventListener('click', () => {
 
 frame.addEventListener('load', () => {
   if (!player.open || frame.getAttribute('src') !== selectedGame?.playUrl) return;
-  if (selectedGame.externalUrl) {
-    gameStatus.textContent = 'Official game frame opened; gameplay is not verified. If unavailable, close the player and use the official link.';
-    return;
-  }
   // Give the original 2048 start-up animation a frame to create its first tiles.
   setTimeout(() => {
     if (!player.open || frame.getAttribute('src') !== selectedGame?.playUrl) return;
@@ -181,7 +168,6 @@ $('#game-close').addEventListener('click', () => player.close());
 player.addEventListener('close', () => {
   frame.removeAttribute('src');
   frame.src = 'about:blank';
-  frame.removeAttribute('sandbox');
   if (selectedGame) {
     modal.showModal();
     $('#game-preview-test').focus();
