@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/new-tab-official-dark.png?v=3">
   <script>try { if (JSON.parse(localStorage.getItem('cyralune-web-v1') || '{}').lowDataMode) document.documentElement.classList.add('low-data-mode'); } catch { /* Storage is optional. */ }</script>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./quiet-theme.css?v=20261201-5">
+  <link rel="stylesheet" href="./quiet-theme.css?v=20261201-7">
   <script type="module" src="./app.js?v=20261201-6"></script>
   <script type="module" src="./games.js?v=20261201-5"></script>
 </head>
@@ -58,6 +58,70 @@
         </div>
         <div class="section-title home-section-title"><div><p class="kicker">CONTINUE THE STORY</p><h2>Recently watched</h2></div></div>
         <div id="home-progress" class="card-grid"></div>
+        <section class="cr-changelog" aria-labelledby="cr-changelog-title">
+          <div class="cr-change-heading"><div><p class="kicker">WHAT'S NEW</p><h2 id="cr-changelog-title">Changelog</h2><p>Follow the latest improvements, new features and fixes across Cryalune.</p></div></div>
+          <div class="cr-change-grid">
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Cryalune</span><span class="cr-change-tag cr-change-kind-new-feature">New feature</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
+            <h3>Introducing the changelog</h3>
+            <p>A dedicated place to see what has changed across Cryalune.</p>
+            <ul><li>Read the latest updates in one place.</li><li>Expand the changelog to explore previous updates.</li><li>Updates are organized by section and type.</li></ul>
+          </article>
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Videos</span><span class="cr-change-tag cr-change-kind-fixes">Fixes</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
+            <h3>Video collection restored</h3>
+            <p>Restored the original catalog loading after the recent optimization update.</p>
+            <ul><li>Restored Anime, Movies, TV Shows and My Favorites loading.</li><li>Returned to the previously working application code.</li><li>Preserved the existing interface and game library.</li></ul>
+          </article>
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
+            <h3>Game search and original design</h3>
+            <p>Improved game discovery while returning to Cryalune's original appearance.</p>
+            <ul><li>Search by game name, genre or description.</li><li>Game artwork loads only when needed.</li><li>Restored the original navigation, gallery and animations.</li></ul>
+          </article>
+          </div>
+          <details class="cr-change-more">
+            <summary><span class="cr-change-show">View all updates</span><span class="cr-change-hide">Show fewer updates</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></summary>
+            <div class="cr-change-grid cr-change-archive">
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-fixes">Fixes</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
+            <h3>Crossy Road loading fixed</h3>
+            <p>Resolved the startup issue that prevented Crossy Road from opening.</p>
+            <ul><li>Corrected a missing artwork reference.</li><li>Added startup diagnostics.</li><li>Successful gameplay confirmed during testing.</li></ul>
+          </article>
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-new-feature">New feature</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
+            <h3>Eight additional playable games</h3>
+            <p>Expanded the existing game collection.</p>
+            <ul><li>Added PolyTrack, Subway Surfers, Crossy Road, Drift Boss and Retro Highway.</li><li>Added Stickman Hook, Basket Random and Soccer Random.</li><li>The collection now includes ten playable titles.</li></ul>
+          </article>
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-new-feature">New feature</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
+            <h3>Snow Rider 3D ready to play</h3>
+            <p>Snow Rider joined the playable game library.</p>
+            <ul><li>Added the game to the shared player.</li><li>Improved startup handling and loading messages.</li><li>Confirmed successful gameplay during testing.</li></ul>
+          </article>
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-11-30">Nov 30, 2026</time></div>
+            <h3>Full-tab game player</h3>
+            <p>A more comfortable way to open and play games.</p>
+            <ul><li>Adapted the game preview to available screen dimensions.</li><li>Play opens the game across the browser tab.</li><li>The X button returns you to the same game preview.</li></ul>
+          </article>
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Interface</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-11-23">Nov 23, 2026</time></div>
+            <h3>Lunar homepage refined</h3>
+            <p>Refined the original dark lunar design.</p>
+            <ul><li>Centered the orbital artwork.</li><li>Balanced the homepage layout across screen sizes.</li><li>Polished navigation and search controls.</li></ul>
+          </article>
+          <article class="cr-change-card">
+            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Videos</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-11-23">Nov 23, 2026</time></div>
+            <h3>Anime artwork and search refined</h3>
+            <p>Preserved original artwork and made the catalog easier to browse.</p>
+            <ul><li>Restored normal-size anime posters.</li><li>Restored the featured Jujutsu Kaisen banner.</li><li>Limited anime search to titles in the existing collection.</li></ul>
+          </article>
+            </div>
+          </details>
+        </section>
       </section>
 
       <section data-view="videos" class="view" hidden>
