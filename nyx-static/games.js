@@ -14,7 +14,28 @@ const GAMES = [
   {id:'stickmanhook', name:'Stickman Hook', category:'Platformer', description:'Swing across obstacles and keep your momentum.', playUrl:'./games/stickmanhook/index.html'},
   {id:'basketrandom', name:'Basket Random', category:'Sports', description:'Chaotic, playful basketball challenges.', playUrl:'./games/basketrandom/index.html'},
   {id:'soccerrandom', name:'Soccer Random', category:'Sports', description:'Quick matches with unpredictable physics.', playUrl:'./games/soccerrandom/index.html'},
-  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'}
+  {id:'retrohighway', name:'Retro Highway', category:'Driving', description:'A pixel-art arcade motorcycle ride.', playUrl:'./games/retrohighway/index.html'},
+  // PeteZah-Games/Games-lib at 1534c55d4771fa93742120c8c0ef29d2ee48f089.
+  {"id": "animal-arena", "name": "Animal Arena", "category": "Arcade", "description": "Compete in quick animal arena matches.", "playUrl": "./games/animal-arena/index.html", "cover": null},
+  {"id": "asmallworldcup", "name": "A Small World Cup", "category": "Sports", "description": "Flick your player to score goals.", "playUrl": "./games/asmallworldcup/index.html", "cover": "./games/asmallworldcup/icon-256.png"},
+  {"id": "astray", "name": "Astray", "category": "Puzzle", "description": "Guide a ball through a 3D maze.", "playUrl": "./games/astray/index.html", "cover": "./games/astray/astray.jpeg"},
+  {"id": "ball-dodge", "name": "Ball Dodge", "category": "Arcade", "description": "Dodge obstacles and stay in play.", "playUrl": "./games/ball-dodge/index.html", "cover": "./games/ball-dodge/icon.png"},
+  {"id": "bounceback", "name": "Bounce Back", "category": "Arcade", "description": "Explore rooms and battle with a boomerang.", "playUrl": "./games/bounceback/index.html", "cover": "./games/bounceback/screenshot.png"},
+  {"id": "core-ball", "name": "Core Ball", "category": "Arcade", "description": "Pin each ball to the spinning core without a collision.", "playUrl": "./games/core-ball/index.html", "cover": "./games/core-ball/coreball.png"},
+  {"id": "flappy-bird", "name": "Flappy Bird", "category": "Arcade", "description": "Tap to fly between the pipes.", "playUrl": "./games/flappy-bird/index.html", "cover": "./games/flappy-bird/assets/thumb.png"},
+  {"id": "google-snake", "name": "Google Snake", "category": "Arcade", "description": "Collect fruit and keep your growing snake clear of obstacles.", "playUrl": "./games/google-snake/index.html", "cover": "./games/google-snake/assets/apple_00.png"},
+  {"id": "hextris", "name": "Hextris", "category": "Puzzle", "description": "Rotate the hexagon and match incoming blocks.", "playUrl": "./games/hextris/index.html", "cover": "./games/hextris/favicon.ico"},
+  {"id": "papery-planes", "name": "Papery Planes", "category": "Arcade", "description": "Steer a paper plane past obstacles.", "playUrl": "./games/papery-planes/index.html", "cover": "./games/papery-planes/thumb.png"},
+  {"id": "shadow-trick", "name": "Shadow Trick", "category": "Platformer", "description": "Switch into a shadow to get through each level.", "playUrl": "./games/shadow-trick/index.html", "cover": "./games/shadow-trick/assets/loader.jpg"},
+  {"id": "slope", "name": "Slope", "category": "Arcade", "description": "Guide a rolling ball down a fast-moving track.", "playUrl": "./games/slope/index.html", "cover": "./games/slope/slope4.jpeg"},
+  {"id": "spacehuggers", "name": "Space Huggers", "category": "Platformer", "description": "Explore procedurally generated levels in a pixel platformer.", "playUrl": "./games/spacehuggers/index.html", "cover": "./games/spacehuggers/screenshot.png"},
+  {"id": "chicken-merge-2", "name": "Chicken Merge 2", "category": "Other", "description": "Merge chickens and build a stronger defense.", "playUrl": "./games/chicken-merge-2/index.html", "cover": null},
+  {"id": "super-fowlst-2", "name": "Super Fowlst 2", "category": "Arcade", "description": "Bounce through new rooms with hazards and power-ups.", "playUrl": "./games/super-fowlst-2/index.html", "cover": "./games/super-fowlst-2/favicon.png"},
+  {"id": "tetris", "name": "Tetris", "category": "Puzzle", "description": "Rotate falling blocks and clear complete rows.", "playUrl": "./games/tetris/index.html", "cover": null},
+  {"id": "tightrope-theatre", "name": "Tightrope Theatre", "category": "Platformer", "description": "Balance a unicycle through tricky theater stages.", "playUrl": "./games/tightrope-theatre/index.html", "cover": null},
+  {"id": "tunnelrush", "name": "Tunnel Rush", "category": "Arcade", "description": "Steer around obstacles in a twisting tunnel.", "playUrl": "./games/tunnelrush/index.html", "cover": "./games/tunnelrush/tunnel.jpg"},
+  {"id": "yokai-dungeon", "name": "Yokai Dungeon", "category": "Arcade", "description": "Push blocks to clear rooms full of yokai.", "playUrl": "./games/yokai-dungeon/index.html", "cover": "./games/yokai-dungeon/favicon.png"},
+  {"id": "zooplop", "name": "Zooplop", "category": "Puzzle", "description": "Drop matching animals together to create bigger ones.", "playUrl": "./games/zooplop/index.html", "cover": null},
 ];
 
 const $ = selector => document.querySelector(selector);
@@ -31,7 +52,7 @@ const gameStatus = $('#game-player-status');
 let selectedGame = null;
 
 function gameArtwork(game) {
-  return game.cover || `./assets/games/${game.id}.png`;
+  return game.cover === null ? null : game.cover || `./assets/games/${game.id}.png`;
 }
 
 function renderFilters() {
@@ -67,7 +88,8 @@ function gameCard(game) {
   image.loading = 'lazy';
   image.decoding = 'async';
   image.fetchPriority = 'low';
-  if (!document.documentElement.classList.contains('low-data-mode')) image.src = gameArtwork(game);
+  const cover = gameArtwork(game);
+  if (cover && !document.documentElement.classList.contains('low-data-mode')) image.src = cover;
   image.addEventListener('error', () => image.remove());
   artwork.append(fallback);
   if (image.hasAttribute('src')) artwork.append(image);
@@ -84,8 +106,11 @@ function gameCard(game) {
   button.addEventListener('click', () => {
     selectedGame = game;
     lastTrigger = button;
-    $('#game-preview-image').src = gameArtwork(game);
-    $('#game-preview-image').alt = `${game.name} game cover`;
+    const previewImage = $('#game-preview-image');
+    previewImage.hidden = !cover;
+    if (cover) previewImage.src = cover;
+    else previewImage.removeAttribute('src');
+    previewImage.alt = cover ? `${game.name} game cover` : '';
     $('#game-preview-title').textContent = game.name;
     $('#game-preview-description').textContent = game.description;
     $('#game-preview-kicker').textContent = game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
@@ -118,7 +143,6 @@ $('#game-preview-close').addEventListener('click', () => modal.close());
 modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
 modal.addEventListener('close', () => { lastTrigger?.focus(); });
 $('#game-preview-image').addEventListener('error', event => { event.target.hidden = true; });
-modal.addEventListener('close', () => { $('#game-preview-image').hidden = false; });
 
 function loadGame() {
   if (!selectedGame?.playUrl) return;
