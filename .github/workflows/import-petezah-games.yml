@@ -1,0 +1,59 @@
+name: Import verified PeteZah games
+on:
+  push:
+    paths:
+      - '.github/workflows/import-petezah-games.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Fetch game packages
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/PeteZah-Games/Games-lib.git /tmp/petezah-games
+          git -C /tmp/petezah-games sparse-checkout set polytrack subway-surfers crossy-road drift-boss retro-highway
+          mkdir -p nyx-static/games
+          cp -a /tmp/petezah-games/polytrack nyx-static/games/polytrack
+          cp -a /tmp/petezah-games/subway-surfers nyx-static/games/subwaysurfers
+          cp -a /tmp/petezah-games/crossy-road nyx-static/games/crossyroad
+          cp -a /tmp/petezah-games/drift-boss nyx-static/games/driftboss
+          cp -a /tmp/petezah-games/retro-highway nyx-static/games/retrohighway
+          find nyx-static/games -name .DS_Store -delete
+      - name: Enable completed game packages
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("nyx-static/games.js")
+          src = path.read_text()
+          mapping = {
+              "polytrack": "polytrack",
+              "subwaysurfers": "subwaysurfers",
+              "crossyroad": "crossyroad",
+              "driftboss": "driftboss",
+              "retrohighway": "retrohighway"
+          }
+          lines = src.splitlines(keepends=True)
+          for game, folder in mapping.items():
+              matched = [i for i, line in enumerate(lines) if "id:'" + game + "'" in line]
+              if len(matched) != 1 or "playUrl:" in lines[matched[0]]:
+                  raise RuntimeError("Unexpected game definition for " + game)
+              i = matched[0]
+              before, after = lines[i].rsplit("}", 1)
+              lines[i] = before + ", playUrl:'./games/" + folder + "/index.html'}" + after
+          src = "".join(lines)
+          path.write_text(src)
+          PY
+      - name: Verify and commit game update
+        run: |
+          node --test tests/games-gallery.test.mjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add nyx-static/games nyx-static/games.js
+          git diff --cached --quiet || (git commit -m 'Add five self-hosted PeteZah game packages' && git push)
