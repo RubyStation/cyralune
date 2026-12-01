@@ -1,6 +1,7 @@
-// PeteZah's game page references a Unity Build directory that is absent from
-// its Games-lib checkout. Load the matching public WebGL export by pinned commit.
-const cdnRoot = 'https://cdn.jsdelivr.net/gh/drippy-cat/snowrider3D@c82fe583cbffafa502b0aa3ed2da0053972e0c80/';
+// The licensed standalone Unity export is hosted alongside this page.
+// Keep the loader and its configured .unityweb files together so relative
+// URLs resolve from the game, without depending on a separate asset CDN.
+const gameRoot = './build/';
 const loading = document.querySelector('#loading');
 const message = document.querySelector('#message');
 const progress = document.querySelector('#progress');
@@ -41,10 +42,10 @@ async function start() {
       fail('Snow Rider needs WebGL graphics, which are unavailable in this browser.', false);
       return;
     }
-    await loadScript(`${cdnRoot}Build/UnityLoader.js`);
+    await loadScript(`${gameRoot}UnityLoader.js`);
     if (!window.UnityLoader?.instantiate) throw new Error('Missing Unity loader');
     details.textContent = 'Starting Snow Rider…';
-    window.UnityLoader.instantiate('gameContainer', `${cdnRoot}Build/SnowRider3D-gd-1.json`, {
+    window.UnityLoader.instantiate('gameContainer', `${gameRoot}config.json`, {
       onProgress(instance,value) {
         if (typeof value !== 'number') return;
         progress.value = Math.round(value * 100);

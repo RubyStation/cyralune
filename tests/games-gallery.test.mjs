@@ -50,14 +50,24 @@ test('2048 has a local game player without changing the Chrome New Tab favicon',
 test('Snow Rider uses the shared full-tab player with an explicit WebGL test state', () => {
   const snowPage = readFileSync(new URL('../nyx-static/games/snowrider3d/index.html', import.meta.url), 'utf8');
   const boot = readFileSync(new URL('../nyx-static/games/snowrider3d/boot.js', import.meta.url), 'utf8');
+  const snowBuild = '../nyx-static/games/snowrider3d/build/';
+  for (const file of ['UnityLoader.js', 'config.json', 'code.unityweb', 'data.unityweb', 'framework.unityweb', 'LICENSE.md']) {
+    assert.ok(existsSync(new URL(`${snowBuild}${file}`, import.meta.url)), `Missing bundled Snow Rider file ${file}`);
+  }
+  assert.match(boot, /loadScript\(`\$\{gameRoot\}UnityLoader\.js`\)/);
+  assert.match(boot, /instantiate\('gameContainer', `\$\{gameRoot\}config\.json`/);
+  assert.doesNotMatch(boot, /cdn\.jsdelivr\.net|https?:\/\//);
   assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html', testMode:true/);
   assert.match(games, /game\.testMode \? 'Test Snow Rider 3D' : 'Play'/);
   assert.match(games, /window\.addEventListener\('message'/);
   assert.match(games, /event\.origin !== location\.origin \|\| event\.source !== frame\.contentWindow/);
   assert.match(snowPage, /id="gameContainer"/);
   assert.match(snowPage, /id="retry"/);
-  assert.match(boot, /SnowRider3D-gd-1\.json/);
-  assert.match(boot, /Build\/UnityLoader\.js/);
+  const config = JSON.parse(readFileSync(new URL(`${snowBuild}config.json`, import.meta.url), 'utf8'));
+  for (const property of ['dataUrl','wasmCodeUrl','wasmFrameworkUrl']) {
+    assert.ok(existsSync(new URL(`${snowBuild}${config[property]}`, import.meta.url)), `Missing configured Unity resource ${property}`);
+  }
+  assert.match(boot, /const gameRoot = '\.\/build\/'/);
   assert.match(boot, /cryalune-game-status/);
   assert.match(boot, /getContext\('webgl2'\)/);
   assert.match(boot, /getContext\('webgl'\)/);

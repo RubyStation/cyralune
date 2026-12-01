@@ -1,13 +1,17 @@
 # Snow Rider 3D gameplay test
 
-PeteZah Games-lib includes the game's HTML shell but not the required Unity
-`Build/` directory. This test therefore loads the matching published Unity
-WebGL files from a pinned `drippy-cat/snowrider3D` revision on jsDelivr.
+The PeteZah Games-lib page included an HTML shell without the required Unity
+`Build/` directory. This game now uses a complete standalone Unity WebGL export
+provided under an MIT license in the `McNateyboii/tej` repository. Cryalune's
+user confirmed authorization to use the game files.
 
-- The HTML launcher is hosted by Cryalune and shares its full-tab game player.
-- The Unity build is **not** bundled with Cryalune. Snow Rider needs network
-  access to the CDN and a browser with working WebGL graphics.
-- An error state appears if the Unity loader cannot download or WebGL is absent.
-- Keep this game in **test** mode until it has been confirmed on a Chromebook.
-- For self-hosting, obtain an authorized complete Unity `Build/` export and
-  replace `cdnRoot` in `boot.js` with a local assets path.
+Source: https://github.com/McNateyboii/tej
+License copy: `build/LICENSE.md`
+
+- The loader, configuration, and game assets are stored together in `build/`.
+- The game loads its files by relative path. No third-party CDN is required.
+- The sample repository's separate password-gated HTML has **not** been used;
+  Cryalune's own full-tab launcher, loading state, and X button are preserved.
+- WebGL support is still required. A helpful error appears without it.
+- Keep the game in **test** mode until it has been tested on supported devices.
+- Device and network policies still apply to the hosted application.
