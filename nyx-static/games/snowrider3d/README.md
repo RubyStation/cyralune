@@ -13,5 +13,5 @@ License copy: `build/LICENSE.md`
 - The sample repository's separate password-gated HTML has **not** been used;
   Cryalune's own full-tab launcher, loading state, and X button are preserved.
 - WebGL support is still required. A helpful error appears without it.
-- Keep the game in **test** mode until it has been tested on supported devices.
+- Gameplay was confirmed working on a school Chromebook on 2026-12-01; the game is now a standard playable title.
 - Device and network policies still apply to the hosted application.

@@ -47,7 +47,7 @@ test('2048 has a local game player without changing the Chrome New Tab favicon',
   for (const file of src) assert.ok(existsSync(new URL(`../nyx-static/games/2048/${file}`, import.meta.url)), `Missing 2048 asset ${file}`);
 });
 
-test('Snow Rider uses the shared full-tab player with an explicit WebGL test state', () => {
+test('Snow Rider is a standard playable game using the shared full-tab player', () => {
   const snowPage = readFileSync(new URL('../nyx-static/games/snowrider3d/index.html', import.meta.url), 'utf8');
   const boot = readFileSync(new URL('../nyx-static/games/snowrider3d/boot.js', import.meta.url), 'utf8');
   const snowBuild = '../nyx-static/games/snowrider3d/build/';
@@ -57,8 +57,10 @@ test('Snow Rider uses the shared full-tab player with an explicit WebGL test sta
   assert.match(boot, /loadScript\(`\$\{gameRoot\}UnityLoader\.js`\)/);
   assert.match(boot, /instantiate\('gameContainer', `\$\{gameRoot\}config\.json`/);
   assert.doesNotMatch(boot, /cdn\.jsdelivr\.net|https?:\/\//);
-  assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html(?:\?v=[^']+)?', testMode:true/);
-  assert.match(games, /game\.testMode \? 'Test Snow Rider 3D' : 'Play'/);
+  assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html(?:\?v=[^']+)?'/);
+  assert.doesNotMatch(games, /testMode:true|GAMEPLAY TEST|Test Snow Rider 3D/);
+  assert.match(games, /\$\('#game-preview-test'\)\.textContent = 'Play'/);
+  assert.match(page, /SNOW RIDER PLAYABLE/);
   assert.match(games, /window\.addEventListener\('message'/);
   assert.match(games, /event\.origin !== location\.origin \|\| event\.source !== frame\.contentWindow/);
   assert.match(snowPage, /id="gameContainer"/);

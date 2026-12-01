@@ -79,9 +79,10 @@ This test is not attached to any anime episode or watch-progress record.
 After testing, remove the marked temporary pane/tab, related JavaScript and
 CSS, and `nyx-static/assets/temporary-chromebook-test.mp4`.
 
-### Snow Rider 3D Chromebook test
+### Snow Rider 3D
 
-Open **Games → Snow Rider 3D → Test Snow Rider 3D**. The permitted Unity
+Open **Games → Snow Rider 3D → Play**. Snow Rider was confirmed playable on
+a school Chromebook on 2026-12-01. The permitted Unity
 WebGL build is bundled under `nyx-static/games/snowrider3d/build/` and loads
 through relative paths from the same Firebase site. It does not depend on
 PeteZah's proxy or an external game-file CDN.

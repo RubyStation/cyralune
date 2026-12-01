@@ -1,9 +1,9 @@
 // Game artwork is saved locally from PeteZah's public game-cover collection.
-// 2048 is playable locally. Snow Rider 3D is an experimental WebGL game test;
-// other covers remain previews until their gameplay files are verified.
+// 2048 and Snow Rider 3D are playable locally; other covers remain previews
+// until the full gameplay files and redistribution permissions are verified.
 const GAMES = [
   {id:'2048', name:'2048', category:'Puzzle', description:'Join matching tiles and reach 2048.', cover:'./games/2048/meta/apple-touch-icon.png', playUrl:'./games/2048/index.html'},
-  {id:'snowrider3d', name:'Snow Rider 3D', category:'Arcade', description:'A downhill winter arcade favorite.', playUrl:'./games/snowrider3d/index.html?v=20261201-3', testMode:true},
+  {id:'snowrider3d', name:'Snow Rider 3D', category:'Arcade', description:'A downhill winter arcade favorite.', playUrl:'./games/snowrider3d/index.html?v=20261201-3'},
   {id:'polytrack', name:'PolyTrack', category:'Driving', description:'Minimal racing, sharp turns, and time trials.'},
   {id:'geometrydash', name:'Geometry Dash', category:'Arcade', description:'A fast-paced rhythm platforming favorite.'},
   {id:'subwaysurfers', name:'Subway Surfers', category:'Arcade', description:'The classic endless-running adventure.'},
@@ -86,14 +86,14 @@ function gameCard(game) {
     $('#game-preview-image').alt = `${game.name} game cover`;
     $('#game-preview-title').textContent = game.name;
     $('#game-preview-description').textContent = game.description;
-    $('#game-preview-kicker').textContent = game.testMode ? 'GAMEPLAY TEST' : game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
-    $('#game-preview-note').textContent = game.testMode
-      ? 'Snow Rider uses a larger local Unity download. If loading fails, open Loading details and copy the error report. Use the X in the top-right corner to return here.'
+    $('#game-preview-kicker').textContent = game.playUrl ? 'READY TO PLAY' : 'GAME ARTWORK PREVIEW';
+    $('#game-preview-note').textContent = game.id === 'snowrider3d'
+      ? 'Snow Rider runs on Cryalune using local Unity game files. The first launch can take a little longer. Use the X in the top-right corner to return here.'
       : game.playUrl
         ? 'Play right here in Cryalune. Select the X in the top-right corner of the game to return to this screen.'
         : 'Gameplay is coming later. This preview shows the original game cover without changing the artwork.';
     $('#game-preview-test').hidden = !game.playUrl;
-    $('#game-preview-test').textContent = game.testMode ? 'Test Snow Rider 3D' : 'Play';
+    $('#game-preview-test').textContent = 'Play';
     modal.showModal();
   });
   return button;
@@ -143,8 +143,8 @@ frame.addEventListener('load', () => {
         gameStatus.textContent = 'The game did not initialize. Close and select Play to try again.';
         return;
       }
-      gameStatus.textContent = selectedGame.testMode
-        ? `${selectedGame.name} page opened. The game engine is still loading.`
+      gameStatus.textContent = selectedGame.id === 'snowrider3d'
+        ? 'Snow Rider page opened. The game engine is still loading.'
         : `${selectedGame.name} loaded. Use the arrow keys or swipe to move tiles.`;
       frame.contentWindow.focus();
     } catch {
