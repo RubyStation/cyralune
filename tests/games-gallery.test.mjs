@@ -18,8 +18,8 @@ test('Games has a separate navigable page, search, filters and accessible previe
 
 test('all game covers are bundled locally at their original resolution', () => {
   const ids = [...games.matchAll(/\{id:'([a-z0-9]+)', name:/g)].map(match => match[1]);
-  assert.equal(ids.length, 21);
-  for (const id of ids.filter(id => id !== '2048' && !["lunarpairs","circuitbloom","orbitshift","wordnebula","sumforge","cometcatch","chromatic","starsequence"].includes(id))) {
+  assert.equal(ids.length, 13);
+  for (const id of ids.filter(id => id !== '2048')) {
     const path = new URL(`../nyx-static/assets/games/${id}.png`, import.meta.url);
     assert.ok(existsSync(path), `Missing ${id} artwork`);
     const bytes = readFileSync(path);
@@ -60,7 +60,7 @@ test('Snow Rider is a standard playable game using the shared full-tab player', 
   assert.match(games, /id:'snowrider3d'[^\n]*playUrl:'\.\/games\/snowrider3d\/index\.html(?:\?v=[^']+)?'/);
   assert.doesNotMatch(games, /testMode:true|GAMEPLAY TEST|Test Snow Rider 3D/);
   assert.match(games, /\$\('#game-preview-test'\)\.textContent = 'Play'/);
-  assert.match(page, /18 PLAYABLE GAMES/);
+  assert.match(page, /10 PLAYABLE GAMES/);
   assert.match(games, /window\.addEventListener\('message'/);
   assert.match(games, /event\.origin !== location\.origin \|\| event\.source !== frame\.contentWindow/);
   assert.match(snowPage, /id="gameContainer"/);
@@ -99,7 +99,7 @@ test('Basket Random, Soccer Random, and Stickman Hook use bundled PeteZah game f
       assert.ok(existsSync(assetUrl), `Missing ${id} referenced file: ${match[1]}`);
     }
   }
-  assert.match(page, /18 PLAYABLE GAMES/);
+  assert.match(page, /10 PLAYABLE GAMES/);
 });
 
 test('Play fills the browser tab and exit returns to the same game preview', () => {
@@ -123,15 +123,4 @@ test('game preview adapts to viewport height and keeps its launch control outsid
   assert.match(theme, /\.game-preview-copy\s*\{[^}]*overflow-y:auto/);
   assert.match(theme, /@media\(min-width:720px\) and \(max-height:820px\)/);
   assert.match(theme, /@media\(max-width:480px\), \(max-height:500px\)/);
-});
-
-
-test('Eight original games use the shared local player', () => {
-  const originalIds = ["lunarpairs","circuitbloom","orbitshift","wordnebula","sumforge","cometcatch","chromatic","starsequence"];
-  const source = readFileSync(new URL('../nyx-static/games/originals/games.js', import.meta.url), 'utf8');
-  for (const id of originalIds) {
-    assert.ok(games.includes('index.html?game=' + id));
-    assert.ok(source.includes(id + '(){'));
-  }
-  assert.ok(existsSync(new URL('../nyx-static/games/originals/index.html', import.meta.url)));
 });
