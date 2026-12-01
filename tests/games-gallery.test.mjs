@@ -18,8 +18,8 @@ test('Games has a separate navigable page, search, filters and accessible previe
 
 test('all game covers are bundled locally at their original resolution', () => {
   const ids = [...games.matchAll(/\{id:'([a-z0-9]+)', name:/g)].map(match => match[1]);
-  assert.equal(ids.length, 14);
-  for (const id of ids.filter(id => id !== '2048' && id !== 'krillion')) {
+  assert.equal(ids.length, 13);
+  for (const id of ids.filter(id => id !== '2048')) {
     const path = new URL(`../nyx-static/assets/games/${id}.png`, import.meta.url);
     assert.ok(existsSync(path), `Missing ${id} artwork`);
     const bytes = readFileSync(path);
@@ -123,13 +123,4 @@ test('game preview adapts to viewport height and keeps its launch control outsid
   assert.match(theme, /\.game-preview-copy\s*\{[^}]*overflow-y:auto/);
   assert.match(theme, /@media\(min-width:720px\) and \(max-height:820px\)/);
   assert.match(theme, /@media\(max-width:480px\), \(max-height:500px\)/);
-});
-
-
-test('Krillion attempts direct official embedding with a standard external fallback', () => {
-  assert.match(games, /id:'krillion'[^\n]*playUrl:'https:\/\/krillion\.io\/'/);
-  assert.match(games, /id:'krillion'[^\n]*externalUrl:'https:\/\/krillion\.io\/'/);
-  assert.match(page, /id="game-preview-external"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
-  assert.match(games, /external\.href = game\.externalUrl/);
-  assert.ok(existsSync(new URL('../nyx-static/assets/games/krillion.svg', import.meta.url)));
 });
