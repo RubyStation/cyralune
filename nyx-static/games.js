@@ -20,10 +20,10 @@ const GAMES = [
 const $ = selector => document.querySelector(selector);
 const search = $('#games-query');
 const grid = $('#games-grid');
-const filters = $('#games-filters');
 const modal = $('#game-preview-dialog');
-const categories = ['All', 'Arcade', 'Driving', 'Platformer', 'Sports', 'Puzzle', 'Other'];
-let category = 'All';
+const categories = ['Arcade', 'Driving', 'Platformer', 'Sports', 'Puzzle', 'Other'];
+const gamesView = document.querySelector('[data-view="games"]');
+const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let lastTrigger = null;
 const player = $('#game-player-dialog');
 const frame = $('#game-frame');
@@ -32,22 +32,6 @@ let selectedGame = null;
 
 function gameArtwork(game) {
   return game.cover || `./assets/games/${game.id}.png`;
-}
-
-function renderFilters() {
-  filters.replaceChildren(...categories.map(name => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `games-filter${category === name ? ' active' : ''}`;
-    button.textContent = name;
-    button.setAttribute('aria-pressed', String(category === name));
-    button.addEventListener('click', () => {
-      category = name;
-      renderFilters();
-      renderGames();
-    });
-    return button;
-  }));
 }
 
 function gameCard(game) {
@@ -63,12 +47,14 @@ function gameCard(game) {
   fallback.className = 'game-cover-fallback';
   fallback.textContent = game.name;
   const image = document.createElement('img');
-  image.src = gameArtwork(game);
   image.alt = '';
   image.loading = 'lazy';
   image.decoding = 'async';
+  image.fetchPriority = 'low';
+  if (!document.documentElement.classList.contains('low-data-mode')) image.src = gameArtwork(game);
   image.addEventListener('error', () => image.remove());
-  artwork.append(fallback, image);
+  artwork.append(fallback);
+  if (image.hasAttribute('src')) artwork.append(image);
 
   const caption = document.createElement('span');
   caption.className = 'game-cover-caption';
@@ -100,14 +86,36 @@ function gameCard(game) {
 }
 
 function renderGames() {
-  const query = search.value.trim().toLocaleLowerCase();
-  const matching = GAMES.filter(game =>
-    (category === 'All' || category === game.category) &&
-    (!query || `${game.name} ${game.category}`.toLocaleLowerCase().includes(query))
-  );
-  grid.replaceChildren(...matching.map(gameCard));
+  const words = normalize(search.value).split(' ').filter(Boolean);
+  const matching = GAMES.filter(game => {
+    const haystack = normalize(`${game.name} ${game.category} ${game.description}`);
+    return words.every(word => haystack.includes(word));
+  });
+  const shelves = categories.map(category => {
+    const items = matching.filter(game => game.category === category);
+    if (!items.length) return null;
+    const section = document.createElement('section');
+    section.className = 'game-shelf';
+    const header = document.createElement('div');
+    header.className = 'game-shelf-heading';
+    const heading = document.createElement('h2');
+    heading.id = 'game-genre-' + category.toLowerCase();
+    heading.textContent = category === 'Driving' ? 'Racing & Driving' : category;
+    section.setAttribute('aria-labelledby', heading.id);
+    const count = document.createElement('span');
+    count.textContent = `${items.length} game${items.length === 1 ? '' : 's'}`;
+    header.append(heading, count);
+    const cards = document.createElement('div');
+    cards.className = 'games-grid';
+    cards.append(...items.map(gameCard));
+    section.append(header, cards);
+    return section;
+  }).filter(Boolean);
+  grid.replaceChildren(...shelves);
   $('#games-count').textContent = `${matching.length} of ${GAMES.length} games`;
   $('#games-empty').hidden = matching.length !== 0;
+  const playable = GAMES.filter(game => game.playUrl).length;
+  $('#games-availability').textContent = `${playable} PLAYABLE GAMES · ${GAMES.length - playable} PREVIEWS`;
 }
 
 search.addEventListener('input', renderGames);
@@ -171,5 +179,16 @@ player.addEventListener('close', () => {
   }
 });
 
-renderFilters();
-renderGames();
+// Do not create game artwork or player resources until this page is opened.
+let galleryRendered = false;
+function ensureGallery() {
+  if (gamesView.hidden || galleryRendered) return;
+  galleryRendered = true;
+  renderGames();
+}
+new MutationObserver(ensureGallery).observe(gamesView, {attributes:true, attributeFilter:['hidden']});
+new MutationObserver(() => {
+  galleryRendered = false;
+  ensureGallery();
+}).observe(document.documentElement, {attributes:true, attributeFilter:['class']});
+ensureGallery();
