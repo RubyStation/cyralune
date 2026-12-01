@@ -28,6 +28,7 @@ let selected = null, selectedEpisode = 1, currentSource = null, activeSources = 
 let localVideoUrl = '', localCaptionUrl = '', hls = null, lastSavedSecond = -1;
 let hlsLibraryPromise = null, pendingAutoplay = false;
 let activeVideoTab = 'anime', lastRenderedPage = '', detailReturnPage = 'videos', detailReturnTab = 'anime';
+let animeInitialized = false;
 const video = $('#video');
 const embed = $('#embed');
 video.volume = data.playerVolume;
@@ -65,7 +66,7 @@ function heroArtwork(item) {
 }
 
 function findWideBanners(items) {
-  if (data.lowDataMode || bannerLookupUnavailable) return;
+  if (data.lowDataMode || bannerLookupUnavailable || $('[data-view="videos"]').hidden || activeVideoTab !== 'anime') return;
   for (const item of items) {
     if (item.type !== 'anime' || wideBanner(item)) continue;
     const key = normalizedTitle(item.name);
@@ -80,7 +81,7 @@ function findWideBanners(items) {
 }
 
 async function resolveWideBanners() {
-  while (pendingWideBanners.size && !data.lowDataMode) {
+  while (pendingWideBanners.size && !data.lowDataMode && !$('[data-view="videos"]').hidden && activeVideoTab === 'anime') {
     const batch = [...pendingWideBanners.entries()].slice(0, 12);
     for (const [key] of batch) pendingWideBanners.delete(key);
     const controller = new AbortController();
@@ -150,7 +151,11 @@ function selectVideoTab(tab) {
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   });
-  $$('[data-video-pane]').forEach(pane => { pane.hidden = pane.dataset.videoPane !== tab; });
+  $('[data-video-pane]').forEach(pane => { pane.hidden = pane.dataset.videoPane !== tab; });
+  if (tab === 'anime') {
+    if (!animeInitialized) loadAnime($('#anime-query').value.trim());
+    else renderAnime(animeResults);
+  }
 }
 
 function pageRoute() {
@@ -188,7 +193,7 @@ function itemCard(item) {
   // replacements appeared to do nothing. Always display the genuine HD source.
   const url = hd || thumbnail;
   const fallback = hd && thumbnail && hd !== thumbnail ? ` data-fallback="${escapeHtml(thumbnail)}"` : '';
-  const poster = `<span class="poster-placeholder">${name}</span>${url ? `<img src="${escapeHtml(url)}"${fallback} alt="${name} poster" loading="lazy" decoding="async">` : ''}`;
+  const poster = `<span class="poster-placeholder">${name}</span>${url ? `<img src="${escapeHtml(url)}"${fallback} alt="${name} poster" loading="lazy" decoding="async" fetchpriority="low">` : ''}`;
   const progress = getLatestProgress(item.id);
   const subtitle = [item.year || '', format, item.episodes ? `${item.episodes} episode${item.episodes === 1 ? '' : 's'}` : '', item.score ? `★ ${(item.score / 10).toFixed(1)}` : ''].filter(Boolean).join(' · ');
   return `<button type="button" class="media-card" data-action="detail" data-id="${escapeHtml(item.id)}" aria-label="Open ${name}">
@@ -208,7 +213,7 @@ function animePosterCard(item) {
   const episodeCount = Number.isInteger(item.episodes) && item.episodes > 0 ? item.episodes : 0;
   return `<button type="button" class="anime-poster-card" data-action="detail" data-id="${escapeHtml(item.id)}" aria-label="Open ${name}${episodeCount ? `, ${episodeCount} episodes` : ''}">
     <span class="anime-poster-placeholder" aria-hidden="true">${name}</span>
-    ${image ? `<img src="${escapeHtml(image)}"${fallback} alt="" loading="lazy" decoding="async">` : ''}
+    ${image ? `<img src="${escapeHtml(image)}"${fallback} alt="" loading="lazy" decoding="async" fetchpriority="low">` : ''}
     <span class="anime-poster-title">${name}</span>
   </button>`;
 }
@@ -303,7 +308,6 @@ let animeResults = [];
 let displayedAnime = [];
 function renderAnime(items, {resetPage = false} = {}) {
   animeResults = items;
-  findWideBanners(items);
   const offlineFallback = data.lowDataMode || bannerLookupUnavailable || Boolean(bannerWorker);
   // Keep every local title in the original catalog order, even without a
   // widescreen banner. This gives the complete collection real pages.
@@ -314,6 +318,8 @@ function renderAnime(items, {resetPage = false} = {}) {
   animePage = Math.min(animePage, totalPages);
   const start = (animePage - 1) * ANIME_PAGE_SIZE;
   const visible = displayedAnime.slice(start, start + ANIME_PAGE_SIZE);
+  const featured = items.find(item => normalizedTitle(item.name) === 'jujutsukaisen');
+  findWideBanners(featured ? [featured, ...visible] : visible);
   const emptyMessage = 'No matching anime found. Try another title or genre.';
   $('#anime-grid').innerHTML = visible.length ? visible.map(animePosterCard).join('') : `<div class="empty-state">${emptyMessage}</div>`;
   $('#anime-count').textContent = `${displayedAnime.length} titles · ${totalPages} page${totalPages === 1 ? '' : 's'}${offlineFallback ? ' · offline ready' : ''}`;
@@ -360,6 +366,7 @@ function localAnime(search = '') {
 }
 
 function loadAnime(search = '') {
+  animeInitialized = true;
   const results = localAnime(search);
   $('#anime-heading').textContent = search ? `Results for “${search}”` : 'The anime collection';
   $('#anime-status').classList.toggle('error', Boolean(search.trim()) && results.length === 0);
@@ -1150,5 +1157,5 @@ $('#import-data').addEventListener('change', async event => {
   finally { event.target.value = ''; }
 });
 
-renderHomeProgress(); renderLocalTitles(); renderFavorites();
-loadAnime(); pageRoute();
+renderHomeProgress();
+pageRoute();
