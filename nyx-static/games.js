@@ -41,6 +41,16 @@ const GAMES = [
 const $ = selector => document.querySelector(selector);
 const search = $('#games-query');
 const grid = $('#games-grid');
+const favoritesGrid = $('#games-favorites-grid');
+const favoritesSection = $('#games-favorites');
+const favoritesKey = 'cryalune-game-favorites';
+let favorites = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(favoritesKey));
+  if (Array.isArray(saved)) favorites = new Set(saved.filter(id => typeof id === 'string'));
+} catch {
+  // Favorites still work for the current page if storage is unavailable.
+}
 const filters = $('#games-filters');
 const modal = $('#game-preview-dialog');
 const categories = ['All', 'Arcade', 'Driving', 'Platformer', 'Sports', 'Puzzle', 'Other'];
@@ -71,7 +81,7 @@ function renderFilters() {
   }));
 }
 
-function gameCard(game) {
+function gameCard(game, list) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'game-cover-card';
@@ -123,7 +133,31 @@ function gameCard(game) {
     $('#game-preview-test').textContent = 'Play';
     modal.showModal();
   });
-  return button;
+  const star = document.createElement('button');
+  star.type = 'button';
+  star.className = 'game-favorite-button';
+  star.dataset.gameId = game.id;
+  const starred = favorites.has(game.id);
+  star.textContent = starred ? '★' : '☆';
+  star.setAttribute('aria-label', `${game.name} favorite`);
+  star.setAttribute('aria-pressed', String(starred));
+  star.addEventListener('click', () => {
+    if (favorites.has(game.id)) favorites.delete(game.id);
+    else favorites.add(game.id);
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));
+    } catch {
+      // Keep the in-memory selection when storage is unavailable.
+    }
+    renderGames();
+    const selector = `.game-favorite-button[data-game-id="${game.id}"]`;
+    (list.querySelector(selector) ?? grid.querySelector(selector))?.focus();
+  });
+
+  const card = document.createElement('div');
+  card.className = 'game-card';
+  card.append(button, star);
+  return card;
 }
 
 function renderGames() {
@@ -133,7 +167,10 @@ function renderGames() {
     (words.length > 0 || category === 'All' || category === game.category) &&
     words.every(word => normalize(`${game.name} ${game.category} ${game.description}`).includes(word))
   );
-  grid.replaceChildren(...matching.map(gameCard));
+  grid.replaceChildren(...matching.map(game => gameCard(game, grid)));
+  const starred = matching.filter(game => favorites.has(game.id));
+  favoritesGrid.replaceChildren(...starred.map(game => gameCard(game, favoritesGrid)));
+  favoritesSection.hidden = starred.length === 0;
   $('#games-count').textContent = `${matching.length} of ${GAMES.length} games`;
   $('#games-empty').hidden = matching.length !== 0;
 }

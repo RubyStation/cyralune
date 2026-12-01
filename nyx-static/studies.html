@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/new-tab-official-dark.png?v=3">
   <script>try { if (JSON.parse(localStorage.getItem('cyralune-web-v1') || '{}').lowDataMode) document.documentElement.classList.add('low-data-mode'); } catch { /* Storage is optional. */ }</script>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./quiet-theme.css?v=20261201-11">
+  <link rel="stylesheet" href="./quiet-theme.css?v=20261201-12">
   <link rel="stylesheet" href="./ui-refinement.css?v=1">
   <script type="module" src="./app.js?v=20261201-6"></script>
-  <script type="module" src="./games.js?v=20261201-13"></script>
+  <script type="module" src="./games.js?v=20261201-14"></script>
   <script type="module" src="./ui-refinement.js?v=1"></script>
 </head>
 <body>
@@ -226,6 +226,10 @@
           <span id="games-count" class="games-count" aria-live="polite"></span>
         </div>
         <div id="games-filters" class="games-filters" role="group" aria-label="Game categories"></div>
+        <section id="games-favorites" class="games-favorites" aria-labelledby="games-favorites-title" hidden>
+          <h2 id="games-favorites-title">My Favorites</h2>
+          <div id="games-favorites-grid" class="games-grid games-favorites-row"></div>
+        </section>
         <div id="games-grid" class="games-grid"></div>
         <p id="games-empty" class="games-empty" hidden>No games match your search. Try another name or category.</p>
         <p class="games-attribution">Game-cover artwork and selected game files from <a href="https://github.com/PeteZah-Games/PeteZahGames" target="_blank" rel="noopener noreferrer">PeteZah Games</a>. Ten games are playable with locally bundled files; other games remain artwork previews. Game and artwork rights remain with their respective owners.</p>
