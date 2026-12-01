@@ -62,7 +62,7 @@ export const PLAYBACK_SPEEDS = Object.freeze([0.75, 1, 1.25, 1.5, 2]);
 export function restoreData(raw) {
   const initial = defaultData();
   if (!raw || typeof raw !== 'object') return initial;
-  const pages = ['home', 'videos', 'anime', 'movies', 'shows', 'list', 'favorites', 'settings'];
+  const pages = ['home', 'videos', 'games', 'anime', 'movies', 'shows', 'list', 'favorites', 'settings'];
   const color = raw.accent === '#a999ff' ? initial.accent
     : /^#[0-9a-f]{6}$/i.test(raw.accent || '') ? raw.accent : initial.accent;
   return {

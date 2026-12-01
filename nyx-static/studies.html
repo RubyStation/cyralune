@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./quiet-theme.css">
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./games.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -19,6 +20,7 @@
       <nav id="nav" class="rail-nav">
         <a href="#home" data-page="home" title="Home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/></svg></span><small>Home</small></a>
         <a href="#videos" data-page="videos" title="Videos"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.6"/><path d="M10.15 9.2 15.7 12l-5.55 2.8Z" stroke="none" fill="currentColor"/></svg></span><small>Videos</small></a>
+        <a href="#games" data-page="games" title="Games"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4 4 0 0 1 3.9 3.1l1.1 5a2.6 2.6 0 0 1-4.2 2.5l-2.4-2H8.6l-2.4 2A2.6 2.6 0 0 1 2 16.1l1.1-5A4 4 0 0 1 7 8Z"/><path d="M7.5 10.8v5M5 13.3h5"/><circle cx="16.5" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="19" cy="13.8" r=".9" fill="currentColor" stroke="none"/></svg></span><small>Games</small></a>
         <a href="#settings" data-page="settings" title="Settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.75 3.25h4.5l.5 2.2a7 7 0 0 1 1.5.85l2.14-.8 2.25 3.9-1.72 1.4a7.5 7.5 0 0 1 0 1.7l1.72 1.4-2.25 3.9-2.14-.8a7 7 0 0 1-1.5.85l-.5 2.2h-4.5l-.5-2.2a7 7 0 0 1-1.5-.85l-2.14.8-2.25-3.9 1.72-1.4a7.5 7.5 0 0 1 0-1.7L3.3 9.4l2.25-3.9 2.14.8a7 7 0 0 1 1.5-.85Z"/><circle cx="12" cy="11.65" r="2.75"/></svg></span><small>Settings</small></a>
       </nav>
     </aside>
@@ -138,6 +140,21 @@
         </div>
       </section>
 
+      <section data-view="games" class="view" hidden>
+        <div class="games-intro">
+          <div><p class="kicker">THE LUNAR ARCADE</p><h1>Games<span class="games-title-dot">.</span></h1><p>Familiar favorites. A new Cryalune look.</p></div>
+          <span class="games-preview-label">ARTWORK COLLECTION · PREVIEW</span>
+        </div>
+        <div class="games-toolbar">
+          <label class="games-search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Search games</span><input id="games-query" type="search" placeholder="Search games…" autocomplete="off" maxlength="90"></label>
+          <span id="games-count" class="games-count" aria-live="polite"></span>
+        </div>
+        <div id="games-filters" class="games-filters" role="group" aria-label="Game categories"></div>
+        <div id="games-grid" class="games-grid"></div>
+        <p id="games-empty" class="games-empty" hidden>No games match your search. Try another name or category.</p>
+        <p class="games-attribution">Original game-cover artwork from <a href="https://github.com/PeteZah-Games/PeteZahGames" target="_blank" rel="noopener noreferrer">PeteZah Games</a>. This is a visual preview; game playback is not connected yet. Images belong to their respective owners.</p>
+      </section>
+
       <section data-view="detail" class="view" hidden>
         <button id="detail-back" class="button subtle">← Back to library</button>
         <div id="detail-head" class="detail-hero glass"></div>
@@ -156,6 +173,12 @@
       <footer>CRYALUNE <span>·</span> THE LUNAR CINEMA <span>·</span> YOUR COLLECTION, YOUR PACE</footer>
     </main>
   </div>
+
+  <dialog id="game-preview-dialog" class="game-preview-dialog" aria-labelledby="game-preview-title">
+    <button id="game-preview-close" type="button" class="game-preview-close" aria-label="Close game preview">×</button>
+    <img id="game-preview-image" alt="" width="420" height="420">
+    <div class="game-preview-copy"><p class="kicker">GAME ARTWORK PREVIEW</p><h2 id="game-preview-title"></h2><p id="game-preview-description"></p><p class="game-preview-note">Gameplay is coming later. This preview shows the original game cover without changing the artwork.</p></div>
+  </dialog>
 
   <dialog id="media-detail-dialog" class="media-detail-dialog" aria-labelledby="media-detail-title">
     <button id="media-detail-close" type="button" class="media-detail-close" aria-label="Close title details">×</button>

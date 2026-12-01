@@ -17,13 +17,14 @@ test('page changes animate into view without hiding content or delaying navigati
   assert.match(theme,/@media\(prefers-reduced-motion:reduce\)\s*\{\s*\.view:not\(\[hidden\]\) \{animation:none\}/);
 });
 
-test('animated selection follows the existing accessible nav links on desktop and mobile', () => {
-  for (const name of ['home','videos','settings']) {
+test('animated selection follows the accessible nav links on desktop and mobile', () => {
+  for (const name of ['home','videos','games','settings']) {
     assert.match(page,new RegExp(`href="#${name}" data-page="${name}"`));
   }
   assert.match(theme,/#nav:has\(> a\[data-page="videos"\]\.active\)::before \{transform:translateY\(68px\)\}/);
-  assert.match(theme,/#nav:has\(> a\[data-page="settings"\]\.active\)::before \{transform:translateY\(136px\)\}/);
-  assert.match(theme,/#nav:has\(> a\[data-page="settings"\]\.active\)::before \{transform:translateX\(calc\(200% \+ 4px\)\)\}/);
+  assert.match(theme,/#nav:has\(> a\[data-page="games"\]\.active\)::before \{transform:translateY\(136px\)\}/);
+  assert.match(theme,/#nav:has\(> a\[data-page="settings"\]\.active\)::before \{transform:translateY\(204px\)\}/);
+  assert.match(theme,/#nav:has\(> a\[data-page="settings"\]\.active\)::before \{transform:translateX\(calc\(300% \+ 6px\)\)\}/);
 });
 
 test('cinematic poster hover respects full-sized images, keyboard focus and reduced motion', () => {
