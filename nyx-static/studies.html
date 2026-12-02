@@ -240,7 +240,17 @@
       </section>
 
       <section data-view="browser" class="view browser-view" hidden>
-        <div class="page-intro"><h1>Firefox</h1><a class="button primary" href="./firefox.html">Open Firefox</a></div>
+        <div class="page-intro"><h1>Browser</h1><a class="button" href="./firefox.html">Firefox compatibility</a></div>
+        <form id="browser-form" class="browser-toolbar" role="search">
+          <input id="browser-address" type="text" aria-label="Website address or search" placeholder="Enter a website or search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button class="button primary" type="submit">Go</button>
+          <button id="browser-reload" class="button" type="button" disabled>Reload</button>
+        </form>
+        <p class="browser-status"><span id="browser-status" role="status">Websites that allow embedding appear below.</span> <a id="browser-direct" hidden target="_blank" rel="noopener noreferrer">Open in a new tab</a></p>
+        <div class="browser-stage">
+          <div id="browser-empty" class="browser-empty"><p>Enter a website address or a search term to get started.</p></div>
+          <iframe id="browser-frame" title="Website viewer" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" hidden></iframe>
+        </div>
       </section>
       <section data-view="detail" class="view" hidden>
         <button id="detail-back" class="button subtle">← Back to library</button>
@@ -316,5 +326,6 @@
     <p class="player-keyboard-hint">Keyboard: Space play/pause · ←/→ skip 10s · F fullscreen · M mute. Embedded providers use their own controls.</p>
     <p id="player-status" class="status" role="status">Choose a source to start watching.</p>
   </dialog>
+  <script type="module" src="./browser.js?v=4"></script>
 </body>
 </html>

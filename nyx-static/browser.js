@@ -5,11 +5,15 @@ const empty = document.querySelector('#browser-empty');
 const status = document.querySelector('#browser-status');
 const reload = document.querySelector('#browser-reload');
 
+const direct = document.querySelector('#browser-direct');
+
 let currentUrl = '';
 
 function resolveAddress(value) {
   const text = value.trim();
   if (!text) return '';
+  if (/^[a-z][a-z\d+.-]*:/i.test(text) && !/^https?:\/\//i.test(text)
+    && !/^[\w.-]+\.\w+:\d+(?:[/?#]|$)/.test(text)) return '';
 
   const looksLikeUrl = /^(https?:\/\/|www\.)/i.test(text)
     || (!/\s/.test(text) && /\.[a-z]{2,}(?:[/:?#]|$)/i.test(text));
@@ -19,7 +23,7 @@ function resolveAddress(value) {
 
   try {
     const url = new URL(candidate);
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return '';
+    if (url.protocol !== 'https:' || url.username || url.password) return '';
     return url.href;
   } catch {
     return '';
@@ -28,11 +32,12 @@ function resolveAddress(value) {
 
 function loadEmbeddedPage(url) {
   currentUrl = url;
-  address.value = url;
+  direct.href = url;
+  direct.hidden = false;
   frame.hidden = false;
   empty.hidden = true;
   reload.disabled = false;
-  status.textContent = 'Loading in the panel…';
+  status.textContent = 'If the page cannot display here, use the direct link.';
   frame.src = url;
 }
 
@@ -40,19 +45,14 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   const url = resolveAddress(address.value);
   if (!url) {
-    status.textContent = 'Enter a search, or a valid HTTP/HTTPS website address.';
+    status.textContent = 'Enter a search or a valid HTTPS website address.';
     address.focus();
     return;
   }
   loadEmbeddedPage(url);
 });
 
-frame.addEventListener('load', () => {
-  if (currentUrl) status.textContent = 'The page responded. If you see a refusal message, it blocks embedded display.';
-});
-
 reload.addEventListener('click', () => {
   if (!currentUrl) return;
-  status.textContent = 'Reloading in the panel…';
   frame.src = currentUrl;
 });
