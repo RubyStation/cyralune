@@ -8,8 +8,6 @@ const empty = document.querySelector('#browser-empty');
 const status = document.querySelector('#browser-status');
 const reload = document.querySelector('#browser-reload');
 
-const direct = document.querySelector('#browser-direct');
-
 let activeFrame = null;
 
 function resolveAddress(value) {
@@ -21,7 +19,7 @@ function resolveAddress(value) {
   const looksLikeUrl = /^(https?:\/\/|www\.)/i.test(text)
     || (!/\s/.test(text) && /\.[a-z]{2,}(?:[/:?#]|$)/i.test(text));
   if (!looksLikeUrl) {
-    const search = new URL('https://duckduckgo.com/');
+    const search = new URL('https://wiby.me/');
     search.searchParams.set('q', text);
     return { url: search.href, search: true };
   }
@@ -68,13 +66,8 @@ form.addEventListener('submit', event => {
   const { url, search } = destination;
   const video = search ? null : getYouTubeDestination(url);
   clearViewer();
-  direct.href = url;
-  direct.hidden = false;
-
-  if (search || (video && !video.embed)) {
-    direct.textContent = search ? 'Open search results' : 'Open YouTube';
-    status.textContent = search ? 'Search results open in a new tab.' : 'Paste a YouTube video link to play it here.';
-    window.open(url, '_blank', 'noopener,noreferrer');
+  if (video && !video.embed) {
+    status.textContent = 'Paste a YouTube video link to play it here.';
     return;
   }
 
@@ -83,8 +76,9 @@ form.addEventListener('submit', event => {
   activeFrame.hidden = false;
   empty.hidden = true;
   reload.disabled = false;
-  direct.textContent = video ? 'Watch on YouTube' : 'Open in a new tab';
-  status.textContent = 'If the page cannot display here, use the direct link.';
+  status.textContent = search
+    ? 'Web results from Wiby. Results open in the viewer when the site allows it.'
+    : 'The viewer can display pages that allow embedding.';
 });
 
 reload.addEventListener('click', () => {
