@@ -8,7 +8,22 @@
   <meta name="referrer" content="no-referrer" />
   <title>Launching&hellip; &mdash; Browser Port Experiments</title>
   <link rel="stylesheet" href="styles.css" />
-  <style>#screen_container, #screen_container * { cursor: none !important; }</style>
+  <style>#screen_container, #screen_container * { cursor: none !important; }
+    #screen_container:fullscreen {
+      display: grid !important;
+      place-items: center;
+      padding: 0;
+      background: black;
+    }
+    #screen_container:fullscreen > canvas {
+      grid-area: 1 / 1;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none;
+      max-height: none;
+      object-fit: contain;
+    }
+  </style>
 </head>
 <body class="runner">
   <div class="bar">
