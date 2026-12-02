@@ -6,11 +6,11 @@ function resolveAddress(value) {
   const text = value.trim();
   if (!text) return '';
 
-  const looksLikeUrl = /^(https?:\\/\\/|www\\.)/i.test(text)
-    || (!/\\s/.test(text) && /\\.[a-z]{2,}(?:[/:?#]|$)/i.test(text));
+  const looksLikeUrl = /^(https?:\/\/|www\.)/i.test(text)
+    || (!/\s/.test(text) && /\.[a-z]{2,}(?:[/:?#]|$)/i.test(text));
   const candidate = looksLikeUrl
-    ? (/^https?:\\/\\//i.test(text) ? text : `https://${text}`)
-    : `https://duckduckgo.com/?q=${encodeURIComponent(text)}`;
+    ? (/^https?:\/\//i.test(text) ? text : 'https://' + text)
+    : 'https://duckduckgo.com/?q=' + encodeURIComponent(text);
 
   try {
     const url = new URL(candidate);
