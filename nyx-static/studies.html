@@ -10,11 +10,11 @@
   <script>try { if (JSON.parse(localStorage.getItem('cyralune-web-v1') || '{}').lowDataMode) document.documentElement.classList.add('low-data-mode'); } catch { /* Storage is optional. */ }</script>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./quiet-theme.css?v=20261201-14">
-  <link rel="stylesheet" href="./browser.css?v=1">
+  <link rel="stylesheet" href="./browser.css?v=2">
   <link rel="stylesheet" href="./ui-refinement.css?v=1">
   <script type="module" src="./app.js?v=20261201-6"></script>
   <script type="module" src="./games.js?v=20261201-14"></script>
-  <script type="module" src="./browser.js?v=1"></script>
+  <script type="module" src="./browser.js?v=2"></script>
   <script type="module" src="./ui-refinement.js?v=1"></script>
 </head>
 <body>
@@ -240,27 +240,19 @@
       </section>
 
       <section data-view="browser" class="view browser-view" hidden>
-        <div class="page-intro"><p class="kicker">STAY IN CRYALUNE</p><h1>Browser</h1><p>Search the web or enter a website address without opening another tab.</p></div>
+        <div class="page-intro"><p class="kicker">WEB SEARCH</p><h1>Browser</h1><p>Search the web or enter a website address. Pages open in this tab, and your browser’s Back button returns you to Cryalune.</p></div>
         <form id="browser-form" class="browser-toolbar" role="search">
           <label class="sr-only" for="browser-address">Search the web or enter a website address</label>
           <span class="browser-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span>
           <input id="browser-address" type="search" placeholder="Search the web or enter a website address…" autocomplete="url" maxlength="2048" spellcheck="false">
           <button class="button primary" type="submit">Go</button>
         </form>
-        <div class="browser-controls" role="group" aria-label="Browser controls">
-          <button id="browser-back" class="button" type="button">← Back</button>
-          <button id="browser-forward" class="button" type="button">Forward →</button>
-          <button id="browser-reload" class="button" type="button">Reload</button>
-          <button id="browser-open-current" class="button subtle" type="button">Open in this tab</button>
-          <span id="browser-status" role="status" aria-live="polite">Enter a search or address to begin.</span>
+        <p id="browser-status" class="browser-status" role="status" aria-live="polite">Enter a search or website address. Cryalune will open it in this tab.</p>
+        <div class="browser-notice glass">
+          <span class="browser-notice-mark" aria-hidden="true">↗</span>
+          <div><h2>Open pages normally</h2><p>Some websites refuse to appear inside another page. Cryalune opens your destination directly in this tab instead. Use your browser’s Back button to return here.</p></div>
         </div>
-        <div class="browser-stage glass">
-          <div id="browser-empty" class="browser-empty"><span class="browser-empty-mark" aria-hidden="true">◌</span><h2>Your search stays here</h2><p>Search above to load a page in this panel. If a website blocks embedded display, choose <strong>Open in this tab</strong>.</p></div>
-          <iframe id="browser-frame" title="Cryalune in-site browser" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
-        </div>
-        <p class="browser-footnote">Some websites prevent embedded display. “Open in this tab” visits the current address in the same tab; use your browser’s Back button to return to Cryalune.</p>
       </section>
-
       <section data-view="detail" class="view" hidden>
         <button id="detail-back" class="button subtle">← Back to library</button>
         <div id="detail-head" class="detail-hero glass"></div>
