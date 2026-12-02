@@ -10,15 +10,21 @@
 .browser-toolbar input {flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;color:#f1f3f6;outline:none;box-shadow:none}
 .browser-toolbar input:focus-visible {outline:none}
 .browser-toolbar .button {flex:none;min-height:38px;margin:0}
-.browser-status {max-width:1120px;margin:0 0 20px;color:#aeb3bd;font-size:13px}
-.browser-notice {display:flex;align-items:flex-start;gap:18px;max-width:1120px;padding:25px}
-.browser-notice-mark {display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #ffffff2b;border-radius:13px;color:#c3cad6;font-size:22px}
-.browser-notice h2 {margin:1px 0 7px;color:#eef0f4;font-size:17px}
-.browser-notice p {margin:0;color:#aeb3bd;font-size:13px;line-height:1.65}
+#browser-reload:disabled {opacity:.48;cursor:not-allowed}
+.browser-status {max-width:1120px;margin:0 0 12px;color:#aeb3bd;font-size:12px}
+.browser-stage {position:relative;display:grid;min-height:min(66dvh,760px);max-width:1120px;overflow:hidden;border-radius:17px;background:#101319}
+#browser-frame {display:block;width:100%;height:100%;min-height:min(66dvh,760px);border:0;background:#fff}
+#browser-frame[hidden] {display:none}
+.browser-empty {align-self:center;justify-self:center;max-width:500px;padding:38px;text-align:center;color:#c3c7cf}
+.browser-empty-mark {display:block;margin:0 auto 14px;color:#9fa8b8;font-size:48px;line-height:1}
+.browser-empty h2 {margin:0 0 9px;color:#f1f2f5;font-size:23px;letter-spacing:-.025em}
+.browser-empty p {margin:0;color:#aeb3bd;font-size:14px;line-height:1.65}
 @media(max-width:700px) {
   .browser-view {min-height:calc(100dvh - 112px)}
   .browser-toolbar {height:48px;margin-top:18px;padding-left:11px;gap:8px}
   .browser-toolbar .button {min-height:34px;padding:6px 10px}
-  .browser-notice {gap:13px;padding:18px}
-  .browser-notice-mark {flex-basis:36px;width:36px;height:36px}
+  .browser-stage {min-height:58dvh;border-radius:13px}
+  #browser-frame {min-height:58dvh}
+  .browser-empty {padding:24px 18px}
+  .browser-empty h2 {font-size:20px}
 }
