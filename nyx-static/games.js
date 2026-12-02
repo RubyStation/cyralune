@@ -44,6 +44,11 @@ const grid = $('#games-grid');
 const favoritesGrid = $('#games-favorites-grid');
 const favoritesSection = $('#games-favorites');
 const favoritesKey = 'cryalune-game-favorites';
+const recentKey = 'cryalune-game-recent-v1';
+let recent = [];
+try { const saved = JSON.parse(localStorage.getItem(recentKey)); if (Array.isArray(saved)) recent = [...new Set(saved.filter(id => typeof id === 'string'))].slice(0,8); } catch { /* optional storage */ }
+const recentGrid = $('#games-recent-grid');
+const recentSection = $('#games-recent');
 let favorites = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem(favoritesKey));
@@ -112,6 +117,11 @@ function gameCard(game, list) {
   genre.textContent = game.category;
   caption.append(title, genre);
 
+  const overlay = document.createElement('span');
+  overlay.className = 'cr-game-hover';
+  overlay.textContent = game.playUrl ? '▶ Play' : 'View preview';
+  overlay.setAttribute('aria-hidden','true');
+  artwork.append(overlay);
   button.append(artwork, caption);
   button.addEventListener('click', () => {
     selectedGame = game;
@@ -171,6 +181,11 @@ function renderGames() {
   const starred = matching.filter(game => favorites.has(game.id));
   favoritesGrid.replaceChildren(...starred.map(game => gameCard(game, favoritesGrid)));
   favoritesSection.hidden = starred.length === 0;
+  if (recentGrid && recentSection) {
+    const recentGames = recent.map(id => matching.find(game => game.id === id)).filter(Boolean);
+    recentGrid.replaceChildren(...recentGames.map(game => gameCard(game, recentGrid)));
+    recentSection.hidden = recentGames.length === 0;
+  }
   $('#games-count').textContent = `${matching.length} of ${GAMES.length} games`;
   $('#games-empty').hidden = matching.length !== 0;
 }
@@ -178,7 +193,13 @@ function renderGames() {
 search.addEventListener('input', renderGames);
 $('#game-preview-close').addEventListener('click', () => modal.close());
 modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
-modal.addEventListener('close', () => { lastTrigger?.focus(); });
+modal.addEventListener('close', () => {
+  if (!player.open) {
+    const id = selectedGame?.id;
+    renderGames();
+    (id && grid.querySelector('.game-cover-card[data-game-id="'+id+'"]') || lastTrigger)?.focus();
+  }
+});
 $('#game-preview-image').addEventListener('error', event => { event.target.hidden = true; });
 
 function loadGame() {
@@ -191,6 +212,8 @@ function loadGame() {
 
 $('#game-preview-test').addEventListener('click', () => {
   if (!selectedGame?.playUrl) return;
+  recent = [selectedGame.id, ...recent.filter(id => id !== selectedGame.id)].slice(0,8);
+  try { localStorage.setItem(recentKey, JSON.stringify(recent)); } catch { /* optional storage */ }
   modal.close();
   player.showModal();
   loadGame();
