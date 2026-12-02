@@ -1,6 +1,11 @@
 const form = document.querySelector('#browser-form');
 const address = document.querySelector('#browser-address');
+const frame = document.querySelector('#browser-frame');
+const empty = document.querySelector('#browser-empty');
 const status = document.querySelector('#browser-status');
+const reload = document.querySelector('#browser-reload');
+
+let currentUrl = '';
 
 function resolveAddress(value) {
   const text = value.trim();
@@ -21,15 +26,33 @@ function resolveAddress(value) {
   }
 }
 
+function loadEmbeddedPage(url) {
+  currentUrl = url;
+  address.value = url;
+  frame.hidden = false;
+  empty.hidden = true;
+  reload.disabled = false;
+  status.textContent = 'Loading in the panel…';
+  frame.src = url;
+}
+
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const destination = resolveAddress(address.value);
-  if (!destination) {
+  const url = resolveAddress(address.value);
+  if (!url) {
     status.textContent = 'Enter a search, or a valid HTTP/HTTPS website address.';
     address.focus();
     return;
   }
+  loadEmbeddedPage(url);
+});
 
-  status.textContent = 'Opening in this tab…';
-  location.assign(destination);
+frame.addEventListener('load', () => {
+  if (currentUrl) status.textContent = 'The page responded. If you see a refusal message, it blocks embedded display.';
+});
+
+reload.addEventListener('click', () => {
+  if (!currentUrl) return;
+  status.textContent = 'Reloading in the panel…';
+  frame.src = currentUrl;
 });
