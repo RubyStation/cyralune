@@ -152,3 +152,45 @@ new MutationObserver(() => {
     document.querySelectorAll('.cr-art-arrived').forEach(img => img.classList.remove('cr-art-arrived'));
   }
 }).observe(root,{attributes:true,attributeFilter:['class']});
+
+
+/* Appearance preferences are independent of the existing library and player storage. */
+const crThemeInput = document.querySelector('#cr-theme-preset');
+const crPosterInput = document.querySelector('#cr-poster-size');
+const crPosterLabel = document.querySelector('#cr-poster-size-label');
+const crAccentInput = document.querySelector('#accent-input');
+const crAppearanceKey = 'cryalune-appearance-v1';
+const crPresets = {moonrise:'#abb0ba',midnight:'#91baff',ember:'#eeb68d'};
+const crSizes = ['small','standard','large'];
+let crAppearance = {theme:'moonrise',poster:1};
+try {
+  const saved = JSON.parse(localStorage.getItem(crAppearanceKey));
+  if (saved && Object.hasOwn(crPresets,saved.theme)) crAppearance.theme = saved.theme;
+  if (saved && Number.isInteger(saved.poster) && saved.poster >= 0 && saved.poster <= 2) crAppearance.poster = saved.poster;
+} catch { /* optional storage */ }
+function crApplyAppearance() {
+  root.dataset.crTheme = crAppearance.theme;
+  root.dataset.crPoster = crSizes[crAppearance.poster];
+  if (crThemeInput) crThemeInput.value = crAppearance.theme;
+  if (crPosterInput) crPosterInput.value = String(crAppearance.poster);
+  if (crPosterLabel) crPosterLabel.textContent = ['Compact','Standard (automatic)','Large'][crAppearance.poster];
+}
+function crSaveAppearance() {
+  try { localStorage.setItem(crAppearanceKey,JSON.stringify(crAppearance)); } catch { /* optional storage */ }
+}
+crApplyAppearance();
+crThemeInput?.addEventListener('change', () => {
+  if (!Object.hasOwn(crPresets,crThemeInput.value)) return;
+  crAppearance.theme = crThemeInput.value;
+  crApplyAppearance(); crSaveAppearance();
+  if (crAccentInput) {
+    crAccentInput.value = crPresets[crAppearance.theme];
+    crAccentInput.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+});
+crPosterInput?.addEventListener('input', () => {
+  const value = Number(crPosterInput.value);
+  if (!Number.isInteger(value) || value < 0 || value > 2) return;
+  crAppearance.poster = value;
+  crApplyAppearance(); crSaveAppearance();
+});
