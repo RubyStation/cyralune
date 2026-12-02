@@ -209,6 +209,7 @@ function animePosterCard(item) {
   return `<button type="button" class="anime-poster-card" data-action="detail" data-id="${escapeHtml(item.id)}" aria-label="Open ${name}${episodeCount ? `, ${episodeCount} episodes` : ''}">
     <span class="anime-poster-placeholder" aria-hidden="true">${name}</span>
     ${image ? `<img src="${escapeHtml(image)}"${fallback} alt="" loading="lazy" decoding="async">` : ''}
+    <span class="cr-poster-hover" aria-hidden="true"><span class="cr-poster-play">▶</span><small>${[item.score ? '★ '+(item.score/10).toFixed(1) : '',episodeCount ? episodeCount+' episodes' : ''].filter(Boolean).join(' · ') || 'View details'}</small></span>
     <span class="anime-poster-title">${name}</span>
   </button>`;
 }
@@ -294,7 +295,11 @@ function renderHomeProgress() {
   const recentIds = [...new Set(Object.entries(data.progress).filter(([, v]) => v && v.time > 0)
     .sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([key]) => key.replace(/:e\d+$/, '')))].slice(0, 6);
   const items = recentIds.map(id => catalog.get(id) || {id, name: data.progress[Object.keys(data.progress).find(k => k.startsWith(id + ':e'))]?.title || id, type:'anime'});
-  $('#home-progress').innerHTML = items.length ? items.map(itemCard).join('') : `<div class="empty-state">Nothing watched yet. Your progress will appear here when you begin an episode.</div>`;
+  const unfinished = items.filter(item => { const p = getLatestProgress(item.id); return p && !p.completed; });
+  const featured = [...catalog.values()].filter(item => item.type === 'anime' && item.cover).slice(0,8);
+  const heading = $('#home-progress-title');
+  if (heading) heading.textContent = unfinished.length ? 'Continue watching' : items.length ? 'Recently watched' : 'Explore the collection';
+  $('#home-progress').innerHTML = (unfinished.length ? unfinished : items.length ? items : featured).map(itemCard).join('') || '<div class="empty-state">Your library will appear here.</div>';
 }
 
 const ANIME_PAGE_SIZE = 20;
@@ -459,6 +464,22 @@ function renderMediaEpisodeSelector() {
   const group = groups.find(item => selectedEpisode >= item.start && selectedEpisode <= item.end) || groups[0];
   $('#media-season').innerHTML = groups.map(item => `<option value="${item.start}">${escapeHtml(item.label)}</option>`).join('');
   $('#media-season').value = String(group.start);
+  const seasonTabs = $('#cr-season-tabs');
+  if (seasonTabs) {
+    seasonTabs.replaceChildren(...groups.map(entry => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cr-season-tab';
+      button.textContent = entry.label;
+      button.setAttribute('aria-pressed', String(entry.start === group.start));
+      button.addEventListener('click', () => {
+        $('#media-season').value = String(entry.start);
+        $('#media-season').dispatchEvent(new Event('change'));
+        seasonTabs.querySelector('[aria-pressed="true"]')?.focus();
+      });
+      return button;
+    }));
+  }
   $('#media-episode').innerHTML = Array.from({length:group.end-group.start+1},(_,index) => {
     const number = group.start + index;
     const title = selected.episodeTitles?.[number-1];
@@ -481,11 +502,25 @@ function renderMediaEpisodeSelector() {
     : sources
     ? `${sources} available playback source${sources === 1 ? '' : 's'} for this episode. You can also choose a local video file.`
       : 'No video source linked to this episode yet. Select Play to add a permitted source or choose a video from your device.';
-  const poster = data.lowDataMode ? '' : trustedCover(selected.detailCover) || trustedCover(selected.cover);
-  const smallPoster = data.lowDataMode ? '' : trustedCover(selected.cover);
-  const posterFallback = poster && smallPoster && poster !== smallPoster ? ` data-fallback="${escapeHtml(smallPoster)}"` : '';
-  // The original selector is dropdown-only: no thumbnail or episode card area.
-  $('#media-episode-grid').replaceChildren();
+  const progress = data.progress[currentKey()];
+  const canResume = progress?.time > 0 && !progress.completed;
+  const playLabel = sources && !previewOnly ? (canResume ? 'Resume episode' : 'Play episode') : 'Select episode';
+  $('#media-play').textContent = '▶ ' + playLabel;
+  $('#media-play').setAttribute('aria-label', playLabel);
+  $('#media-play').title = playLabel;
+  const grid = $('#media-episode-grid');
+  grid.hidden = false;
+  const previousScroll = grid.scrollTop;
+  grid.innerHTML = Array.from({length:group.end-group.start+1}, (_, i) => {
+    const number = group.start+i, key = progressKey(selected.id, number);
+    const p = data.progress[key], mark = episodeMark(key);
+    const percent = mark === 'watched' ? 100 : p?.duration > 0 ? Math.max(0,Math.min(100,Math.round(p.time/p.duration*100))) : 0;
+    const title = selected.episodeTitles?.[number-1] || 'Episode '+number;
+    const status = mark === 'watched' ? 'Watched' : mark === 'skipped' ? 'Skipped' : percent > 0 ? percent+'% watched' : 'Not watched';
+    return `<div class="media-episode-card is-${mark}${number === selectedEpisode ? ' is-selected' : ''}"><button type="button" class="media-episode-pick" data-media-select="${number}" aria-pressed="${number === selectedEpisode}"><span class="media-episode-thumb cr-episode-placeholder"><span class="media-episode-number">EP ${number}</span></span><span class="media-episode-summary"><strong>${escapeHtml(title)}</strong><small>Episode ${number} · ${status}</small><span class="media-episode-track" role="progressbar" aria-label="Watch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></span></span></button></div>`;
+  }).join('');
+  grid.scrollTop = previousScroll;
+  if (!grid.querySelector('.is-selected')?.matches(':focus-within') && selectedEpisode === group.start) grid.scrollTop = 0;
 
 }
 
