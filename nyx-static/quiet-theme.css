@@ -652,7 +652,7 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
 @supports selector(:has(> a.active)) {
   #nav {
     display:grid;
-    grid-template-rows:repeat(4,60px);
+    grid-template-rows:repeat(5,60px);
     gap:8px;
     position:relative;
     isolation:isolate;
@@ -671,16 +671,16 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
   }
   #nav:has(> a[data-page="videos"].active)::before {transform:translateY(68px)}
   #nav:has(> a[data-page="games"].active)::before {transform:translateY(136px)}
-  #nav:has(> a[data-page="settings"].active)::before {transform:translateY(204px)}
+  #nav:has(> a[data-page="browser"].active)::before {transform:translateY(204px)}\n  #nav:has(> a[data-page="settings"].active)::before {transform:translateY(272px)}
   #nav a {position:relative;z-index:1;transition:color .25s ease,background-color .25s ease}
   #nav a.active {background:transparent;border-color:transparent;color:#f5f6f8}
   #nav a:hover:not(.active) {background:rgba(255,255,255,.045);border-color:transparent}
   @media(max-width:700px) {
-    #nav {grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:55px;gap:2px}
-    #nav::before {width:calc((100% - 6px) / 4);height:55px;border-radius:10px}
+    #nav {grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:55px;gap:2px}
+    #nav::before {width:calc((100% - 8px) / 5);height:55px;border-radius:10px}
     #nav:has(> a[data-page="videos"].active)::before {transform:translateX(calc(100% + 2px))}
     #nav:has(> a[data-page="games"].active)::before {transform:translateX(calc(200% + 4px))}
-    #nav:has(> a[data-page="settings"].active)::before {transform:translateX(calc(300% + 6px))}
+    #nav:has(> a[data-page="browser"].active)::before {transform:translateX(calc(300% + 6px))}\n    #nav:has(> a[data-page="settings"].active)::before {transform:translateX(calc(400% + 8px))}
   }
 }
 
