@@ -11,22 +11,26 @@ let currentUrl = '';
 
 function resolveAddress(value) {
   const text = value.trim();
-  if (!text) return '';
+  if (!text) return null;
   if (/^[a-z][a-z\d+.-]*:/i.test(text) && !/^https?:\/\//i.test(text)
-    && !/^[\w.-]+\.\w+:\d+(?:[/?#]|$)/.test(text)) return '';
+    && !/^[\w.-]+\.\w+:\d+(?:[/?#]|$)/.test(text)) return null;
 
   const looksLikeUrl = /^(https?:\/\/|www\.)/i.test(text)
     || (!/\s/.test(text) && /\.[a-z]{2,}(?:[/:?#]|$)/i.test(text));
-  const candidate = looksLikeUrl
-    ? (/^https?:\/\//i.test(text) ? text : 'https://' + text)
-    : 'https://duckduckgo.com/?q=' + encodeURIComponent(text);
+  if (!looksLikeUrl) {
+    const search = new URL('https://duckduckgo.com/');
+    search.searchParams.set('q', text);
+    return { url: search.href, search: true };
+  }
+
+  const candidate = /^https?:\/\//i.test(text) ? text : 'https://' + text;
 
   try {
     const url = new URL(candidate);
-    if (url.protocol !== 'https:' || url.username || url.password) return '';
-    return url.href;
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    return { url: url.href, search: false };
   } catch {
-    return '';
+    return null;
   }
 }
 
@@ -43,10 +47,24 @@ function loadEmbeddedPage(url) {
 
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const url = resolveAddress(address.value);
-  if (!url) {
+  const destination = resolveAddress(address.value);
+  if (!destination) {
     status.textContent = 'Enter a search or a valid HTTPS website address.';
     address.focus();
+    return;
+  }
+  const { url, search } = destination;
+  direct.textContent = search ? 'Open search results' : 'Open in a new tab';
+  if (search) {
+    currentUrl = '';
+    frame.hidden = true;
+    frame.removeAttribute('src');
+    empty.hidden = false;
+    reload.disabled = true;
+    direct.href = url;
+    direct.hidden = false;
+    status.textContent = 'Search results open in a new tab.';
+    window.open(url, '_blank', 'noopener,noreferrer');
     return;
   }
   loadEmbeddedPage(url);
