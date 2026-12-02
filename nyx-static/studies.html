@@ -11,11 +11,11 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./quiet-theme.css?v=20261201-14">
   <link rel="stylesheet" href="./browser.css?v=3">
-  <link rel="stylesheet" href="./ui-refinement.css?v=1">
-  <script type="module" src="./app.js?v=20261201-6"></script>
-  <script type="module" src="./games.js?v=20261201-14"></script>
+  <link rel="stylesheet" href="./ui-refinement.css?v=2">
+  <script type="module" src="./app.js?v=20261201-7"></script>
+  <script type="module" src="./games.js?v=20261201-15"></script>
 
-  <script type="module" src="./ui-refinement.js?v=1"></script>
+  <script type="module" src="./ui-refinement.js?v=2"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -62,7 +62,7 @@
             <a class="home-browse" href="#videos">Explore videos <span aria-hidden="true">→</span></a>
           </div>
         </div>
-        <div class="section-title home-section-title"><div><p class="kicker">CONTINUE THE STORY</p><h2>Recently watched</h2></div></div>
+        <div class="section-title home-section-title"><div><p class="kicker">CONTINUE THE STORY</p><h2 id="home-progress-title">Explore the collection</h2></div></div>
         <div id="home-progress" class="card-grid"></div>
         <section class="cr-changelog" aria-labelledby="cr-changelog-title">
           <div class="cr-change-heading"><div><p class="kicker">WHAT'S NEW</p><h2 id="cr-changelog-title">Changelog</h2><p>Current release: <strong>v1.1.0</strong></p><p>Follow the latest improvements, new features and fixes across Cryalune.</p></div></div>
@@ -230,6 +230,10 @@
           <span id="games-count" class="games-count" aria-live="polite"></span>
         </div>
         <div id="games-filters" class="games-filters" role="group" aria-label="Game categories"></div>
+        <section id="games-recent" aria-labelledby="games-recent-title" hidden>
+          <h2 id="games-recent-title">Recently played</h2>
+          <div id="games-recent-grid" class="games-grid"></div>
+        </section>
         <section id="games-favorites" class="games-favorites" aria-labelledby="games-favorites-title" hidden>
           <h2 id="games-favorites-title">My Favorites</h2>
           <div id="games-favorites-grid" class="games-grid games-favorites-row"></div>
@@ -251,7 +255,12 @@
 
       <section data-view="settings" class="view" hidden>
         <div class="page-intro"><p class="kicker">PERSONALIZE</p><h1>Settings</h1><p>Your preferences and watch progress are saved locally on this device.</p></div>
-        <div class="settings-grid"><div class="glass settings-card"><h3>About Cryalune</h3><p>Current version: <strong>v1.1.0</strong></p><p class="muted">Major releases, feature updates and patches follow semantic version numbering.</p></div><div class="glass settings-card"><h3>Appearance</h3><label>Accent color<input id="accent-input" type="color" value="#abb0ba"></label><p class="muted">Changes the highlight color across Cryalune.</p></div>
+        <div class="settings-grid"><div class="glass settings-card"><h3>About Cryalune</h3><p>Current version: <strong>v1.1.0</strong></p><p class="muted">Major releases, feature updates and patches follow semantic version numbering.</p></div><div class="glass settings-card"><h3>Appearance</h3><label>Accent color<input id="accent-input" type="color" value="#abb0ba"></label><p class="muted">Changes the highlight color across Cryalune.</p>
+          <div class="cr-appearance-controls">
+            <label for="cr-theme-preset">Theme preset<select id="cr-theme-preset"><option value="moonrise">Moonrise</option><option value="midnight">Midnight Blue</option><option value="ember">Ember</option></select></label>
+            <label for="cr-poster-size">Anime poster size <span class="muted" id="cr-poster-size-label">Standard (automatic)</span><input id="cr-poster-size" type="range" min="0" max="2" value="1" step="1"></label>
+            <p class="muted">Standard preserves Cryalune's original automatic sizing.</p>
+          </div></div>
           <div class="glass settings-card"><h3>Low-Data Mode</h3><label class="setting-toggle"><input id="low-data-mode" type="checkbox"> Reduce data usage</label><p class="muted">Show text-only posters and use saved anime results without making new online discovery requests. Your catalog and favorites stay intact.</p></div>
           <div class="glass settings-card"><h3>Backup</h3><p>Export your library, sources, favorites, and progress to a JSON file. Older bookmarked links are retained in backups.</p><div class="button-row"><button id="export-data" class="button">Export backup</button><label class="button file-button">Import backup<input id="import-data" type="file" accept="application/json,.json" hidden></label></div></div>
           <div class="glass settings-card"><h3>Watch history</h3><p>Remove saved playback positions when you want a fresh start.</p><div class="button-row"><button id="clear-progress" class="button danger">Clear watch history</button></div></div>
@@ -283,9 +292,10 @@
     <div class="media-detail-body">
       <div class="media-detail-section-heading"><h3>Seasons &amp; episodes</h3><span id="media-episode-progress" class="muted"></span></div>
       <div id="media-episode-selector" class="media-episode-selector">
-        <label>Season / episode group<select id="media-season"></select></label>
-        <label>Episode<select id="media-episode"></select></label>
-        <button id="media-play" class="media-play" type="button" aria-label="Play selected episode" title="Play selected episode">▶</button>
+        <div id="cr-season-tabs" role="group" aria-label="Choose season or episode range"></div>
+        <label class="cr-legacy-select" hidden>Season / episode group<select id="media-season" tabindex="-1"></select></label>
+        <label class="cr-legacy-select" hidden>Episode<select id="media-episode" tabindex="-1"></select></label>
+        <button id="media-play" class="media-play" type="button" aria-label="Select episode" title="Select episode">▶ Select episode</button>
       </div>
       <p id="media-episode-caption" class="media-episode-caption" aria-live="polite"></p>
       <div id="media-episode-grid" class="media-episode-grid" aria-label="Episodes in selected season or range"></div>
