@@ -163,3 +163,82 @@ html[data-cr-poster="large"] #anime-grid {grid-template-columns:repeat(auto-fill
 }
 @media(prefers-reduced-motion:reduce) {.cr-game-hover,.cr-poster-hover{transition:none}}
 html.low-data-mode .cr-game-hover,html.low-data-mode .cr-poster-hover {transition:none}
+
+
+/* Complete, coordinated palettes. Moonrise deliberately keeps the original charcoal design.
+   Only application chrome is themed: poster pixels, video and game content stay untouched. */
+html[data-cr-theme="midnight"] {
+  --bg:#080e1c;--panel:#111c31;--panel2:#1a2b47;
+  --white:#edf4ff;--muted:#a4b7d6;--line:#91baff32;
+  --cr-base:#0b1425;--cr-rail:#0c1628;--cr-surface:#17263e;--cr-raised:#263d60;
+  --cr-text:#edf4ff;--cr-dim:#a4b7d6;--cr-ink:#081426;--cr-rgb:145,186,255;
+  --cr-logo-filter:sepia(.6) saturate(2) hue-rotate(175deg);
+}
+html[data-cr-theme="ember"] {
+  --bg:#160d0b;--panel:#251713;--panel2:#39241d;
+  --white:#fff2e9;--muted:#cbb1a3;--line:#eeb68d32;
+  --cr-base:#20120f;--cr-rail:#20130f;--cr-surface:#32211b;--cr-raised:#513328;
+  --cr-text:#fff2e9;--cr-dim:#cbb1a3;--cr-ink:#24130c;--cr-rgb:238,182,141;
+  --cr-logo-filter:sepia(.8) saturate(2.2) hue-rotate(338deg);
+}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) {
+  --cr-edge:rgba(var(--cr-rgb),.28);
+  --cr-silver:var(--accent);
+  --cr-shadow:0 16px 38px #0007,inset 0 1px rgba(var(--cr-rgb),.1);
+  scrollbar-color:var(--cr-raised) var(--cr-base);
+  accent-color:var(--accent);
+}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) body,
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) body:has(.view[data-view="home"]:not([hidden])) {
+  background:radial-gradient(ellipse 65% 55% at 50% 0%,rgba(var(--cr-rgb),.15),transparent 80%),
+    radial-gradient(ellipse 55% 48% at 100% 100%,var(--panel2),transparent 90%),var(--bg);
+  color:var(--cr-text);
+}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .rail {
+  background:var(--cr-rail);border-color:var(--cr-edge);
+}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .mark {
+  background:linear-gradient(145deg,var(--cr-raised),var(--cr-base));border-color:var(--cr-edge);
+}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.home-logo,.mark img) {filter:var(--cr-logo-filter) drop-shadow(0 0 12px rgba(var(--cr-rgb),.22))}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) #nav a {color:var(--cr-dim)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) #nav a.active {color:var(--accent)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) #nav a:hover:not(.active) {background:rgba(var(--cr-rgb),.08);color:var(--cr-text)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) #nav::before {
+  background:linear-gradient(160deg,rgba(var(--cr-rgb),.23),rgba(var(--cr-rgb),.06));
+  border-color:rgba(var(--cr-rgb),.48);box-shadow:inset 0 1px rgba(var(--cr-rgb),.16),0 0 20px rgba(var(--cr-rgb),.08)
+}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.home-title,.brand strong,.section-title h2,.page-intro h1,.games-intro h1,.cr-changelog .cr-change-heading h2,.cr-changelog .cr-change-card h3) {color:var(--cr-text)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.kicker,.feature-glyph,.games-title-dot,.home-orbits,.home-orbit-points,footer span,.episode-button strong,.search-icon,.games-search svg) {color:var(--accent)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .home-orbit-points {fill:var(--accent)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.home-subtitle,.home-browse,.brand span,.privacy,.muted,.genre-label,.games-intro p:not(.kicker),.games-count,.games-preview-label,.game-cover-caption small,.games-attribution,.catalog-attribution,.media-card small,.settings-card p,.page-intro>p:not(.kicker),.media-detail-info>p,.media-detail-facts span,.media-episode-caption,.cr-changelog time,.cr-changelog .cr-change-card p,.cr-changelog .cr-change-card li,.cr-changelog .cr-change-heading p:not(.kicker),footer) {color:var(--cr-dim)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.glass,.cr-changelog .cr-change-card,.media-card,.game-cover-card,.feature-card,.detail-hero,.media-detail-facts) {
+  background:linear-gradient(155deg,var(--cr-surface),var(--panel));border-color:var(--cr-edge);
+}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.poster,.anime-poster-card,.game-cover-artwork,.detail-poster,.cr-episode-placeholder,.media-episode-thumb,.game-preview-dialog>img) {
+  background:radial-gradient(ellipse at 45% 18%,var(--cr-raised),var(--cr-base) 85%);
+}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .game-cover-card[data-game-id="2048"] .game-cover-artwork {background:#bdada0}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.poster-placeholder,.anime-poster-placeholder,.game-cover-fallback) {color:var(--cr-dim)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.anime-poster-card,.game-cover-card,.media-card):is(:hover,:focus-visible) {border-color:var(--accent);box-shadow:0 17px 38px #0009,0 0 24px rgba(var(--cr-rgb),.22)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.video-tabs,.search-bar,.home-search,.anime-library-heading .search-bar,.games-search,.privacy,.editor-form input,.editor-form select,.editor-form textarea,.player-actions select,.cr-appearance-controls select) {background:var(--cr-base);border-color:var(--cr-edge);color:var(--cr-text)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.search-bar,.home-search,.games-search,.anime-library-heading .search-bar):focus-within {background:var(--cr-surface);border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--cr-rgb),.13),0 0 24px rgba(var(--cr-rgb),.2)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) input::placeholder {color:var(--cr-dim);opacity:.8}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.button:not(.danger):not(.subtle),.icon-button,.games-filter,.cr-season-tab,.video-tab,.anime-page-numbers button,.game-favorite-button,.cr-changelog .cr-change-more summary,.episode-button,.episode-check,.chip) {background:var(--cr-surface);border-color:var(--cr-edge);color:var(--cr-text)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.button:not(.danger):not(.subtle),.icon-button,.games-filter,.cr-season-tab,.video-tab,.anime-page-numbers button,.cr-changelog .cr-change-more summary,.episode-button):hover {background:var(--cr-raised);border-color:var(--accent)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.button.primary,.games-filter.active,.cr-season-tab[aria-pressed="true"],.video-tab.active,.video-tab[aria-selected="true"],.anime-page-numbers button[aria-current="page"],.home-search button,.cr-poster-play,#media-play) {background:var(--accent);border-color:var(--accent);color:var(--cr-ink)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.button.primary,.games-filter.active,.cr-season-tab[aria-pressed="true"],.video-tab.active,.video-tab[aria-selected="true"],.anime-page-numbers button[aria-current="page"],.home-search button,#media-play):hover {background:color-mix(in srgb,var(--accent) 82%,white);color:var(--cr-ink)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(dialog:not(.game-player-dialog),.player-dialog.cinema-mode) {background:var(--panel);color:var(--cr-text);border-color:var(--cr-edge)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.media-detail-close,.game-preview-close,.media-source-note,.source-entry,.media-episode-card) {background:var(--cr-base);border-color:var(--cr-edge);color:var(--cr-text)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) #media-episode-grid .media-episode-card.is-selected {background:var(--cr-raised);border-color:var(--accent)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .media-episode-track {background:rgba(var(--cr-rgb),.19)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .media-episode-track span {background:var(--accent)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.empty-state,.games-empty,footer,.games-preview-label) {border-color:var(--cr-edge)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.section-title,.anime-library-heading,.cr-changelog .cr-change-heading,.games-intro,.cr-changelog .cr-change-card ul) {border-image:linear-gradient(90deg,rgba(var(--cr-rgb),.42),rgba(var(--cr-rgb),.1) 65%,transparent) 1}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) :is(.catalog-attribution a,.games-attribution a) {color:var(--accent)}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]):not(.low-data-mode) .cr-art-pending {background-image:linear-gradient(110deg,var(--cr-surface) 25%,var(--cr-raised) 47%,var(--cr-surface) 68%);background-size:230% 100%}
+/* Functional states retain their meaning rather than being recolored as decoration. */
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .game-favorite-button[aria-pressed="true"] {color:#ffce72}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .episode-check.is-watched {color:#a9dfbd}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .episode-check.is-skipped {color:#f2cb8c}
+html:is([data-cr-theme="midnight"],[data-cr-theme="ember"]) .status.error {color:#ffbac5}
