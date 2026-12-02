@@ -18,18 +18,14 @@ function resolveAddress(value) {
 
   const looksLikeUrl = /^(https?:\/\/|www\.)/i.test(text)
     || (!/\s/.test(text) && /\.[a-z]{2,}(?:[/:?#]|$)/i.test(text));
-  if (!looksLikeUrl) {
-    const search = new URL('https://wiby.me/');
-    search.searchParams.set('q', text);
-    return { url: search.href, search: true };
-  }
+  if (!looksLikeUrl) return null;
 
   const candidate = /^https?:\/\//i.test(text) ? text : 'https://' + text;
 
   try {
     const url = new URL(candidate);
     if (url.protocol !== 'https:' || url.username || url.password) return null;
-    return { url: url.href, search: false };
+    return url.href;
   } catch {
     return null;
   }
@@ -56,15 +52,14 @@ function clearViewer() {
 
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const destination = resolveAddress(address.value);
-  if (!destination) {
-    status.textContent = 'Enter a search or a valid HTTPS website address.';
+  const url = resolveAddress(address.value);
+  if (!url) {
+    status.textContent = 'Enter a valid HTTPS website address or YouTube video link.';
     address.focus();
     return;
   }
 
-  const { url, search } = destination;
-  const video = search ? null : getYouTubeDestination(url);
+  const video = getYouTubeDestination(url);
   clearViewer();
   if (video && !video.embed) {
     status.textContent = 'Paste a YouTube video link to play it here.';
@@ -76,9 +71,7 @@ form.addEventListener('submit', event => {
   activeFrame.hidden = false;
   empty.hidden = true;
   reload.disabled = false;
-  status.textContent = search
-    ? 'Web results from Wiby. Results open in the viewer when the site allows it.'
-    : 'The viewer can display pages that allow embedding.';
+  status.textContent = 'The viewer can display pages that allow embedding.';
 });
 
 reload.addEventListener('click', () => {

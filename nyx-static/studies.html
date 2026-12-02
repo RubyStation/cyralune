@@ -241,14 +241,14 @@
 
       <section data-view="browser" class="view browser-view" hidden>
         <div class="page-intro"><h1>Browser</h1><a class="button" href="./firefox.html">Firefox compatibility</a></div>
-        <form id="browser-form" class="browser-toolbar" role="search">
-          <input id="browser-address" type="text" aria-label="Website address or search" placeholder="Enter a website, YouTube video, or search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <form id="browser-form" class="browser-toolbar" aria-label="Open a website">
+          <input id="browser-address" type="text" aria-label="Website address" placeholder="Enter a website or YouTube video link" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" required>
           <button class="button primary" type="submit">Go</button>
           <button id="browser-reload" class="button" type="button" disabled>Reload</button>
         </form>
-        <p id="browser-status" class="browser-status" role="status">Search the web or enter a website address.</p>
+        <p id="browser-status" class="browser-status" role="status">Websites that allow embedding appear below.</p>
         <div class="browser-stage">
-          <div id="browser-empty" class="browser-empty"><p>Enter a website address or a search term to get started.</p></div>
+          <div id="browser-empty" class="browser-empty"><p>Enter a website address or a YouTube video link.</p></div>
           <iframe id="browser-youtube" title="YouTube video player" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen hidden></iframe>
           <iframe id="browser-frame" title="Website viewer" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" hidden></iframe>
         </div>
@@ -327,6 +327,6 @@
     <p class="player-keyboard-hint">Keyboard: Space play/pause · ←/→ skip 10s · F fullscreen · M mute. Embedded providers use their own controls.</p>
     <p id="player-status" class="status" role="status">Choose a source to start watching.</p>
   </dialog>
-  <script type="module" src="./browser.js?v=7"></script>
+  <script type="module" src="./browser.js?v=8"></script>
 </body>
 </html>
