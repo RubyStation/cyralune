@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./ui-refinement.css?v=1">
   <script type="module" src="./app.js?v=20261201-6"></script>
   <script type="module" src="./games.js?v=20261201-14"></script>
-  <script type="module" src="./browser.js?v=3"></script>
+
   <script type="module" src="./ui-refinement.js?v=1"></script>
 </head>
 <body>
@@ -240,18 +240,9 @@
       </section>
 
       <section data-view="browser" class="view browser-view" hidden>
-        <div class="page-intro"><p class="kicker">STAY IN CRYALUNE</p><h1>Browser</h1><p>Search the web or enter a website address. Pages that allow embedded display will open in this panel.</p></div>
-        <form id="browser-form" class="browser-toolbar" role="search">
-          <label class="sr-only" for="browser-address">Search the web or enter a website address</label>
-          <span class="browser-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span>
-          <input id="browser-address" type="search" placeholder="Search the web or enter a website address…" autocomplete="url" maxlength="2048" spellcheck="false">
-          <button class="button primary" type="submit">Go</button>
-          <button id="browser-reload" class="button" type="button" disabled>Reload</button>
-        </form>
-        <p id="browser-status" class="browser-status" role="status" aria-live="polite">Enter a search or website address to load it in this panel.</p>
+        <div class="page-intro"><h1>KolibriOS</h1></div>
         <div class="browser-stage glass">
-          <div id="browser-empty" class="browser-empty"><span class="browser-empty-mark" aria-hidden="true">◌</span><h2>Your page appears here</h2><p>Some websites refuse to display inside another page. If a site shows a connection refusal, that site does not allow this embedded view.</p></div>
-          <iframe id="browser-frame" title="Cryalune embedded web page" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+          <iframe id="browser-frame" title="Kendell’s KolibriOS runner" loading="lazy" allowfullscreen src="https://kendell.dev/browser-port-experiments/run.html?os=kolibrios"></iframe>
         </div>
       </section>
       <section data-view="detail" class="view" hidden>
