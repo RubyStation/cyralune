@@ -217,36 +217,47 @@ function animePosterCard(item) {
   </button>`;
 }
 
+function syncFeaturedFavorite() {
+  const button = $('#anime-feature [data-action="feature-favorite"]');
+  if (!button) return;
+  const saved = data.favorites.includes(button.dataset.id);
+  button.setAttribute('aria-pressed', String(saved));
+  button.querySelector('.anime-feature-save-icon').textContent = saved ? '✓' : '+';
+  button.querySelector('.anime-feature-save-label').textContent = saved ? 'Saved to favorites' : 'Save for later';
+}
+
 function renderAnimeFeature(items) {
   const container = $('#anime-feature');
   const featured = items.find(item => normalizedTitle(item.name) === 'jujutsukaisen');
   const banner = featured && wideBanner(featured);
-  // The featured artwork is a browsing highlight, not a search result or a
-  // reason to download images while Low-Data Mode is active.
+  // This is an optional catalog highlight. Preserve search and low-data behavior.
   if (!featured || !banner || data.lowDataMode || $('#anime-query').value.trim()) {
     container.hidden = true;
     container.replaceChildren();
     return;
   }
   const name = escapeHtml(featured.name);
-  const detailCover = trustedCover(featured.detailCover) || trustedCover(featured.cover);
-  const fallback = detailCover ? ` data-fallback="${escapeHtml(detailCover)}"` : '';
-  const score = Number.isFinite(featured.score) && featured.score > 0 ? `${(featured.score / 10).toFixed(1)}/10` : '';
-  const metadata = [score, featured.year || '', featured.format || 'Anime'].filter(Boolean).join(' · ');
-  const description = featured.description || 'Explore the story, browse episodes, and discover your next favorite anime.';
+  const id = escapeHtml(featured.id);
+  const rating = Number.isFinite(featured.score) && featured.score > 0
+    ? Math.min(100,Math.max(0,featured.score)) : null;
+  const metadata = [featured.year || '', featured.format || 'Anime',
+    Number.isInteger(featured.episodes) && featured.episodes > 0 ? featured.episodes + ' episodes' : ''].filter(Boolean).join(' · ');
+  const description = featured.description || 'Explore the story and browse the episode guide.';
   container.innerHTML = `
-    <img class="anime-feature-image" src="${escapeHtml(banner)}"${fallback} alt="" decoding="async" fetchpriority="high">
+    <img class="anime-feature-image" src="${escapeHtml(banner)}" alt="" decoding="async" fetchpriority="high">
     <div class="anime-feature-content">
-      <span class="anime-feature-eyebrow">✦ FEATURED ANIME</span>
-      <h2>${name}</h2>
+      <span class="anime-feature-eyebrow"><span aria-hidden="true">✦</span> CRYALUNE SPOTLIGHT</span>
       <p class="anime-feature-meta">${escapeHtml(metadata)}</p>
+      <h2>${name}</h2>
       <p class="anime-feature-description">${escapeHtml(description)}</p>
+      ${rating !== null ? `<div class="anime-feature-rating"><span class="anime-feature-stars" aria-hidden="true">★★★★★<span style="width:${rating}%">★★★★★</span></span><span aria-label="Rating ${(rating/10).toFixed(1)} out of 10">${(rating/10).toFixed(1)} <small>/ 10</small></span></div>` : ''}
       <div class="anime-feature-actions">
-        <button class="anime-feature-watch" type="button" data-action="feature-watch" data-id="${escapeHtml(featured.id)}"><span aria-hidden="true">▶</span> Watch</button>
-        <button class="anime-feature-info" type="button" data-action="detail" data-id="${escapeHtml(featured.id)}"><span aria-hidden="true">ⓘ</span> More info</button>
+        <button class="anime-feature-watch" type="button" data-action="detail" data-id="${id}"><span aria-hidden="true">▶</span> View episodes</button>
+        <button class="anime-feature-info" type="button" data-action="feature-favorite" data-id="${id}" aria-pressed="false"><span class="anime-feature-save-icon" aria-hidden="true">+</span><span class="anime-feature-save-label">Save for later</span></button>
       </div>
     </div>`;
   container.hidden = false;
+  syncFeaturedFavorite();
 }
 
 // Prefer the local thumbnail if a HD image cannot load. Keep the text if both fail.
@@ -620,6 +631,7 @@ function renderFavorites() {
   const items = data.favorites.map(id => catalog.get(id)).filter(Boolean);
   $('#list-grid').innerHTML = items.length ? items.map(itemCard).join('')
     : '<div class="empty-state">No favorites yet. Saved favorites stay visible even when artwork services are unavailable.</div>';
+  syncFeaturedFavorite();
 }
 
 function availableSources(item, episode) {
@@ -920,6 +932,12 @@ document.addEventListener('click', event => {
   if (!button) return;
   const action = button.dataset.action;
   if (action === 'detail') openDetails(button.dataset.id);
+  if (action === 'feature-favorite') {
+    const id = button.dataset.id;
+    if (!catalog.has(id)) return;
+    data.favorites = data.favorites.includes(id) ? data.favorites.filter(saved => saved !== id) : [...data.favorites,id];
+    save(); renderFavorites();
+  }
   if (action === 'feature-watch') {
     openDetails(button.dataset.id);
     if (selected?.episodes > 0) openPlayer(1);
