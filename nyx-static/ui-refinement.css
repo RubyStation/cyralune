@@ -148,8 +148,8 @@ html[data-cr-theme="midnight"] body,html[data-cr-theme="ember"] body {background
 html[data-cr-theme="midnight"] .glass,html[data-cr-theme="midnight"] dialog:not(.game-player-dialog),html[data-cr-theme="ember"] .glass,html[data-cr-theme="ember"] dialog:not(.game-player-dialog) {background-color:var(--panel)}
 html[data-cr-theme="midnight"] .home-orbits,html[data-cr-theme="ember"] .home-orbits {color:var(--accent)}
 /* Standard leaves every original breakpoint alone; size overrides affect posters only. */
-html[data-cr-poster="small"] #anime-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(90px,11vw,145px)),1fr))}
-html[data-cr-poster="large"] #anime-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(145px,18vw,235px)),1fr))}
+html[data-cr-poster="small"] :is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(90px,11vw,145px)),1fr))}
+html[data-cr-poster="large"] :is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(145px,18vw,235px)),1fr))}
 @media(max-width:480px) {
  [data-view="home"] .home-landing {min-height:clamp(330px,65svh,560px)}
  #home-progress {grid-auto-columns:clamp(120px,43%,170px)}

@@ -151,7 +151,8 @@ function selectVideoTab(tab) {
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   });
-  $$('[data-video-pane]').forEach(pane => { pane.hidden = pane.dataset.videoPane !== tab; });
+  $('[data-video-pane]').forEach(pane => { pane.hidden = pane.dataset.videoPane !== tab; });
+  if (tab === 'anime') scheduleAnimeSpotlight();
 }
 
 function pageRoute() {
@@ -199,9 +200,8 @@ function itemCard(item, showProgress = false) {
     <div class="media-caption"><strong>${name}</strong><small>${escapeHtml(subtitle)}</small>${item.genre ? `<span class="genre-label">${escapeHtml(item.genre)}</span>` : ''}</div></button>`;
 }
 
-// Anime Center uses a poster-first layout. The other pages retain their
-// existing cards and captions, so saved favorites and watch history are intact.
-function animePosterCard(item) {
+// A shared poster-first layout for video collections. Home retains itemCard.
+function animePosterCard(item, showLibraryDetails = false) {
   const name = escapeHtml(item.name);
   const thumbnail = data.lowDataMode ? '' : trustedCover(item.cover);
   const hd = data.lowDataMode ? '' : trustedCover(item.detailCover);
@@ -209,10 +209,14 @@ function animePosterCard(item) {
   const image = thumbnail || hd;
   const fallback = thumbnail && hd && hd !== thumbnail ? ` data-fallback="${escapeHtml(hd)}"` : '';
   const episodeCount = Number.isInteger(item.episodes) && item.episodes > 0 ? item.episodes : 0;
+  const libraryCard = showLibraryDetails === true;
+  const progress = libraryCard ? getLatestProgress(item.id) : null;
+  const libraryMeta = libraryCard ? [item.year || '', item.format || (item.type === 'tv' ? 'TV series' : item.type === 'anime' ? 'Anime' : 'Movie')] : [];
   return `<button type="button" class="anime-poster-card" data-action="detail" data-id="${escapeHtml(item.id)}" aria-label="Open ${name}${episodeCount ? `, ${episodeCount} episodes` : ''}">
     <span class="anime-poster-placeholder" aria-hidden="true">${name}</span>
     ${image ? `<img src="${escapeHtml(image)}"${fallback} alt="" loading="lazy" decoding="async">` : ''}
-    <span class="cr-poster-hover" aria-hidden="true"><span class="cr-poster-play">▶</span><small>${[item.score ? '★ '+(item.score/10).toFixed(1) : '',episodeCount ? episodeCount+' episodes' : ''].filter(Boolean).join(' · ') || 'View details'}</small></span>
+    ${progress ? `<span class="chip video-poster-progress">${progress.completed ? 'Watched' : progress.time < 60 ? '&lt;1m watched' : Math.round(progress.time / 60) + 'm watched'}</span>` : ''}
+    <span class="cr-poster-hover" aria-hidden="true"><span class="cr-poster-play">▶</span><small>${escapeHtml([...libraryMeta,item.score ? '★ '+(item.score/10).toFixed(1) : '',episodeCount ? episodeCount+' episodes' : ''].filter(Boolean).join(' · ') || 'View details')}</small></span>
     <span class="anime-poster-title">${name}</span>
   </button>`;
 }
@@ -667,13 +671,13 @@ function renderEpisodes() {
 function renderLocalTitles() {
   for (const [type, id] of [['movie', '#movie-grid'], ['tv', '#tv-grid']]) {
     const titles = [...catalog.values()].filter(item => item.type === type);
-    $(id).innerHTML = titles.length ? titles.map(itemCard).join('') : `<div class="empty-state">No ${type === 'movie' ? 'movies' : 'TV shows'} yet. Add a title to start organizing your collection.</div>`;
+    $(id).innerHTML = titles.length ? titles.map(item => animePosterCard(item, true)).join('') : `<div class="empty-state">No ${type === 'movie' ? 'movies' : 'TV shows'} yet. Add a title to start organizing your collection.</div>`;
   }
 }
 
 function renderFavorites() {
   const items = data.favorites.map(id => catalog.get(id)).filter(Boolean);
-  $('#list-grid').innerHTML = items.length ? items.map(itemCard).join('')
+  $('#list-grid').innerHTML = items.length ? items.map(item => animePosterCard(item, true)).join('')
     : '<div class="empty-state">No favorites yet. Saved favorites stay visible even when artwork services are unavailable.</div>';
   syncFeaturedFavorite();
 }

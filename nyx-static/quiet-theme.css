@@ -330,7 +330,7 @@ body:has(.view[data-view="home"]:not([hidden])) {
 .card-grid {grid-template-columns:repeat(auto-fill,minmax(144px,170px));justify-content:start}
 .poster {aspect-ratio:2 / 3}
 .poster img,.detail-poster img {object-fit:contain}
-#anime-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+:is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
 .anime-pagination {display:flex;align-items:center;justify-content:center;gap:17px;flex-wrap:wrap;margin:28px 0 12px}
 .anime-pagination[hidden] {display:none}
 .anime-pagination .button {min-width:112px}
@@ -380,10 +380,10 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
   background:#000;
 }
 @media(max-width:1250px) {
-  #anime-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  :is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-width:960px) {
-  #anime-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  :is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:700px) {
   .media-episode-grid {grid-template-columns:1fr;max-height:360px;gap:8px}
@@ -408,7 +408,7 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
   .home-subtitle {font-size:9px;margin-bottom:26px}
   .video-tabs {width:100%;gap:3px;padding:5px}
   .video-tab {font-size:12px;padding:9px 13px}
-  .card-grid,#anime-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card-grid,:is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .anime-pagination {gap:9px}
   .anime-pagination .button {min-width:90px;padding:10px}
   .player-top-actions {gap:6px}
@@ -484,7 +484,7 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
 .anime-library-heading .search-bar>span {font-size:23px;line-height:1}
 .anime-library-heading .search-bar input {font-size:14px}
 .anime-library-heading .search-bar .button {min-height:35px;padding:6px 15px}
-#anime-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+:is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
 .anime-poster-card {
   display:block;position:relative;aspect-ratio:2 / 3;min-width:0;overflow:hidden;
   border-radius:14px;padding:0;border:1px solid #ffffff21;
@@ -516,14 +516,14 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
 }
 #pane-anime #anime-status {min-height:0;margin:0 0 12px;font-size:12px;color:#a4aab8}
 @media(max-width:1180px) {
-  #anime-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  :is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 }
 @media(max-width:960px) {
-  #anime-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+  :is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
 }
 @media(max-width:780px) {
   .anime-feature-content {max-width:84%}
-  #anime-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  :is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 }
 @media(max-width:700px) {
   .anime-feature,.anime-feature-content {min-height:350px}
@@ -535,7 +535,7 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
   .anime-feature-description {font-size:13px;-webkit-line-clamp:2}
   .anime-library-heading {gap:14px}
   .anime-library-heading .search-bar {flex:1 1 100%}
-  #anime-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  :is(#anime-grid,#movie-grid,#tv-grid,#list-grid) {grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
   .anime-poster-title {font-size:12px}
 }
 @media(prefers-reduced-motion:reduce) {
@@ -1068,44 +1068,44 @@ html.low-data-mode .game-cover-artwork img {display:none}
   #anime-feature .anime-feature-content {padding:clamp(120px,30vw,205px) 4px 36px}
 }
 
-/* Compact cinematic header: category navigation above, not over, the artwork.
-   Only the Anime pane with a visible spotlight adopts this layout. */
-.main:has(> [data-view="videos"]:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) {
+/* Shared compact video navigation. Only the Anime pane displays spotlight artwork. */
+.main:has(> #videos-view:not([hidden])) {
   padding-top:12px;
+  background:var(--bg,#0d1015);
 }
-.main:has(> [data-view="videos"]:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .topbar {
+.main:has(> #videos-view:not([hidden])) > .topbar {
   min-height:44px;
   margin-bottom:4px;
   gap:12px;
 }
-.main:has(> [data-view="videos"]:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .topbar .brand strong {
+.main:has(> #videos-view:not([hidden])) > .topbar .brand strong {
   font-size:15px;letter-spacing:.20em;
 }
-.main:has(> [data-view="videos"]:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .topbar .brand span {
+.main:has(> #videos-view:not([hidden])) > .topbar .brand span {
   font-size:9px;letter-spacing:.1em;
 }
-.main:has(> [data-view="videos"]:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .topbar .privacy {
+.main:has(> #videos-view:not([hidden])) > .topbar .privacy {
   padding:5px 10px;font-size:11px;
 }
-section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .page-intro {
+#videos-view:has(> #pane-anime:not([hidden])) > .page-intro {
   position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);
   clip-path:inset(50%);white-space:nowrap;padding:0;margin:0;border:0;
 }
-section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .video-tabs {
+#videos-view > .video-tabs {
   width:100%;gap:clamp(8px,1.6vw,22px);padding:0;
   margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;
   scrollbar-width:none;overflow-x:auto;
 }
-section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .video-tabs::-webkit-scrollbar {display:none}
-section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .video-tabs > .video-tab {
+#videos-view > .video-tabs::-webkit-scrollbar {display:none}
+#videos-view > .video-tabs > .video-tab {
   min-height:44px;padding:8px 6px;border:0;border-bottom:2px solid transparent;
   border-radius:0;background:transparent;box-shadow:none;
   color:var(--muted,#a7aab1);font-size:clamp(12px,1.1vw,14px);font-weight:600;
 }
-section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .video-tabs > .video-tab:is(:hover,:focus-visible) {
+#videos-view > .video-tabs > .video-tab:is(:hover,:focus-visible) {
   color:var(--white,#eceef0);
 }
-section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .video-tabs > .video-tab[aria-selected="true"] {
+#videos-view > .video-tabs > .video-tab[aria-selected="true"] {
   border-bottom-color:var(--accent,#abb0ba);background:transparent;color:var(--accent,#abb0ba);
 }
 .main:has(> [data-view="videos"]:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > #anime-spotlight-backdrop:has(> img) {
@@ -1142,8 +1142,8 @@ section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([
 #anime-feature .anime-feature-actions button {min-height:44px;padding:9px 14px;font-size:13px}
 #pane-anime:has(> #anime-feature:not([hidden])) > .anime-library-heading {margin-top:4px;margin-bottom:12px}
 @media(max-width:700px) {
-  .main:has(> [data-view="videos"]:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .topbar .brand span {display:none}
-  section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .video-tabs {gap:12px}
+  .main:has(> #videos-view:not([hidden])) > .topbar .brand span {display:none}
+  #videos-view > .video-tabs {gap:12px}
   #anime-spotlight-backdrop > .anime-feature-image {width:100%;object-position:62% top;mask-image:none;-webkit-mask-image:none}
   #anime-spotlight-backdrop::after {
     background:linear-gradient(0deg,var(--bg,#0d1015) 0%,color-mix(in srgb,var(--bg,#0d1015) 97%,transparent) 17%,color-mix(in srgb,var(--bg,#0d1015) 81%,transparent) 39%,color-mix(in srgb,var(--bg,#0d1015) 28%,transparent) 66%,transparent 83%),
@@ -1153,3 +1153,14 @@ section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([
   #anime-feature .anime-feature-content {max-width:100%;padding:clamp(100px,25vw,155px) 0 24px}
   #anime-feature h2 {font-size:clamp(32px,8vw,46px)}
 }
+
+/* Other video collections use the same top navigation, heading scale and poster rhythm.
+   The existing intro is reused, rather than duplicating headings or tabs. */
+#videos-view > .page-intro {padding:0;margin:20px 0 16px;max-width:none}
+#videos-view > .page-intro .kicker {font-size:10px;letter-spacing:.19em;margin:0 0 5px;color:var(--accent)}
+#videos-view > .page-intro h1 {margin:0 0 5px;font-size:clamp(22px,2.7vw,28px);line-height:1.16;letter-spacing:-.03em}
+#videos-view > .page-intro > p:not(.kicker) {font-size:14px;line-height:1.5;margin:0;color:var(--muted)}
+#videos-view > [data-video-pane]:not(#pane-anime) > .card-grid {margin-top:0}
+#videos-view > [data-video-pane] > .add-title {margin:0 0 16px}
+#videos-view .video-poster-progress {position:absolute;z-index:3;top:8px;right:8px;max-width:calc(100% - 16px);font-size:11px;white-space:nowrap;color:#fff;background:#0b101be6;border-color:#ffffff30}
+#videos-view .video-tab:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}

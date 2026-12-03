@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/new-tab-official-dark.png?v=3">
   <script>try { if (JSON.parse(localStorage.getItem('cyralune-web-v1') || '{}').lowDataMode) document.documentElement.classList.add('low-data-mode'); } catch { /* Storage is optional. */ }</script>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./quiet-theme.css?v=20261203-20">
+  <link rel="stylesheet" href="./quiet-theme.css?v=20261203-21">
   <link rel="stylesheet" href="./browser.css?v=3">
-  <link rel="stylesheet" href="./ui-refinement.css?v=4">
-  <script type="module" src="./app.js?v=20261203-12"></script>
+  <link rel="stylesheet" href="./ui-refinement.css?v=5">
+  <script type="module" src="./app.js?v=20261203-13"></script>
   <script type="module" src="./games.js?v=20261201-15"></script>
 
   <script type="module" src="./ui-refinement.js?v=3"></script>
@@ -141,8 +141,7 @@
         </section>
       </section>
 
-      <section data-view="videos" class="view" hidden>
-        <div class="page-intro"><p class="kicker">THE COLLECTION</p><h1 id="videos-heading">Anime</h1><p id="videos-description">Explore the original Anvil titles and a larger offline anime discovery index.</p></div>
+      <section id="videos-view" data-view="videos" class="view" hidden>
         <div class="video-tabs" role="tablist" aria-label="Video categories">
           <button type="button" class="video-tab active" id="tab-anime" data-video-tab="anime" role="tab" aria-controls="pane-anime" aria-selected="true">Anime</button>
           <button type="button" class="video-tab" id="tab-movies" data-video-tab="movies" role="tab" aria-controls="pane-movies" aria-selected="false">Movies</button>
@@ -150,6 +149,7 @@
           <button type="button" class="video-tab" id="tab-favorites" data-video-tab="favorites" role="tab" aria-controls="pane-favorites" aria-selected="false">♡ My Favorites</button>
           <button type="button" class="video-tab" id="tab-test" data-video-tab="test" role="tab" aria-controls="pane-test" aria-selected="false">Test</button>
         </div>
+        <div class="page-intro"><p class="kicker">THE COLLECTION</p><h1 id="videos-heading">Anime</h1><p id="videos-description">Explore the original Anvil titles and a larger offline anime discovery index.</p></div>
         <div id="pane-anime" data-video-pane="anime" role="tabpanel" aria-labelledby="tab-anime">
           <section id="anime-feature" class="anime-feature" aria-label="Featured anime" hidden></section>
           <div class="anime-library-heading">
