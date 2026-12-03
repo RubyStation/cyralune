@@ -5,6 +5,7 @@ import {PUBLISHED_SOURCES} from './published-sources.js';
 import {BANNER_CACHE_KEY, normalizedTitle, bannerQuery, verifiedBanner, restoreBannerCache} from './banner-catalog.js';
 import {LOCAL_BANNERS} from './local-banner-catalog.js';
 import {VERIFIED_SEASONS} from './season-catalog.js';
+import {tvmazeShowId, matchEpisodeImage} from './episode-artwork.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -448,7 +449,66 @@ function knownSeasons(item) {
   return included.at(-1)?.end === count ? included : [];
 }
 
+
+/* Optional episode artwork: match existing titles, never substitute show posters.
+   One direct metadata request per show per page session. */
+const episodeArtworkCache = new Map();
+let episodeArtworkRun = 0;
+function requestEpisodeArtwork(showId) {
+  if (episodeArtworkCache.has(showId)) return episodeArtworkCache.get(showId);
+  const request = (async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch('https://api.tvmaze.com/shows/' + showId + '/episodes', {credentials:'omit',signal:controller.signal});
+      if (!response.ok) return [];
+      const episodes = await response.json();
+      return Array.isArray(episodes) ? episodes.map(episode => ({
+        name:episode.name, season:episode.season, number:episode.number, type:episode.type, image:episode.image
+      })) : [];
+    } catch { return []; }
+    finally { clearTimeout(timeout); }
+  })();
+  episodeArtworkCache.set(showId, request);
+  return request;
+}
+async function hydrateEpisodeArtwork(item, group, grid, run) {
+  const showId = tvmazeShowId(item.sourceUrl);
+  if (!showId || data.lowDataMode || !item.episodeTitles?.length) return;
+  const records = await requestEpisodeArtwork(showId);
+  if (run !== episodeArtworkRun || selected !== item || data.lowDataMode || !grid.isConnected || grid.hidden || !$('#media-detail-dialog').open) return;
+  const seasonMatch = /^Season\s+(\d+)$/i.exec(group.label);
+  const season = seasonMatch ? Number(seasonMatch[1]) : null;
+  let matches = 0;
+  grid.querySelectorAll('button[data-media-select]').forEach(button => {
+    const number = Number(button.dataset.mediaSelect);
+    const thumb = button.querySelector('.media-episode-thumb');
+    if (!thumb || !Number.isInteger(number) || number < group.start || number > group.end) return;
+    const url = matchEpisodeImage(item.episodeTitles, number, records, season, number - group.start + 1);
+    if (!url) return;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.className = 'cr-episode-art';
+    img.addEventListener('load', () => img.classList.add('is-ready'), {once:true});
+    img.addEventListener('error', () => img.remove(), {once:true});
+    thumb.prepend(img);
+    img.src = url;
+    matches++;
+  });
+  const credit = $('#cr-episode-art-credit');
+  if (credit && matches) {
+    credit.querySelector('a').href = 'https://www.tvmaze.com/shows/' + showId;
+    credit.hidden = false;
+  }
+}
+
 function renderMediaEpisodeSelector() {
+  const artworkRun = ++episodeArtworkRun;
+  const artworkCredit = $('#cr-episode-art-credit');
+  if (artworkCredit) artworkCredit.hidden = true;
   if (!selected) return;
   const groups = episodeGroups(selected.episodes, knownSeasons(selected));
   const available = groups.length > 0;
@@ -523,6 +583,7 @@ function renderMediaEpisodeSelector() {
   }).join('');
   grid.scrollTop = previousScroll;
   if (!grid.querySelector('.is-selected')?.matches(':focus-within') && selectedEpisode === group.start) grid.scrollTop = 0;
+  void hydrateEpisodeArtwork(selected, group, grid, artworkRun);
 
 }
 
@@ -1092,6 +1153,7 @@ $('#low-data-mode').addEventListener('change', event => {
   data.lowDataMode = event.target.checked; save(); applyPreferences();
   renderHomeProgress(); renderLocalTitles(); renderFavorites();
   if (selected && lastRenderedPage === 'detail') openDetails(selected.id);
+  else if (selected && $('#media-detail-dialog').open) renderMediaEpisodeSelector();
   loadAnime($('#anime-query').value.trim());
 });
 $('#clear-progress').addEventListener('click', () => {

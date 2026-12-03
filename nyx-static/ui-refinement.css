@@ -303,3 +303,12 @@ html {scrollbar-color:var(--cr-raised,#444b57) var(--cr-base,#11141a)}
   }
 }
 @media (max-width:480px) {.cr-row-arrow {width:34px;height:34px}.cr-theme-previews {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Landscape episode artwork stays within the existing responsive tile. */
+.media-episode-thumb.cr-episode-placeholder {position:relative;overflow:hidden}
+.media-episode-thumb .cr-episode-art {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0}
+.media-episode-thumb .cr-episode-art.is-ready {opacity:1}
+.cr-episode-placeholder:has(.cr-episode-art.is-ready) .media-episode-number {position:absolute;inset:auto auto 5px 6px;background:#080b10b8;border-radius:5px;padding:3px 5px;font-size:10px;line-height:1.2}
+#cr-episode-art-credit {margin:4px 0 12px;font-size:11px;color:var(--cr-dim,var(--muted))}
+#cr-episode-art-credit a {color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+#cr-episode-art-credit[hidden] {display:none}
