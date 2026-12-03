@@ -190,9 +190,11 @@ function itemCard(item) {
   const fallback = hd && thumbnail && hd !== thumbnail ? ` data-fallback="${escapeHtml(thumbnail)}"` : '';
   const poster = `<span class="poster-placeholder">${name}</span>${url ? `<img src="${escapeHtml(url)}"${fallback} alt="${name} poster" loading="lazy" decoding="async">` : ''}`;
   const progress = getLatestProgress(item.id);
+  const percent = progress?.completed ? 100 : progress && Number.isFinite(progress.duration) && progress.duration > 0 ? Math.max(0,Math.min(100,Math.round(progress.time / progress.duration * 100))) : null;
+  const progressBar = percent === null ? '' : `<span class="cr-card-progress" role="progressbar" aria-label="Watch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></span>`;
   const subtitle = [item.year || '', format, item.episodes ? `${item.episodes} episode${item.episodes === 1 ? '' : 's'}` : '', item.score ? `★ ${(item.score / 10).toFixed(1)}` : ''].filter(Boolean).join(' · ');
   return `<button type="button" class="media-card" data-action="detail" data-id="${escapeHtml(item.id)}" aria-label="Open ${name}">
-    <div class="poster">${poster}${progress ? `<span class="chip">${progress.time < 60 ? '&lt;1m' : `${Math.round(progress.time / 60)}m`} watched</span>` : ''}</div>
+    <div class="poster">${poster}${progress ? `<span class="chip">${progress.time < 60 ? '&lt;1m' : `${Math.round(progress.time / 60)}m`} watched</span>` : ''}${progressBar}</div>
     <div class="media-caption"><strong>${name}</strong><small>${escapeHtml(subtitle)}</small>${item.genre ? `<span class="genre-label">${escapeHtml(item.genre)}</span>` : ''}</div></button>`;
 }
 
