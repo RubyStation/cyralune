@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/new-tab-official-dark.png?v=3">
   <script>try { if (JSON.parse(localStorage.getItem('cyralune-web-v1') || '{}').lowDataMode) document.documentElement.classList.add('low-data-mode'); } catch { /* Storage is optional. */ }</script>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./quiet-theme.css?v=20261203-18">
+  <link rel="stylesheet" href="./quiet-theme.css?v=20261203-19">
   <link rel="stylesheet" href="./browser.css?v=3">
   <link rel="stylesheet" href="./ui-refinement.css?v=4">
   <script type="module" src="./app.js?v=20261203-12"></script>
@@ -168,16 +168,20 @@
           <p class="catalog-attribution">Posters are saved at their original size from the N7X catalog powered by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. Episode metadata is credited to <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">TVmaze</a>; optional widescreen artwork comes from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>. Artwork remains the property of its respective owners. Titles without posters remain searchable.</p>
         </div>
         <div id="pane-movies" data-video-pane="movies" role="tabpanel" aria-labelledby="tab-movies" hidden>
-          <button class="button primary add-title" data-type="movie">＋ Add movie</button><div id="movie-grid" class="card-grid spaced"></div>
+          <div class="video-section-heading"><div><p class="kicker">DISCOVER YOUR NEXT STORY</p><h2>The movie collection</h2></div><button class="button primary add-title" data-type="movie">＋ Add movie</button></div>
+          <div id="movie-grid" class="card-grid spaced"></div>
         </div>
         <div id="pane-shows" data-video-pane="shows" role="tabpanel" aria-labelledby="tab-shows" hidden>
-          <button class="button primary add-title" data-type="tv">＋ Add TV show</button><div id="tv-grid" class="card-grid spaced"></div>
+          <div class="video-section-heading"><div><p class="kicker">DISCOVER YOUR NEXT STORY</p><h2>The TV collection</h2></div><button class="button primary add-title" data-type="tv">＋ Add TV show</button></div>
+          <div id="tv-grid" class="card-grid spaced"></div>
         </div>
         <div id="pane-favorites" data-video-pane="favorites" role="tabpanel" aria-labelledby="tab-favorites" hidden>
+          <div class="video-section-heading"><div><p class="kicker">YOUR PERSONAL COLLECTION</p><h2>My Favorites</h2></div></div>
           <div id="list-grid" class="card-grid"></div>
         </div>
         <!-- TEMPORARY CHROMEBOOK TEST: remove this pane, its tab, and its video asset after testing. -->
         <div id="pane-test" data-video-pane="test" role="tabpanel" aria-labelledby="tab-test" hidden>
+          <div class="video-section-heading"><div><p class="kicker">VIDEO DIAGNOSTICS</p><h2>Playback tests</h2></div></div>
           <div class="glass temporary-test-card">
             <p class="kicker">TEMPORARY · CHROMEBOOK TEST</p>
             <h2>Video Playback Test</h2>
