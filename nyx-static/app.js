@@ -163,7 +163,7 @@ function pageRoute() {
   if (page === 'detail' && !selected) page = 'videos';
   if (!$(`[data-view="${page}"]`)) page = 'home';
   if (page !== 'videos') { $('#temporary-test-video').pause(); $('#cloudflare-test-video').pause(); $('#jjk-test-video').pause(); }
-  $('.view').forEach(element => element.hidden = element.dataset.view !== page);
+  $$('.view').forEach(element => element.hidden = element.dataset.view !== page);
   syncAnimeSpotlightVisibility();
   $$('#nav a').forEach(element => { const active = element.dataset.page === page; element.classList.toggle('active', active); if (active) element.setAttribute('aria-current', 'page'); else element.removeAttribute('aria-current'); });
   if (page !== 'detail') { data.lastPage = page; save(); }
