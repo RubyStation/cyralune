@@ -236,8 +236,16 @@ function measureAnimeSpotlight() {
   const hero = $('#anime-feature');
   const main = backdrop?.closest('.main');
   if (!main || !hero || hero.hidden || !hero.getClientRects().length) return;
-  const height = Math.ceil(hero.getBoundingClientRect().bottom - main.getBoundingClientRect().top);
-  if (height > 0) backdrop.style.setProperty('--spotlight-height', height + 'px');
+  const tabs = $('[data-view="videos"] .video-tabs');
+  const mainTop = main.getBoundingClientRect().top;
+  const heroRect = hero.getBoundingClientRect();
+  // Start below the category navigation, rather than letting it cover the artwork.
+  const top = Math.max(0, Math.round((tabs?.getBoundingClientRect().bottom ?? heroRect.top) - mainTop));
+  const height = Math.ceil(heroRect.bottom - mainTop - top);
+  if (height > 0) {
+    backdrop.style.setProperty('--spotlight-top', top + 'px');
+    backdrop.style.setProperty('--spotlight-height', height + 'px');
+  }
 }
 function scheduleAnimeSpotlight() {
   if (!spotlightFrame) spotlightFrame = requestAnimationFrame(measureAnimeSpotlight);
@@ -256,6 +264,9 @@ function mountAnimeSpotlight(container) {
   scheduleAnimeSpotlight();
 }
 window.addEventListener('resize', scheduleAnimeSpotlight, {passive:true});
+document.addEventListener('animationend', event => {
+  if (event.target.matches?.('[data-view="videos"], #pane-anime')) scheduleAnimeSpotlight();
+});
 
 function renderAnimeFeature(items) {
   const container = $('#anime-feature');
