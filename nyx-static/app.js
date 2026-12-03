@@ -226,6 +226,37 @@ function syncFeaturedFavorite() {
   button.querySelector('.anime-feature-save-label').textContent = saved ? 'Saved to favorites' : 'Save for later';
 }
 
+// Keep a single image behind the entire Anime header and spotlight. Its height
+// follows the actual layout, including wrapped tabs, font sizes and rotation.
+let spotlightResizeObserver;
+let spotlightFrame = 0;
+function measureAnimeSpotlight() {
+  spotlightFrame = 0;
+  const backdrop = $('#anime-spotlight-backdrop');
+  const hero = $('#anime-feature');
+  const main = backdrop?.closest('.main');
+  if (!main || !hero || hero.hidden || !hero.getClientRects().length) return;
+  const height = Math.ceil(hero.getBoundingClientRect().bottom - main.getBoundingClientRect().top);
+  if (height > 0) backdrop.style.setProperty('--spotlight-height', height + 'px');
+}
+function scheduleAnimeSpotlight() {
+  if (!spotlightFrame) spotlightFrame = requestAnimationFrame(measureAnimeSpotlight);
+}
+function mountAnimeSpotlight(container) {
+  const backdrop = $('#anime-spotlight-backdrop');
+  if (!backdrop) return;
+  const image = container.querySelector('.anime-feature-image');
+  if (!image) return;
+  backdrop.replaceChildren(image);
+  if (!spotlightResizeObserver && typeof ResizeObserver !== 'undefined') {
+    spotlightResizeObserver = new ResizeObserver(scheduleAnimeSpotlight);
+    [container, backdrop.closest('.main'), $('.topbar'), $('[data-view="videos"] .page-intro'), $('.video-tabs')].filter(Boolean)
+      .forEach(element => spotlightResizeObserver.observe(element));
+  }
+  scheduleAnimeSpotlight();
+}
+window.addEventListener('resize', scheduleAnimeSpotlight, {passive:true});
+
 function renderAnimeFeature(items) {
   const container = $('#anime-feature');
   const featured = items.find(item => normalizedTitle(item.name) === 'jujutsukaisen');
@@ -234,6 +265,7 @@ function renderAnimeFeature(items) {
   if (!featured || !banner || data.lowDataMode || $('#anime-query').value.trim()) {
     container.hidden = true;
     container.replaceChildren();
+    $('#anime-spotlight-backdrop')?.replaceChildren();
     return;
   }
   const name = escapeHtml(featured.name);
@@ -257,6 +289,7 @@ function renderAnimeFeature(items) {
       </div>
     </div>`;
   container.hidden = false;
+  mountAnimeSpotlight(container);
   syncFeaturedFavorite();
 }
 
