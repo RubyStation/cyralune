@@ -1121,7 +1121,7 @@ section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([
 }
 #anime-spotlight-backdrop::after {
   background:
-    linear-gradient(0deg,var(--bg,#0d1015) 0%,color-mix(in srgb,var(--bg,#0d1015) 92%,transparent) 8%,color-mix(in srgb,var(--bg,#0d1015) 44%,transparent) 23%,transparent 48%),
+    linear-gradient(0deg,var(--bg,#0d1015) 0%,var(--bg,#0d1015) 8%,color-mix(in srgb,var(--bg,#0d1015) 96%,transparent) 20%,color-mix(in srgb,var(--bg,#0d1015) 76%,transparent) 38%,color-mix(in srgb,var(--bg,#0d1015) 38%,transparent) 58%,transparent 82%),
     linear-gradient(90deg,color-mix(in srgb,var(--bg,#0d1015) 93%,transparent) 0%,color-mix(in srgb,var(--bg,#0d1015) 82%,transparent) 20%,color-mix(in srgb,var(--bg,#0d1015) 57%,transparent) 39%,transparent 75%),
     linear-gradient(180deg,var(--bg,#0d1015) 0%,color-mix(in srgb,var(--bg,#0d1015) 24%,transparent) 12%,transparent 27%);
 }
@@ -1146,7 +1146,7 @@ section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([
   section[data-view="videos"]:has(> #pane-anime:not([hidden]) #anime-feature:not([hidden])) > .video-tabs {gap:12px}
   #anime-spotlight-backdrop > .anime-feature-image {width:100%;object-position:62% top;mask-image:none;-webkit-mask-image:none}
   #anime-spotlight-backdrop::after {
-    background:linear-gradient(0deg,var(--bg,#0d1015) 0%,color-mix(in srgb,var(--bg,#0d1015) 97%,transparent) 17%,color-mix(in srgb,var(--bg,#0d1015) 81%,transparent) 39%,color-mix(in srgb,var(--bg,#0d1015) 28%,transparent) 66%,transparent 83%),
+    background:linear-gradient(0deg,var(--bg,#0d1015) 0%,var(--bg,#0d1015) 12%,color-mix(in srgb,var(--bg,#0d1015) 98%,transparent) 25%,color-mix(in srgb,var(--bg,#0d1015) 84%,transparent) 44%,color-mix(in srgb,var(--bg,#0d1015) 45%,transparent) 68%,transparent 94%),
     linear-gradient(180deg,var(--bg,#0d1015) 0%,transparent 15%);
   }
   #anime-feature:not([hidden]) {min-height:0}
