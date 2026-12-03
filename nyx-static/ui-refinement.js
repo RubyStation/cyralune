@@ -160,7 +160,7 @@ const crPosterInput = document.querySelector('#cr-poster-size');
 const crPosterLabel = document.querySelector('#cr-poster-size-label');
 const crAccentInput = document.querySelector('#accent-input');
 const crAppearanceKey = 'cryalune-appearance-v1';
-const crPresets = {moonrise:'#abb0ba',midnight:'#91baff',ember:'#eeb68d'};
+const crPresets = {moonrise:'#abb0ba',midnight:'#91baff',ember:'#eeb68d',amethyst:'#c6a4f2',eclipse:'#dedede'};
 const crSizes = ['small','standard','large'];
 let crAppearance = {theme:'moonrise',poster:1};
 try {
@@ -172,6 +172,7 @@ function crApplyAppearance() {
   root.dataset.crTheme = crAppearance.theme;
   root.dataset.crPoster = crSizes[crAppearance.poster];
   if (crThemeInput) crThemeInput.value = crAppearance.theme;
+  document.querySelectorAll('.cr-theme-preview').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === crAppearance.theme)));
   if (crPosterInput) crPosterInput.value = String(crAppearance.poster);
   if (crPosterLabel) crPosterLabel.textContent = ['Compact','Standard (automatic)','Large'][crAppearance.poster];
 }
@@ -194,3 +195,32 @@ crPosterInput?.addEventListener('input', () => {
   crAppearance.poster = value;
   crApplyAppearance(); crSaveAppearance();
 });
+
+// Preview buttons use the existing preference event, so persistence and accent handling stay unified.
+document.querySelectorAll('.cr-theme-preview').forEach(button => {
+  button.addEventListener('click', () => {
+    if (!crThemeInput || !Object.hasOwn(crPresets, button.dataset.theme)) return;
+    crThemeInput.value = button.dataset.theme;
+    crThemeInput.dispatchEvent(new Event('change', {bubbles:true}));
+  });
+});
+const crRow = document.querySelector('#home-progress');
+const crPrev = document.querySelector('#cr-home-prev');
+const crNext = document.querySelector('#cr-home-next');
+if (crRow && crPrev && crNext) {
+  const syncArrows = () => {
+    crPrev.disabled = crRow.scrollLeft <= 2;
+    crNext.disabled = crRow.scrollLeft + crRow.clientWidth >= crRow.scrollWidth - 2;
+  };
+  const move = direction => crRow.scrollBy({
+    left: direction * Math.max(100,crRow.clientWidth * .8),
+    behavior: effectsEnabled() ? 'smooth' : 'instant'
+  });
+  crPrev.addEventListener('click', () => move(-1));
+  crNext.addEventListener('click', () => move(1));
+  crRow.addEventListener('scroll',syncArrows,{passive:true});
+  new MutationObserver(syncArrows).observe(crRow,{childList:true});
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncArrows).observe(crRow);
+  else window.addEventListener('resize',syncArrows,{passive:true});
+  syncArrows();
+}
