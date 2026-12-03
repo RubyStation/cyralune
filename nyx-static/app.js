@@ -180,7 +180,7 @@ function trustedCover(raw) {
   return safeUrl(raw || '', {allowEmpty:true}) || '';
 }
 
-function itemCard(item) {
+function itemCard(item, showProgress = false) {
   const name = escapeHtml(item.name), format = escapeHtml(item.format || (item.type === 'tv' ? 'TV series' : item.type === 'anime' ? 'Anime' : 'Movie'));
   const thumbnail = data.lowDataMode ? '' : trustedCover(item.cover);
   const hd = data.lowDataMode ? '' : trustedCover(item.detailCover);
@@ -191,7 +191,7 @@ function itemCard(item) {
   const poster = `<span class="poster-placeholder">${name}</span>${url ? `<img src="${escapeHtml(url)}"${fallback} alt="${name} poster" loading="lazy" decoding="async">` : ''}`;
   const progress = getLatestProgress(item.id);
   const percent = progress?.completed ? 100 : progress && Number.isFinite(progress.duration) && progress.duration > 0 ? Math.max(0,Math.min(100,Math.round(progress.time / progress.duration * 100))) : null;
-  const progressBar = percent === null ? '' : `<span class="cr-card-progress" role="progressbar" aria-label="Watch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></span>`;
+  const progressBar = showProgress !== true || percent === null ? '' : `<span class="cr-card-progress" role="progressbar" aria-label="Watch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></span>`;
   const subtitle = [item.year || '', format, item.episodes ? `${item.episodes} episode${item.episodes === 1 ? '' : 's'}` : '', item.score ? `★ ${(item.score / 10).toFixed(1)}` : ''].filter(Boolean).join(' · ');
   return `<button type="button" class="media-card" data-action="detail" data-id="${escapeHtml(item.id)}" aria-label="Open ${name}">
     <div class="poster">${poster}${progress ? `<span class="chip">${progress.time < 60 ? '&lt;1m' : `${Math.round(progress.time / 60)}m`} watched</span>` : ''}${progressBar}</div>
@@ -301,7 +301,7 @@ function renderHomeProgress() {
   const featured = [...catalog.values()].filter(item => item.type === 'anime' && item.cover).slice(0,8);
   const heading = $('#home-progress-title');
   if (heading) heading.textContent = unfinished.length ? 'Continue watching' : items.length ? 'Recently watched' : 'Explore the collection';
-  $('#home-progress').innerHTML = (unfinished.length ? unfinished : items.length ? items : featured).map(itemCard).join('') || '<div class="empty-state">Your library will appear here.</div>';
+  $('#home-progress').innerHTML = (unfinished.length ? unfinished : items.length ? items : featured).map(item => itemCard(item, true)).join('') || '<div class="empty-state">Your library will appear here.</div>';
 }
 
 const ANIME_PAGE_SIZE = 20;
