@@ -151,7 +151,8 @@ function selectVideoTab(tab) {
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   });
-  $('[data-video-pane]').forEach(pane => { pane.hidden = pane.dataset.videoPane !== tab; });
+  $$('[data-video-pane]').forEach(pane => { pane.hidden = pane.dataset.videoPane !== tab; });
+  syncAnimeSpotlightVisibility();
   if (tab === 'anime') scheduleAnimeSpotlight();
 }
 
@@ -162,7 +163,8 @@ function pageRoute() {
   if (page === 'detail' && !selected) page = 'videos';
   if (!$(`[data-view="${page}"]`)) page = 'home';
   if (page !== 'videos') { $('#temporary-test-video').pause(); $('#cloudflare-test-video').pause(); $('#jjk-test-video').pause(); }
-  $$('.view').forEach(element => element.hidden = element.dataset.view !== page);
+  $('.view').forEach(element => element.hidden = element.dataset.view !== page);
+  syncAnimeSpotlightVisibility();
   $$('#nav a').forEach(element => { const active = element.dataset.page === page; element.classList.toggle('active', active); if (active) element.setAttribute('aria-current', 'page'); else element.removeAttribute('aria-current'); });
   if (page !== 'detail') { data.lastPage = page; save(); }
   if (page === 'home') renderHomeProgress();
@@ -234,6 +236,15 @@ function syncFeaturedFavorite() {
 // follows the actual layout, including wrapped tabs, font sizes and rotation.
 let spotlightResizeObserver;
 let spotlightFrame = 0;
+function syncAnimeSpotlightVisibility() {
+  const backdrop = $('#anime-spotlight-backdrop');
+  const videos = $('#videos-view');
+  const pane = $('#pane-anime');
+  const hero = $('#anime-feature');
+  if (!backdrop) return;
+  backdrop.hidden = !(activeVideoTab === 'anime' && videos && !videos.hidden &&
+    pane && !pane.hidden && hero && !hero.hidden && backdrop.querySelector('img'));
+}
 function measureAnimeSpotlight() {
   spotlightFrame = 0;
   const backdrop = $('#anime-spotlight-backdrop');
@@ -260,6 +271,7 @@ function mountAnimeSpotlight(container) {
   const image = container.querySelector('.anime-feature-image');
   if (!image) return;
   backdrop.replaceChildren(image);
+  syncAnimeSpotlightVisibility();
   if (!spotlightResizeObserver && typeof ResizeObserver !== 'undefined') {
     spotlightResizeObserver = new ResizeObserver(scheduleAnimeSpotlight);
     [container, backdrop.closest('.main'), $('.topbar'), $('[data-view="videos"] .page-intro'), $('.video-tabs')].filter(Boolean)
@@ -281,6 +293,7 @@ function renderAnimeFeature(items) {
     container.hidden = true;
     container.replaceChildren();
     $('#anime-spotlight-backdrop')?.replaceChildren();
+    syncAnimeSpotlightVisibility();
     return;
   }
   const name = escapeHtml(featured.name);
