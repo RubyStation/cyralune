@@ -88,38 +88,6 @@
   document.addEventListener('DOMContentLoaded',refreshPortalCounts,{once:true});
   window.addEventListener('load',refreshPortalCounts,{once:true});
 
-  // Brief expanding colored surface, route change under cover, then fade out.
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let entering=false;
-  home.querySelectorAll('a.zentra-portal[href]').forEach(link=>link.addEventListener('click',event=>{
-    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-    if(reduced.matches||document.documentElement.classList.contains('low-data-mode')||['reduced','off'].includes(document.documentElement.dataset.zsMotion)||typeof link.animate!=='function')return;
-    event.preventDefault();
-    if(entering)return;
-    entering=true;close();
-    const target=link.hash;
-    const oldHash=location.hash;
-    const rect=link.getBoundingClientRect();
-    const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
-    const radius=Math.hypot(Math.max(Math.abs(x),Math.abs(innerWidth-x)),Math.max(Math.abs(y),Math.abs(innerHeight-y)))+40;
-    const veil=document.createElement('div');
-    veil.className='zentra-portal-entrance';veil.setAttribute('aria-hidden','true');
-    veil.style.setProperty('--zx',x+'px');veil.style.setProperty('--zy',y+'px');
-    veil.style.setProperty('--zc',link.dataset.kind==='games'?'#37a9ff':link.dataset.kind==='ai'?'#eeeeee':'#ff921f');
-    document.body.append(veil);
-    const start='circle(0px at '+x+'px '+y+'px)';
-    const end='circle('+radius+'px at '+x+'px '+y+'px)';
-    let timer=0,finished=false;
-    function cleanup(){if(finished)return;finished=true;clearTimeout(timer);veil.remove();entering=false;}
-    timer=setTimeout(()=>{if(!home.hidden||location.hash===oldHash)location.hash=target;cleanup();},1200);
-    veil.animate([{clipPath:start},{clipPath:end}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished.then(()=>{
-      if(finished)return;
-      if(!home.hidden&&location.hash===oldHash)location.hash=target;
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if(finished)return;
-        veil.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).finished.then(cleanup,cleanup);
-      }));
-    },()=>{if(!finished&&location.hash===oldHash)location.hash=target;cleanup();});
-  }));
+  // Portal links navigate directly without the animated veil.
   new MutationObserver(()=>{if(home.hidden)close();else refreshPortalCounts();}).observe(home,{attributes:true,attributeFilter:['hidden']});
 })();
