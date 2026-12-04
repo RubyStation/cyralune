@@ -1199,3 +1199,24 @@ html.low-data-mode .game-cover-artwork img {display:none}
       linear-gradient(90deg,color-mix(in srgb,var(--bg,#0d1015) 28%,transparent),transparent 78%);
   }
 }
+
+
+/* Extend only the artwork beyond the centered 1800px content column.
+   Measure the actual shell width, not 100vw (which can include the scrollbar).
+   The desktop grid reserves 88px for the rail; mobile uses a bottom rail. */
+.app-shell:has(> .main > #videos-view:not([hidden]) #pane-anime:not([hidden])) {
+  container-type:inline-size;
+}
+@supports (width: 100cqw) {
+  .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > #anime-spotlight-backdrop:has(> img):not([hidden]) {
+    left:50%;
+    right:auto;
+    width:calc(100cqw - 88px);
+    transform:translateX(-50%);
+  }
+  @media(max-width:700px) {
+    .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > #anime-spotlight-backdrop:has(> img):not([hidden]) {
+      width:100cqw;
+    }
+  }
+}
