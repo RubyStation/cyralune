@@ -21,6 +21,15 @@
     '#zentra-startup .zs-skip{position:absolute;right:24px;bottom:24px;padding:10px 16px;border:1px solid #ffffff35;border-radius:999px;background:#171717;color:#eee;font:500 13px system-ui;cursor:pointer}',
     '#zentra-startup .zs-skip:focus-visible{outline:2px solid #ff9a39;outline-offset:4px}',
     '#zentra-startup{animation:zs-exit 6.3s linear both}',
+    '#zentra-startup.zs-waiting{animation:none}',
+    '#zentra-startup.zs-waiting .zs-stage{display:none}',
+    '#zentra-startup .zs-enter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;padding:24px;border:1px solid transparent;border-radius:24px;background:transparent;color:#f5f5f5;cursor:pointer;font-family:system-ui,sans-serif;text-align:center;max-width:90vw}',
+    '#zentra-startup .zs-enter img{width:clamp(115px,27vw,215px);height:clamp(115px,27vw,215px);object-fit:contain;transition:transform .2s ease,filter .2s ease}',
+    '#zentra-startup .zs-enter:hover img{transform:scale(1.035);filter:drop-shadow(0 0 14px #ff921f40)}',
+    '#zentra-startup .zs-enter:focus-visible{outline:2px solid #ff9a39;outline-offset:5px}',
+    '#zentra-startup .zs-enter strong{font-size:clamp(18px,4vw,27px);letter-spacing:.18em;font-weight:650}',
+    '#zentra-startup .zs-enter small{font-size:13px;letter-spacing:.025em;color:#aaaab4}',
+    '#zentra-startup .zs-enter[hidden]{display:none!important}',
     '@keyframes zs-assemble{0%{opacity:0;transform:translate(var(--dx),-110vh) rotate(var(--twist)) scale(.065)}12%{opacity:1}45%{transform:translate(var(--dx),-18%) rotate(var(--twist)) scale(.15)}80%{transform:translate(0,0) rotate(-12deg) scale(.95)}100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}}',
     '@keyframes zs-pupil{0%,32%{opacity:0;transform:scale(.15)}43%{opacity:1;transform:scale(1.08)}48%,100%{opacity:1;transform:scale(1)}}',
     '@keyframes zs-pop{0%,55%{transform:scale(1)}61%{transform:scale(1.075)}68%,100%{transform:scale(1)}}',
@@ -44,6 +53,7 @@
 
   overlay = document.createElement('div');
   overlay.id = 'zentra-startup';
+  overlay.classList.add('zs-waiting');
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-label','Zentra startup');
@@ -62,6 +72,7 @@
     '<g class="zs-arc" style="--dx:0%;--twist:15deg;--delay:.12s"><path fill="url(#zs-color2)" filter="url(#zs-glow)" d="M400 443C267 625 414 845 597 874 684 888 761 855 820 819 720 958 574 1015 441 966 238 899 200 690 400 443Z"/></g>' +
     '<g class="zs-pupil"><circle cx="624" cy="608" r="165" fill="url(#zs-orb)" stroke="#8c8b91" stroke-width="3"/><path d="M663 490Q711 508 739 557" fill="none" stroke="white" stroke-width="27" stroke-linecap="round"/><circle cx="752" cy="596" r="12" fill="white"/></g></svg>' +
     '<img class="zs-final" src="'+logoURL+'" alt="" decoding="async"></div></div><div class="zs-word">ZENTRA</div></div>' +
+    '<button type="button" class="zs-enter" aria-label="Enter Zentra and start introduction"><img src="./assets/zentra-mark-transparent.png" alt="" width="215" height="215"><strong>ZENTRA</strong><small>Click or tap to enter</small></button>' +
     '<button type="button" class="zs-skip">Skip intro</button>';
   const prevFocus = document.activeElement;
   const previousInert = shell.inert;
@@ -69,9 +80,11 @@
   document.body.append(overlay);
   if (image.complete && image.naturalWidth) overlay.classList.add('zs-ready');
   const skip = overlay.querySelector('.zs-skip');
-  let frame = 0, timer = 0, handoffTimer = 0, ended = false;
-  const start = performance.now();
-  document.dispatchEvent(new CustomEvent('zentra:intro-start',{detail:{start}}));
+  const enter=overlay.querySelector('.zs-enter');
+  const enterImage=enter.querySelector('img');
+  enterImage.addEventListener('error',()=>{if(!enterImage.src.endsWith('/zentra-logo.webp'))enterImage.src=logoURL;});
+  if(enterImage.complete&&!enterImage.naturalWidth)enterImage.src=logoURL;
+  let frame = 0, timer = 0, handoffTimer = 0, ended = false, begun = false, start = 0;
   const gradients = [1,2].map(i => overlay.querySelector('#zs-color'+i).querySelectorAll('stop'));
   const initial = [[[107,215,255],[8,123,234]],[[255,255,255],[219,228,241]]];
   const target = [[255,180,42],[255,105,0]];
@@ -86,8 +99,6 @@
     }));
     if(t<4.1 && !ended) frame=requestAnimationFrame(recolor);
   }
-  frame=requestAnimationFrame(recolor);
-
   // Use the very same transparent image the home page displays, at its actual
   // responsive screen coordinates. No separate font or approximate landing point.
   function alignHomeWordmark(){
@@ -155,7 +166,7 @@
     setTimeout(()=>{if(!ended)realign();},1280);
   }
   const handoffEvents=new AbortController();
-  handoffTimer=setTimeout(alignHomeWordmark,4130);
+
   function finish() {
     if(ended)return;
     ended=true;clearTimeout(timer);clearTimeout(handoffTimer);cancelAnimationFrame(frame);handoffEvents.abort();
@@ -168,5 +179,20 @@
   document.addEventListener('keydown',escape);
   skip.addEventListener('click',finish);
   overlay.addEventListener('animationend',e=>{if(e.target===overlay&&e.animationName==='zs-exit')finish();});
-  timer=setTimeout(finish,6900);
+  function begin(){
+    if(begun||ended)return;
+    begun=true;
+    enter.hidden=true;
+    overlay.classList.remove('zs-waiting');
+    start=performance.now();
+    // Start audio synchronously within the trusted click, not a timer or promise.
+    document.dispatchEvent(new CustomEvent('zentra:intro-start',{detail:{start}}));
+    frame=requestAnimationFrame(recolor);
+    handoffTimer=setTimeout(alignHomeWordmark,4130);
+    timer=setTimeout(finish,6900);
+    skip.focus({preventScroll:true});
+  }
+  enter.addEventListener('click',begin,{once:true});
+  document.dispatchEvent(new CustomEvent('zentra:intro-ready'));
+  enter.focus({preventScroll:true});
 })();
