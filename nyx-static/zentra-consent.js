@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const name='zentra_privacy_choice',value='v1_acknowledged',days=180;
+  const name='zentra_privacy_choice',value='v2_acknowledged',days=180;
   const secure=location.protocol==='https:'?'; Secure':'';
   function read(){try{return document.cookie.split(';').some(part=>part.trim()===name+'='+value);}catch{return false;}}
   function save(){try{document.cookie=name+'='+value+'; Max-Age='+days*86400+'; Path=/; SameSite=Lax'+secure;}catch{}}
