@@ -10,7 +10,7 @@
   function savedTheme(){try{const v=JSON.parse(localStorage.getItem('cryalune-appearance-v1')||'{}').theme;return valid.has(v)?v:'moonrise';}catch{return 'moonrise';}}
   let last='', spinAnimation=null, stack=null;
   function spinLogo(){
-    if(!stack || root.classList.contains('low-data-mode') || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(!stack || root.classList.contains('low-data-mode') || root.dataset.zsMotion==='off' || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     // A rapid second navigation continues from the current angle, without snapping backwards.
     const matrix=getComputedStyle(stack).transform;
     const m=matrix.startsWith('matrix(')?matrix.slice(7,-1).split(',').map(Number):null;
@@ -19,7 +19,7 @@
     const start=angle<.05||angle>359.95?0:angle;
     const end=start===0?360:720;
     spinAnimation=stack.animate([{transform:'rotate('+start+'deg)'},{transform:'rotate('+end+'deg)'}],{
-      duration:start===0?1000:Math.round(1000*(end-start)/360),
+      duration:start===0?(root.dataset.zsMotion==='reduced'?350:1000):Math.round((root.dataset.zsMotion==='reduced'?350:1000)*(end-start)/360),
       easing:'cubic-bezier(.2,.65,.25,1)'
     });
   }
