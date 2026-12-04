@@ -40,7 +40,7 @@
   };
   image.src = logoURL;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      document.documentElement.classList.contains('low-data-mode')) return;
+      document.documentElement.classList.contains('low-data-mode') || ['reduced','off'].includes(document.documentElement.dataset.zsMotion)) return;
 
   overlay = document.createElement('div');
   overlay.id = 'zentra-startup';
