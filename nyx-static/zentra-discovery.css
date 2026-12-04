@@ -59,16 +59,9 @@ html[data-zentra-section] :is(.brand strong,.section-title h2,.page-intro h1,.ga
 }
 .zentra-portal-header {display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;}
 .zentra-portal-logo {
-  display:block;width:74px;height:74px;object-fit:contain;flex:none;
-  filter:drop-shadow(0 0 12px #ff921f35);
+  display:block;width:74px;height:74px;padding:12px;box-sizing:border-box;flex:none;
+  color:var(--zc);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--zc) 24%,transparent));
 }
-.zentra-portal[data-kind="games"] .zentra-portal-logo {
-  filter:hue-rotate(182deg) saturate(1.1) drop-shadow(0 0 12px #37a9ff40);
-}
-.zentra-portal[data-kind="ai"] .zentra-portal-logo {
-  filter:grayscale(1) brightness(1.35) drop-shadow(0 0 12px #ffffff24);
-}
-.zentra-portal-logo.zentra-portal-fallback {mix-blend-mode:screen;}
 .zentra-portal-brand {font-size:10px;font-weight:600;letter-spacing:.17em;color:var(--zc);}
 .zentra-portal strong {font-size:clamp(21px,2.5vw,29px);font-weight:700;letter-spacing:-.035em;line-height:1.08;}
 .zentra-portal small {font-size:12px;color:#b7b7bf;line-height:1.45;}
@@ -116,3 +109,13 @@ html.low-data-mode .zentra-portal {transition:none!important;transform:none!impo
 @media(max-width:480px) {.zentra-search kbd{display:none}.zentra-search{min-height:51px}.zentra-home-wordmark{width:min(100%,480px)}}
 @media(prefers-reduced-motion:reduce) {.zentra-search,.zentra-portal{transition:none}.zentra-portal:not([aria-disabled="true"]):hover{transform:none}}
 html.low-data-mode .zentra-search,html.low-data-mode .zentra-portal{transition:none}
+
+/* AI is a real navigation destination, reserved for a future release. */
+.zentra-ai-view:not([hidden]) {display:grid;place-items:center;min-height:calc(100dvh - 150px);text-align:center;}
+.zentra-ai-placeholder {display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;color:#eee;}
+.zentra-ai-icon {width:88px;height:88px;color:#fff;filter:drop-shadow(0 0 22px #ffffff20);}
+.zentra-ai-label {font-size:11px;letter-spacing:.24em;color:#aaa;margin:0;}
+.zentra-ai-placeholder h1 {font:700 clamp(35px,6vw,58px)/1.1 var(--zentra-font);letter-spacing:-.04em;margin:0;}
+.zentra-ai-placeholder > p:last-child {font-size:15px;color:#aaa;margin:0;}
+.main:has(> .zentra-ai-view:not([hidden])) > footer {display:none;}
+@media(max-width:700px){.zentra-ai-view:not([hidden]){min-height:calc(100dvh - 190px);}.zentra-portal-logo{padding:6px;}}
