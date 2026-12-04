@@ -493,6 +493,11 @@ function localAnime(search = '') {
       .toLocaleLowerCase().includes(word)));
 }
 
+// Portal counts are derived from the same deduplicated collection as the Anime page.
+document.addEventListener('zentra:portal-counts', event => {
+  if (event.detail) event.detail.anime = browseAnime().length;
+});
+
 // Read-only local catalog provider for Zentra universal search.
 document.addEventListener('zentra:search', event => {
   const request=event.detail;
