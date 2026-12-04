@@ -378,6 +378,7 @@ function getLatestProgress(id) {
 }
 
 function renderHomeProgress() {
+  if (!$('#home-progress')) return; // Blank home while Zentra is redesigned.
   const recentIds = [...new Set(Object.entries(data.progress).filter(([, v]) => v && v.time > 0)
     .sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([key]) => key.replace(/:e\d+$/, '')))].slice(0, 6);
   const items = recentIds.map(id => catalog.get(id) || {id, name: data.progress[Object.keys(data.progress).find(k => k.startsWith(id + ':e'))]?.title || id, type:'anime'});
@@ -1132,7 +1133,7 @@ $('.video-tabs').addEventListener('keydown', event => {
     : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
   event.preventDefault(); selectVideoTab(tabs[next].dataset.videoTab); tabs[next].focus();
 });
-$('#home-search-form').addEventListener('submit', event => {
+$('#home-search-form')?.addEventListener('submit', event => {
   event.preventDefault();
   const query = $('#home-query').value.trim();
   location.hash = '#videos'; pageRoute(); selectVideoTab('anime');
