@@ -1,4 +1,4 @@
-import {guideReply} from './zentra-ai-core.js?v=1';
+import {guideReply} from './zentra-ai-core.js?v=2';
 (() => {
 'use strict';
 const $=s=>document.querySelector(s), view=$('.zentra-ai-view');
