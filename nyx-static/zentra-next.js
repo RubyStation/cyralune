@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s),root=document.documentElement;
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const store=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 const updates=[
+{id:'1.4.0',title:'Zentra AI workspace preview',date:'December 3, 2026',body:'A monochrome chat workspace with local catalog help, conversation controls and optional on-device history. A general-purpose model is not connected yet.'},
 {id:'1.3.0',title:'Zentra Studio & Pulse',date:'December 3, 2026',body:'Theme presets, Sound Studio, account security controls, and opt-in cloud snapshots.'},
 {id:'1.2.1',title:'Accounts and guest access',date:'December 3, 2026',body:'Email and password sign-in, guest access, and improved glass controls.'},
 {id:'1.2.0',title:'Make Zentra yours',date:'December 3, 2026',body:'Personalization, profiles, interface sounds, and organized Settings.'}
