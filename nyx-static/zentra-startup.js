@@ -69,7 +69,7 @@
   document.body.append(overlay);
   if (image.complete && image.naturalWidth) overlay.classList.add('zs-ready');
   const skip = overlay.querySelector('.zs-skip');
-  let frame = 0, timer = 0, ended = false;
+  let frame = 0, timer = 0, handoffTimer = 0, ended = false;
   const start = performance.now();
   const gradients = [1,2].map(i => overlay.querySelector('#zs-color'+i).querySelectorAll('stop'));
   const initial = [[[107,215,255],[8,123,234]],[[255,255,255],[219,228,241]]];
@@ -86,9 +86,78 @@
     if(t<4.1 && !ended) frame=requestAnimationFrame(recolor);
   }
   frame=requestAnimationFrame(recolor);
+
+  // Use the very same transparent image the home page displays, at its actual
+  // responsive screen coordinates. No separate font or approximate landing point.
+  function alignHomeWordmark(){
+    if(ended)return;
+    const home=document.querySelector('.zentra-home:not([hidden])');
+    const destination=home?.querySelector('.zentra-home-wordmark:not([hidden])');
+    if(!destination?.complete || !destination.naturalWidth)return;
+    const rect=destination.getBoundingClientRect();
+    if(!rect.width || !rect.height)return;
+    const stage=overlay.querySelector('.zs-stage');
+    const mark=stage.querySelector('.zs-mark');
+    const art=stage.querySelector('.zs-art');
+    const current=art.getBoundingClientRect();
+
+    // The approved wordmark has its symbol in the left half. Match its visible
+    // diameter and center to the assembled startup artwork before the glide.
+    const initialWidth=current.width*.74/.414;
+    const initialHeight=initialWidth*rect.height/rect.width;
+    const initialLeft=current.left+current.width*.50-initialWidth*.25;
+    const initialTop=current.top+current.height*.475-initialHeight*.50;
+    const scale=initialWidth/rect.width;
+    const lockup=document.createElement('div');
+    lockup.setAttribute('aria-hidden','true');
+    Object.assign(lockup.style,{
+      position:'absolute',left:rect.left+'px',top:rect.top+'px',
+      width:rect.width+'px',height:rect.height+'px',pointerEvents:'none',
+      transformOrigin:'0 0',zIndex:'1',opacity:'1'
+    });
+    function layer(clip){
+      const img=document.createElement('img');
+      img.src=destination.currentSrc||destination.src;
+      img.alt='';
+      Object.assign(img.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',clipPath:clip});
+      lockup.append(img);
+      return img;
+    }
+    const symbol=layer('inset(0 50% 0 0)');
+    const text=layer('inset(0 0 0 50%)');
+    overlay.append(lockup);
+    // Freeze the assembled symbol at the handoff point and replace it gently.
+    const transform=getComputedStyle(mark).transform;
+    mark.style.animation='none';
+    mark.style.transform=transform;
+    const artTransform=getComputedStyle(art).transform;
+    art.style.animation='none';
+    art.style.transform=artTransform;
+    stage.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards',easing:'ease-out'});
+    symbol.animate([{opacity:0},{opacity:1}],{duration:260,fill:'both',easing:'ease-out'});
+    lockup.animate([
+      {transform:'translate('+(initialLeft-rect.left)+'px,'+(initialTop-rect.top)+'px) scale('+scale+')'},
+      {transform:'translate(0px,0px) scale(1)'}
+    ],{duration:1250,fill:'both',easing:'cubic-bezier(.22,.7,.24,1)'});
+    text.animate([
+      {clipPath:'inset(0 50% 0 50%)',opacity:0},
+      {clipPath:'inset(0 0% 0 50%)',opacity:1}
+    ],{delay:260,duration:970,fill:'both',easing:'ease-out'});
+    // Re-measure on resize, including a resized Chromebook window. The final
+    // overlay and homepage share an identical image box during the fade.
+    const realign=()=>{
+      const next=destination.getBoundingClientRect();
+      if(!next.width||!next.height)return;
+      Object.assign(lockup.style,{left:next.left+'px',top:next.top+'px',width:next.width+'px',height:next.height+'px'});
+    };
+    window.addEventListener('resize',realign,{signal:handoffEvents.signal});
+    setTimeout(()=>{if(!ended)realign();},1280);
+  }
+  const handoffEvents=new AbortController();
+  handoffTimer=setTimeout(alignHomeWordmark,4130);
   function finish() {
     if(ended)return;
-    ended=true;clearTimeout(timer);cancelAnimationFrame(frame);
+    ended=true;clearTimeout(timer);clearTimeout(handoffTimer);cancelAnimationFrame(frame);handoffEvents.abort();
     document.removeEventListener('keydown',escape);
     overlay.remove();shell.inert=previousInert;
     if(prevFocus && prevFocus!==document.body && prevFocus.isConnected) prevFocus.focus({preventScroll:true});
