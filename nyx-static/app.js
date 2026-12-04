@@ -296,9 +296,8 @@ function renderAnimeFeature(items) {
   const container = $('#anime-feature');
   const featured = items.find(item => normalizedTitle(item.name) === 'jujutsukaisen');
   const originalBanner = featured && wideBanner(featured);
-  // Original winter-cast promotional illustration for the 2021 animation exhibition.
-  // Artwork as published by AnimeTV: https://x.com/animetv_jp/status/1421100979605364736
-  const banner = featured && 'https://pbs.twimg.com/media/E7jDhXNXIAca47n.jpg';
+  // Approved Sukuna panoramic illustration. Keep the catalog artwork as a fallback.
+  const banner = featured && './assets/banners/jjk-sukuna-banner.webp';
   // This is an optional catalog highlight. Preserve search and low-data behavior.
   if (!featured || !banner || data.lowDataMode || $('#anime-query').value.trim()) {
     container.hidden = true;
