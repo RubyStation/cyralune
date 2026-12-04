@@ -5,7 +5,7 @@
   const mark=document.querySelector('.rail .mark img');
   const wordmark=document.querySelector('.zentra-home-wordmark');
   const fallback=document.querySelector('.zentra-home-fallback');
-  const routes={home:['home','ember'],videos:['anime','ember'],detail:['anime','ember'],games:['games','midnight'],ai:['ai','eclipse'],browser:['browser','eclipse']};
+  const routes={home:['home','ember'],videos:['anime','ember'],detail:['anime','ember'],games:['games','midnight'],ai:['ai','eclipse']};
   const valid=new Set(['moonrise','midnight','ember','amethyst','eclipse']);
   function savedTheme(){try{const v=JSON.parse(localStorage.getItem('cryalune-appearance-v1')||'{}').theme;return valid.has(v)?v:'moonrise';}catch{return 'moonrise';}}
   let last='', spinAnimation=null, stack=null;
