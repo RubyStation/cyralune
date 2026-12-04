@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s),root=document.documentElement;
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const store=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 const updates=[
+{id:'1.5.2',title:'Blueprint',date:'December 4, 2026',body:'Blueprint is the default introduction: traced outlines, a precise assembly snap, three colors fading into orange, a left-to-right wordmark reveal and a smooth landing on a still homepage. Classic and the earlier studio are archived.'},
 {id:'1.5.1',title:'Startup Studio',date:'December 4, 2026',body:'Seven selectable introduction styles, instant full-screen previews and a saved default. Classic is preserved.'},
 {id:'1.5.0',title:'Zentra Local & New Entrance',date:'December 4, 2026',body:'No accounts or permissions. Local personalization, local guide and a redesigned Enter Zentra button. The existing animated intro and soundtrack are retained.'},
 {id:'1.4.0',title:'Zentra AI workspace preview',date:'December 3, 2026',body:'A monochrome chat workspace with local catalog help, conversation controls and optional on-device history. A general-purpose model is not connected yet.'},
