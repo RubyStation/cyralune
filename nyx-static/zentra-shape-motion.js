@@ -123,9 +123,8 @@ function prepare(overlay,id){
   for(let i=0;i<3;i++){
    let pts=mix(sources[i],intermediate[i],span(t,.65,2.8)),alpha=fade;
    if(id==='fusion'){
-    const a=angles[i],c=polar(lerp(435,245,span(t,.6,2.8)),a);
-    const moving=circle(c[0],c[1],lerp(142,285,span(t,.6,2.8)));
-    pts=aligned(moving,intermediate[i]); // stable contour correspondence as circles merge
+    // Circle contours are aligned once during prepare; never search per frame.
+    pts=mix(sources[i],intermediate[i],span(t,.6,2.8));
    }else if(id==='echo'){
     alpha=span(t,1.25+i*.18,2.5+i*.18);
     const u=span(t,i*.23,2.35+i*.23);
@@ -140,7 +139,7 @@ function prepare(overlay,id){
     pts=transform(pts,CX,CY,1+.22*wave,1-.25*wave,.22*wave*(i%2?1:-1));
    }else if(id==='replication'){
     const u=span(t,.8+i*.32,2.8);
-    pts=transform(sources[i],CX,CY,lerp(.85,1.5,u),lerp(.85,1.5,u),i*2*Math.PI/3*u);
+    pts=mix(sources[i],intermediate[i],u);
     alpha=i===0?fade:span(t,.7+i*.32,1.15+i*.32);
    }else if(id==='mosaic'){
     alpha=span(t,2.0,3.15);
