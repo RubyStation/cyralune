@@ -20,6 +20,7 @@
     $('#zn-sync-status').textContent=user?'Ready to save or restore when the cloud database is enabled.':'Sign in to use Sync.';
   }
   function setIdentity(account){
+    if(user?.uid!==account?.uid)$('#za-verification-status').textContent='';
     user=account||null;
     root.dataset.zaMember=user?'member':'guest';
     $('#za-member-label').textContent=user?'Member':'Guest';
@@ -29,8 +30,30 @@
     $('#za-save-name').hidden=!user;
     $('#za-profile-hint').textContent=user?'Choose a nickname. Your display name is saved to your account.':'Guest names are fixed. Create an account to choose your display name.';
     refreshSecurity();
-    document.dispatchEvent(new CustomEvent('zentra:identity',{detail:{signedIn:!!user,name:user?.displayName||'Member'}}));
+    refreshVerification();
+    document.dispatchEvent(new CustomEvent('zentra:identity',{detail:{signedIn:!!user,name:user?.displayName||'Member',emailVerified:user?.emailVerified===true}}));
   }
+  let verificationBusy=false;
+  function refreshVerification(){
+    $('#za-email-verification').hidden=!user;
+    $('#za-verification-state').textContent=user?.emailVerified?'Email verified':'Email not verified';
+    $('#za-send-verification').hidden=!user||user.emailVerified===true;
+    $('#za-refresh-verification').hidden=!user||user.emailVerified===true;
+    $('#za-send-verification').disabled=verificationBusy;
+    $('#za-refresh-verification').disabled=verificationBusy;
+  }
+  async function verifyEmail(refresh){
+    const current=auth?.currentUser;
+    if(!current||current.uid!==user?.uid||verificationBusy)return;
+    verificationBusy=true;refreshVerification();
+    try{
+      if(refresh){await api.reload(current);if(auth.currentUser?.uid!==current.uid)return;await api.getIdToken(current,true);setIdentity(current);$('#za-verification-status').textContent=current.emailVerified?'Email verified successfully.':'Email is not verified yet. Open the verification link in your inbox first.';}
+      else{await api.sendEmailVerification(current);if(auth.currentUser?.uid===current.uid)$('#za-verification-status').textContent='Verification email sent. Open the link, then select Check verification.';}
+    }catch(e){$('#za-verification-status').textContent=errorText(e);}
+    finally{verificationBusy=false;refreshVerification();}
+  }
+  $('#za-send-verification').addEventListener('click',()=>verifyEmail(false));
+  $('#za-refresh-verification').addEventListener('click',()=>verifyEmail(true));
   function showChoices(){
     mode='register';$('#za-choices').hidden=false;form.hidden=true;email.value='';password.value='';confirmPassword.value='';message('');
     $('#za-title').textContent='Welcome to Zentra';
@@ -50,12 +73,16 @@
   }
   function errorText(e){
     const code=e?.code||'';
+    if(code==='zentra/config')return 'Firebase web configuration is unavailable. Check Hosting configuration and deploy again.';
+    if(code==='zentra/sdk')return 'The authentication library could not load. Check your connection and browser permissions.';
+    if(code==='zentra/https')return 'Account sign-in requires HTTPS.';
     if(/invalid-email/.test(code))return 'Enter a valid email address.';
     if(/too-many-requests|quota-exceeded/.test(code))return 'Too many requests. Try again later.';
     if(/invalid-credential|wrong-password|user-not-found|user-disabled/.test(code))return 'Unable to sign in with those credentials.';
     if(/email-already-in-use/.test(code))return 'Unable to create an account with these details. Try signing in instead.';
     if(/weak-password|password-does-not-meet-requirements/.test(code))return 'Choose a stronger password that meets the account requirements.';
-    if(/operation-not-allowed|configuration-not-found|unauthorized-domain|app-not-authorized|invalid-api-key/.test(code))return 'Email accounts are not enabled yet. You can continue as a guest.';
+    if(/operation-not-allowed|configuration-not-found/.test(code))return 'Email accounts are not enabled in Firebase Authentication. Ask the site administrator to enable Email/Password.';
+    if(/unauthorized-domain|app-not-authorized|invalid-api-key/.test(code))return 'The site is not authorized for Firebase Authentication. Ask the administrator to check the project configuration.';
     if(/requires-recent-login/.test(code))return 'Please sign out and sign in again before deleting your account.';
     if(/network-request-failed/.test(code))return 'Could not reach the sign-in service. Try again on an available connection.';
     return 'Account service unavailable. You can still continue as a guest.';
@@ -64,10 +91,14 @@
     if(auth)return auth;
     if(initializing)return initializing;
     initializing=(async()=>{
-      const config=await fetch('/__/firebase/init.json',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('config unavailable');return r.json();});
-      if(!config.apiKey||!config.projectId||!config.appId)throw Error('config unavailable');
+      let config,modules;
+      try{
+        config=await fetch('/__/firebase/init.json',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('config unavailable');return r.json();});
+        if(!config.apiKey||!config.projectId||!config.appId)throw Error('config unavailable');
+      }catch{throw Object.assign(Error('Firebase configuration unavailable'),{code:'zentra/config'});}
       const base='https://www.gstatic.com/firebasejs/11.10.0/';
-      const [appModule,authModule]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);
+      try{modules=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);}catch{throw Object.assign(Error('Firebase SDK unavailable'),{code:'zentra/sdk'});}
+      const [appModule,authModule]=modules;
       const app=appModule.getApps().length?appModule.getApp():appModule.initializeApp(config);
       api=authModule;
       const candidate=api.getAuth(app);
@@ -108,7 +139,7 @@
     busy=true;send.disabled=true;$('#za-back').disabled=true;
     message(register?'Creating your account…':'Signing in…');
     try{
-      if(location.protocol!=='https:')throw Error('HTTPS required');
+      if(location.protocol!=='https:')throw Object.assign(Error('HTTPS required'),{code:'zentra/https'});
       await init();
       const result=register
         ?await api.createUserWithEmailAndPassword(auth,address,password.value)
