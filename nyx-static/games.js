@@ -190,6 +190,12 @@ function renderGames() {
   $('#games-empty').hidden = matching.length !== 0;
 }
 
+document.addEventListener('zentra:profile-stats',event=>{
+  if(!event.detail)return;
+  event.detail.gameFavorites=favorites.size;
+  event.detail.recentGames=recent.length;
+});
+
 // Count the current game catalog, distinguishing configured playable entries from previews.
 document.addEventListener('zentra:portal-counts', event => {
   if (event.detail) {
