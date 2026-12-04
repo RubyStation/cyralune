@@ -494,6 +494,10 @@ function localAnime(search = '') {
       .toLocaleLowerCase().includes(word)));
 }
 
+// Cloud snapshots include favorites only, never history or private source URLs.
+document.addEventListener('zentra:sync-export',event=>{if(event.detail)event.detail.mediaFavorites=[...new Set(data.favorites)].filter(id=>typeof id==='string'&&id.length<=120).slice(0,300);});
+document.addEventListener('zentra:sync-import',event=>{if(!Array.isArray(event.detail?.mediaFavorites))return;data.favorites=[...new Set(event.detail.mediaFavorites.filter(id=>typeof id==='string'&&id.length<=120))].slice(0,300);save();renderFavorites();renderAnime(animeResults);});
+
 // Profile statistics reuse current library records; no new activity tracking.
 document.addEventListener('zentra:profile-stats',event=>{
   if(!event.detail)return;
