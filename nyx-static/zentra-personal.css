@@ -29,5 +29,6 @@ html[data-zs-accent=custom][data-zentra-section]{--accent:var(--zs-accent-color)
 html[data-zs-accent=custom] .zentra-search-submit{background:var(--zs-accent-color);color:var(--zs-accent-ink,#101010)}
 html[data-zs-accent=custom] .zentra-search:focus-within{border-color:var(--zs-accent-color)}
 html:is([data-zs-motion=reduced],[data-zs-motion=off]) .zentra-portal{transition:none!important;transform:none!important;flex-grow:1!important}
-html[data-zs-motion=off] :is(.rail,.rail-nav a,#nav::before,.button,.icon-button,.video-tab,.games-filter,.media-card,.game-cover-card,.anime-poster-card,.zentra-search,.zentra-portal,.zentra-rail-logo){transition:none!important;animation:none!important}
+html[data-zs-motion=off] :is(.rail,.rail-nav a,.button,.icon-button,.video-tab,.games-filter,.media-card,.game-cover-card,.anime-poster-card,.zentra-search,.zentra-portal,.zentra-rail-logo){transition:none!important;animation:none!important}
+html[data-zs-motion=off] #nav::before{transition:none!important;animation:none!important}
 @media(max-width:700px){.zs-settings-layout{grid-template-columns:1fr;gap:14px}.zs-settings-nav{display:flex;overflow-x:auto;white-space:nowrap;padding:5px}.zs-settings-nav button{padding:10px 12px;flex:none}.zs-profile-button{max-width:90px}.zs-profile-button [data-zs-name]{display:none}.zs-profile-button{padding:3px}.zs-settings-group .settings-grid{grid-template-columns:1fr}}
