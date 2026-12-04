@@ -1220,3 +1220,21 @@ html.low-data-mode .game-cover-artwork img {display:none}
     }
   }
 }
+
+
+/* Anime collection: use the same available horizontal area as the full-bleed
+   spotlight, with a small safe gutter for focus outlines and poster hover. */
+@supports (width:100cqw) {
+  @media(min-width:701px) {
+    #pane-anime #anime-grid {
+      --cr-anime-grid-width:max(100%,calc(100cqw - 88px - 32px));
+      width:var(--cr-anime-grid-width);
+      margin-inline:calc((100% - var(--cr-anime-grid-width)) / 2);
+    }
+  }
+  @media(min-width:1889px) {
+    html:not([data-cr-poster="small"]):not([data-cr-poster="large"]) #pane-anime #anime-grid {
+      grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
+    }
+  }
+}
