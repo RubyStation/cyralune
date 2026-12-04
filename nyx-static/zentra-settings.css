@@ -1,0 +1,28 @@
+/* Zentra glass controls, scoped to settings. */
+.zs-settings .settings-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:24px}
+.zs-settings .settings-card h3,.zs-settings .settings-card p{margin:0}
+.zs-settings .settings-card label:not(.setting-toggle):not(.file-button){display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:5px 0;font-size:13px;font-weight:600;color:var(--white,#eee)}
+.zs-settings :is(input[type=text],select){width:100%;box-sizing:border-box;min-height:46px;padding:11px 14px;border:1px solid #ffffff24;border-radius:11px;color:var(--white,#eee);background:#101216;font:500 14px var(--zentra-font);outline:none;color-scheme:dark}
+.zs-settings select{appearance:none;padding-right:38px;background:#101216 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23b9b9c0' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}
+.zs-settings :is(input,select,button,a):focus-visible{outline:2px solid var(--accent,#ff921f);outline-offset:3px}
+.zs-settings :is(input,select,button):disabled{opacity:.5;cursor:not-allowed}
+.zs-settings .settings-card .setting-toggle{display:flex;align-items:center;gap:12px;min-height:46px;padding:11px 13px;margin:0;border:1px solid #ffffff18;border-radius:11px;background:#ffffff05;cursor:pointer}
+.zs-settings .setting-toggle input{appearance:none;position:relative;width:42px;height:24px;flex:0 0 42px;margin:0;border:1px solid #ffffff35;border-radius:999px;background:#35363c;cursor:pointer}
+.zs-settings .setting-toggle input::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#ddd;border-radius:50%;transition:transform .18s}
+.zs-settings .setting-toggle input:checked{background:var(--accent,#ff921f);border-color:transparent}
+.zs-settings .setting-toggle input:checked::before{transform:translateX(18px);background:#101013}
+.zs-settings input[type=range]{width:100%;accent-color:var(--accent,#ff921f);min-height:28px}
+.zs-settings input[type=color]{width:100%;height:44px;padding:5px;border:1px solid #ffffff24;border-radius:10px;background:#101216;cursor:pointer}
+.zs-settings .settings-card :is(.button,.file-button){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;box-sizing:border-box;border:1px solid #ffffff24;border-radius:11px;padding:11px 16px;background:linear-gradient(145deg,#ffffff0e,#ffffff05);color:var(--white,#eee);font:600 13px var(--zentra-font);cursor:pointer;text-decoration:none;white-space:normal}
+.zs-settings .settings-card :is(.button,.file-button):hover{border-color:var(--accent,#ff921f);background:#ffffff12}
+.zs-settings .settings-card .zs-primary{background:color-mix(in srgb,var(--accent,#ff921f) 16%,#202126);border-color:color-mix(in srgb,var(--accent,#ff921f) 50%,transparent)}
+.zs-settings .settings-card .danger{color:#ffacac;border-color:#ff8d8d35}
+.zs-settings .settings-card .button-row{display:flex;flex-wrap:wrap;gap:8px}
+.zs-settings .settings-card [hidden]{display:none!important}
+.zs-settings .cr-appearance-controls{display:flex;flex-direction:column;gap:12px}
+.zs-settings .cr-theme-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:7px}
+.zs-settings-nav button{min-height:48px;display:flex;align-items:center;gap:10px}
+.zs-settings-nav button svg{width:18px;height:18px;flex:none;opacity:.8}
+
+@media(max-width:480px){.zs-settings .settings-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){.zs-settings .setting-toggle input::before{transition:none}}
