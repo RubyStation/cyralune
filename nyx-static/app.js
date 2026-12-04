@@ -296,9 +296,9 @@ function renderAnimeFeature(items) {
   const container = $('#anime-feature');
   const featured = items.find(item => normalizedTitle(item.name) === 'jujutsukaisen');
   const originalBanner = featured && wideBanner(featured);
-  // Twilight panorama: the original promotional illustration is preserved in the center,
-  // with only its surrounding landscape extended. The older local banner is the fallback.
-  const banner = featured && './assets/banners/jjk-twilight-panorama.webp';
+  // Official Season 3 widescreen promotional key visual published by Crunchyroll.
+  // Source: https://www.crunchyroll.com/de/news/announcements/2026/2/5/jujutsu-kaisen-staffel-3-deutsche-synchro-crunchyroll-stream
+  const banner = featured && 'https://a.storyblok.com/f/178900/3840x2160/f1bbf9c313/jujutsu-kaisen-s3-kv-2-wide.jpg';
   // This is an optional catalog highlight. Preserve search and low-data behavior.
   if (!featured || !banner || data.lowDataMode || $('#anime-query').value.trim()) {
     container.hidden = true;
