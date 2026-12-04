@@ -75,13 +75,6 @@
     if(home.hidden){location.hash='#home';requestAnimationFrame(()=>requestAnimationFrame(()=>input.focus()));}
     else input.focus();
   });
-  // Use the already-installed official transparent logo for all three portals.
-  const portalLogo=new Image();
-  portalLogo.onload=()=>home.querySelectorAll('.zentra-portal-logo').forEach(img=>{
-    img.src=portalLogo.src;img.classList.remove('zentra-portal-fallback');
-  });
-  portalLogo.src='./assets/zentra-mark-transparent.png';
-
   function refreshPortalCounts(){
     const counts={};
     document.dispatchEvent(new CustomEvent('zentra:portal-counts',{detail:counts}));
@@ -111,7 +104,7 @@
     const veil=document.createElement('div');
     veil.className='zentra-portal-entrance';veil.setAttribute('aria-hidden','true');
     veil.style.setProperty('--zx',x+'px');veil.style.setProperty('--zy',y+'px');
-    veil.style.setProperty('--zc',link.dataset.kind==='games'?'#37a9ff':'#ff921f');
+    veil.style.setProperty('--zc',link.dataset.kind==='games'?'#37a9ff':link.dataset.kind==='ai'?'#eeeeee':'#ff921f');
     document.body.append(veil);
     const start='circle(0px at '+x+'px '+y+'px)';
     const end='circle('+radius+'px at '+x+'px '+y+'px)';
