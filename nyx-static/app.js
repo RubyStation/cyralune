@@ -296,9 +296,9 @@ function renderAnimeFeature(items) {
   const container = $('#anime-feature');
   const featured = items.find(item => normalizedTitle(item.name) === 'jujutsukaisen');
   const originalBanner = featured && wideBanner(featured);
-  // Official Season 3 widescreen promotional key visual published by Crunchyroll.
-  // Source: https://www.crunchyroll.com/de/news/announcements/2026/2/5/jujutsu-kaisen-staffel-3-deutsche-synchro-crunchyroll-stream
-  const banner = featured && 'https://a.storyblok.com/f/178900/3840x2160/f1bbf9c313/jujutsu-kaisen-s3-kv-2-wide.jpg';
+  // Original winter-cast promotional illustration for the 2021 animation exhibition.
+  // Artwork as published by AnimeTV: https://x.com/animetv_jp/status/1421100979605364736
+  const banner = featured && 'https://pbs.twimg.com/media/E7jDhXNXIAca47n.jpg';
   // This is an optional catalog highlight. Preserve search and low-data behavior.
   if (!featured || !banner || data.lowDataMode || $('#anime-query').value.trim()) {
     container.hidden = true;
