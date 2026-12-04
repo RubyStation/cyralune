@@ -1,0 +1,70 @@
+/* Zentra brand layer: changes only application chrome, not media or game content. */
+:root[data-zentra-section="home"],
+:root[data-zentra-section="anime"] {
+  --accent:#ff921f !important;
+  --bg:#100d0a;--panel:#201710;--panel2:#302114;
+  --cr-base:#17110c;--cr-rail:#17110e;--cr-surface:#291c13;--cr-raised:#422c19;
+  --white:#fff5eb;--muted:#c4b3a6;--line:#ff921f32;
+  --cr-text:#fff5eb;--cr-dim:#c4b3a6;--cr-ink:#1b1006;--cr-rgb:255,146,31;
+}
+:root[data-zentra-section="games"] {
+  --accent:#37a9ff !important;
+  --bg:#090f19;--panel:#101c2b;--panel2:#192c43;
+  --cr-base:#0d1725;--cr-rail:#0c1623;--cr-surface:#15273c;--cr-raised:#234462;
+  --white:#eff6ff;--muted:#a9bfd5;--line:#37a9ff36;
+  --cr-text:#eff6ff;--cr-dim:#a9bfd5;--cr-ink:#081523;--cr-rgb:55,169,255;
+}
+:root:is([data-zentra-section="ai"],[data-zentra-section="browser"]) {
+  --accent:#eee !important;
+  --bg:#101010;--panel:#1a1a1a;--panel2:#292929;
+  --cr-base:#151515;--cr-rail:#151515;--cr-surface:#222;--cr-raised:#383838;
+  --white:#f5f5f5;--muted:#bdbdbd;--line:#ffffff30;
+  --cr-text:#f5f5f5;--cr-dim:#bdbdbd;--cr-ink:#121212;--cr-rgb:238,238,238;
+}
+:root[data-zentra-section="home"] {--bg:#0c0c0e;--cr-rail:#121214;}
+html[data-zentra-section] body {background:var(--bg,#0d1015) !important;}
+html[data-zentra-section] .rail .mark {
+  background:transparent !important;border:0 !important;box-shadow:none !important;
+}
+html[data-zentra-section] .rail .mark img.zentra-rail-logo {
+  width:46px;height:46px;object-fit:contain;border-radius:0;
+  filter:none !important;
+}
+html[data-zentra-section="games"] .rail .mark img.zentra-rail-logo {
+  filter:hue-rotate(182deg) saturate(1.1) !important;
+}
+html:is([data-zentra-section="ai"],[data-zentra-section="browser"],[data-zentra-section="settings"]) .rail .mark img.zentra-rail-logo {
+  filter:grayscale(1) brightness(1.25) !important;
+}
+html[data-zentra-section] .rail .mark img.zentra-rail-logo.zentra-black-fallback {mix-blend-mode:screen;}
+html[data-zentra-section] .brand strong {
+  font-family:system-ui,sans-serif;letter-spacing:.14em;font-weight:700;
+}
+.zentra-home {
+  min-height:calc(100dvh - 52px);display:grid;place-items:center;
+  padding:32px 16px;box-sizing:border-box;
+}
+.zentra-home[hidden] {display:none;}
+.zentra-home-identity {
+  width:min(100%,650px);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;gap:clamp(10px,2vw,22px);
+}
+.zentra-home-wordmark {display:block;width:min(100%,600px);height:auto;object-fit:contain;}
+.zentra-home-fallback {display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,26px);width:100%;}
+.zentra-home-fallback img {display:block;width:46%;height:auto;object-fit:contain;mix-blend-mode:screen;}
+.zentra-home-fallback strong {font:750 clamp(28px,6vw,64px)/1 system-ui,sans-serif;letter-spacing:.09em;color:#f4f4f4;}
+.zentra-home-wordmark[hidden],.zentra-home-fallback[hidden] {display:none;}
+.zentra-home-slogan {margin:0;color:#bcbcc2;font:500 clamp(14px,2vw,20px)/1.5 system-ui,sans-serif;letter-spacing:.065em;}
+@media(max-width:700px){.zentra-home{min-height:calc(100dvh - 110px);padding:20px 8px;}.zentra-home-identity{width:min(100%,520px)}}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-zentra-section]:not(.low-data-mode) body,
+  html[data-zentra-section]:not(.low-data-mode) :is(.rail,.mark,#nav a,.button,.icon-button,.video-tab,.games-filter,.search-bar,.games-search,.media-card,.game-cover-card,.anime-poster-card,.kicker,.brand strong,.brand span,.muted,.privacy) {
+    transition:background-color .26s ease,color .26s ease,border-color .26s ease,box-shadow .26s ease;
+  }
+  html[data-zentra-section]:not(.low-data-mode) .rail .mark img.zentra-rail-logo {
+    transition:filter .28s ease,transform .24s cubic-bezier(.2,.8,.2,1);
+  }
+  html[data-zentra-section]:not(.low-data-mode) .rail .mark img.zentra-rail-logo.zentra-switching {
+    transform:rotate(14deg) scale(.92);
+  }
+}
