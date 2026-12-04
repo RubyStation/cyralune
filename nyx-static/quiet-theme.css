@@ -1283,41 +1283,34 @@ body:has(#videos-view:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not
 }
 
 
-/* JJK Twilight spotlight: keep the complete illustration above the lower
-   fade instead of cropping the characters to cover the full background. */
+/* Twilight panorama: edge-to-edge artwork, original character proportions,
+   no separate right-hand image panel. Keep the existing measured fade endpoint. */
 .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop:has(> .cr-jjk-twilight) {
-  background:
-    radial-gradient(ellipse at 90% 9%,color-mix(in srgb,#927d8f 34%,var(--bg,#0d1015)) 0%,transparent 70%),
-    radial-gradient(ellipse at 68% 30%,color-mix(in srgb,#57582d 30%,var(--bg,#0d1015)),transparent 65%),
-    var(--bg,#0d1015);
+  background:var(--bg,#0d1015);
 }
 .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop > .anime-feature-image.cr-jjk-twilight {
-  inset:0 0 auto auto;
-  width:min(76%,calc(var(--spotlight-end,720px) * .96));
+  inset:0 0 auto;
+  width:100%;
   height:auto;
-  max-height:74%;
+  max-height:none;
   object-fit:contain;
-  object-position:right top;
-  -webkit-mask-image:linear-gradient(to right,transparent,black 14%),linear-gradient(to bottom,black 94%,transparent);
-  mask-image:linear-gradient(to right,transparent,black 14%),linear-gradient(to bottom,black 94%,transparent);
-  -webkit-mask-composite:source-in;
-  mask-composite:intersect;
+  object-position:center top;
+  -webkit-mask-image:linear-gradient(to bottom,#000 74%,#000 85%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 74%,#000 85%,transparent 100%);
 }
 .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop:has(> .cr-jjk-twilight)::after {
   background:
-    linear-gradient(to bottom,transparent 65%,color-mix(in srgb,var(--bg,#0d1015) 30%,transparent) 78%,var(--bg,#0d1015) 100%),
-    linear-gradient(to right,var(--bg,#0d1015) 0%,color-mix(in srgb,var(--bg,#0d1015) 82%,transparent) 17%,transparent 43%),
-    linear-gradient(to bottom,color-mix(in srgb,var(--bg,#0d1015) 24%,transparent),transparent 13%);
+    linear-gradient(to bottom,transparent 30%,color-mix(in srgb,var(--bg,#0d1015) 12%,transparent) 49%,color-mix(in srgb,var(--bg,#0d1015) 55%,transparent) 72%,var(--bg,#0d1015) 100%),
+    linear-gradient(90deg,color-mix(in srgb,var(--bg,#0d1015) 94%,transparent) 0%,color-mix(in srgb,var(--bg,#0d1015) 64%,transparent) 18%,color-mix(in srgb,var(--bg,#0d1015) 16%,transparent) 37%,transparent 52%),
+    linear-gradient(to bottom,color-mix(in srgb,var(--bg,#0d1015) 30%,transparent),transparent 18%);
 }
 @media(max-width:700px) {
   .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop > .anime-feature-image.cr-jjk-twilight {
+    height:auto;
     width:100%;
-    max-height:65%;
     object-position:center top;
-    -webkit-mask-image:linear-gradient(to bottom,black 91%,transparent);
-    mask-image:linear-gradient(to bottom,black 91%,transparent);
   }
   .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop:has(> .cr-jjk-twilight)::after {
-    background:linear-gradient(to bottom,transparent 24%,color-mix(in srgb,var(--bg,#0d1015) 60%,transparent) 49%,color-mix(in srgb,var(--bg,#0d1015) 80%,transparent) 71%,var(--bg,#0d1015) 100%);
+    background:linear-gradient(to bottom,transparent 9%,color-mix(in srgb,var(--bg,#0d1015) 45%,transparent) 28%,color-mix(in srgb,var(--bg,#0d1015) 90%,transparent) 58%,var(--bg,#0d1015) 100%);
   }
 }

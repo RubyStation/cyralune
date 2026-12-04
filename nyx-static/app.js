@@ -296,9 +296,9 @@ function renderAnimeFeature(items) {
   const container = $('#anime-feature');
   const featured = items.find(item => normalizedTitle(item.name) === 'jujutsukaisen');
   const originalBanner = featured && wideBanner(featured);
-  // Official Jujutsu Kaisen PLAZA "Twilight" visual, July 28, 2025.
-  // Reference the publisher's image; retain the existing local banner as a fallback.
-  const banner = featured && 'https://jujutsukaisen.jp/news/images/20250728_01_01.jpg';
+  // Twilight panorama: the original promotional illustration is preserved in the center,
+  // with only its surrounding landscape extended. The older local banner is the fallback.
+  const banner = featured && './assets/banners/jjk-twilight-panorama.webp';
   // This is an optional catalog highlight. Preserve search and low-data behavior.
   if (!featured || !banner || data.lowDataMode || $('#anime-query').value.trim()) {
     container.hidden = true;
