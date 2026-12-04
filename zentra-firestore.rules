@@ -4,46 +4,16 @@ service cloud.firestore {
     function verified() {
       return request.auth != null && request.auth.token.email_verified == true;
     }
-    function anonymousDevice() {
-      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
-    }
-    function admin() {
-      return verified() && request.auth.token.admin == true;
-    }
-    function approved() {
-      return verified() && (admin() || (
-        exists(/databases/$(database)/documents/zentraAccess/$(request.auth.uid))
-        && get(/databases/$(database)/documents/zentraAccess/$(request.auth.uid)).data.status == 'approved'
-        && get(/databases/$(database)/documents/zentraAccess/$(request.auth.uid)).data.email == request.auth.token.email
-      ));
-    }
+    // Retired permission request records are no longer readable or writable by clients.
     match /zentraAccess/{uid} {
-      function self() { return request.auth != null && request.auth.uid == uid; }
-      allow get: if self() || admin();
-      allow list: if admin();
-      allow create: if (verified() || anonymousDevice()) && self()
-        && request.resource.data.keys().hasOnly(['email','status','requestedAt'])
-        && request.resource.data.keys().hasAll(['email','status','requestedAt'])
-        && ((verified()
-          && request.resource.data.email is string
-          && request.resource.data.email == request.auth.token.email
-          && request.resource.data.email.size() <= 254)
-          || (anonymousDevice() && request.resource.data.email == null))
-        && request.resource.data.status == 'pending'
-        && request.resource.data.requestedAt == request.time;
-      allow update: if admin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedAt'])
-        && request.resource.data.status in ['approved','denied','revoked']
-        && request.resource.data.decidedAt == request.time;
-      // Keep a decision for the lifetime of this account. No self-resubmission.
-      allow delete: if false;
+      allow read, write: if false;
     }
     match /zentraPreferences/{uid} {
       function owner() { return request.auth != null && request.auth.uid == uid; }
-      allow get: if owner() && approved();
+      allow get: if owner() && verified();
       allow delete: if owner();
       allow list: if false;
-      allow create, update: if owner() && approved()
+      allow create, update: if owner() && verified()
         && request.resource.data.keys().hasOnly(['schema','preferences','accent','mediaFavorites','gameFavorites','updatedAt'])
         && request.resource.data.keys().hasAll(['schema','preferences','accent','mediaFavorites','gameFavorites','updatedAt'])
         && request.resource.data.schema == 1
