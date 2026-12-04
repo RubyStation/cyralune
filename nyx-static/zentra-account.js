@@ -11,6 +11,14 @@
   function remember(value){try{sessionStorage.setItem(choiceKey,value);}catch{}}
   function message(text){status.textContent=text;}
   function profileMessage(text){$('#za-profile-status').textContent=text;}
+  let cloudBusy=false,cloudModule=null;
+  function refreshSecurity(){
+    for(const id of ['zn-security-signout','zn-old-password','zn-new-password','zn-confirm-password','zn-password-change','zn-sync-save','zn-sync-load','zn-sync-delete']){
+      const el=$('#'+id);if(el)el.disabled=!user||cloudBusy;
+    }
+    $('#zn-security-state').textContent=user?'Member · Signed in on this browser session':'Guest · No account session';
+    $('#zn-sync-status').textContent=user?'Ready to save or restore when the cloud database is enabled.':'Sign in to use Sync.';
+  }
   function setIdentity(account){
     user=account||null;
     root.dataset.zaMember=user?'member':'guest';
@@ -20,6 +28,7 @@
     $('#za-delete-account').hidden=!user;
     $('#za-save-name').hidden=!user;
     $('#za-profile-hint').textContent=user?'Choose a nickname. Your display name is saved to your account.':'Guest names are fixed. Create an account to choose your display name.';
+    refreshSecurity();
     document.dispatchEvent(new CustomEvent('zentra:identity',{detail:{signedIn:!!user,name:user?.displayName||'Member'}}));
   }
   function showChoices(){
@@ -131,10 +140,54 @@
     try{await api.signOut(auth);remember('guest');setIdentity(null);profileMessage('Signed out. Your library is still on this device.');}
     catch(e){profileMessage(errorText(e));}
   });
+  async function cloudRef(){
+    if(!auth?.currentUser||!user||auth.currentUser.uid!==user.uid)throw Error('Sign in first');
+    const uid=user.uid;
+    cloudModule ||= await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+    if(auth.currentUser?.uid!==uid)throw Error('Account changed');
+    return cloudModule.doc(cloudModule.getFirestore(auth.app),'zentraPreferences',uid);
+  }
+  function syncStatus(text){$('#zn-sync-status').textContent=text;}
+  async function cloudAction(kind){
+    if(!user||cloudBusy)return;
+    if(kind==='save'&&!confirm('Upload your selected settings and favorites? This replaces your previous cloud snapshot.'))return;
+    if(kind==='load'&&!confirm('Restore saved cloud settings and favorites? This replaces the selected local records.'))return;
+    if(kind==='delete'&&!confirm('Permanently delete your cloud snapshot? Local settings and favorites will remain.'))return;
+    cloudBusy=true;refreshSecurity();syncStatus('Connecting to your private snapshot…');
+    let result='';
+    try{
+      const uid=user.uid,ref=await cloudRef();
+      if(kind==='save'){
+        const snapshot={schema:1};
+        document.dispatchEvent(new CustomEvent('zentra:sync-export',{detail:snapshot}));
+        if(!snapshot.preferences||!Array.isArray(snapshot.mediaFavorites)||!Array.isArray(snapshot.gameFavorites))throw Error('Local data unavailable');
+        snapshot.updatedAt=cloudModule.serverTimestamp();
+        await cloudModule.setDoc(ref,snapshot);
+        result='Snapshot saved to your account.';
+      }else if(kind==='load'){
+        const snap=await cloudModule.getDoc(ref);
+        if(auth.currentUser?.uid!==uid)throw Error('Account changed');
+        if(!snap.exists())result='No saved snapshot yet.';
+        else{const value=snap.data();if(value.schema!==1)throw Error('Unsupported snapshot');document.dispatchEvent(new CustomEvent('zentra:sync-import',{detail:value}));result='Cloud preferences and favorites restored.';}
+      }else{await cloudModule.deleteDoc(ref);result='Cloud snapshot deleted.';}
+    }catch(e){result=e?.code==='permission-denied'?'Cloud access denied. Check the private database rules.':'Cloud sync unavailable. Confirm database setup and connectivity.';}
+    finally{cloudBusy=false;refreshSecurity();syncStatus(result);}
+  }
+  for(const kind of ['save','load','delete'])$('#zn-sync-'+kind).addEventListener('click',()=>cloudAction(kind));
+  $('#zn-security-signout').addEventListener('click',()=>$('#za-sign-out').click());
+  $('#zn-password-form').addEventListener('submit',async e=>{
+    e.preventDefault();if(!user||cloudBusy||auth?.currentUser?.uid!==user.uid)return;
+    const old=$('#zn-old-password'),next=$('#zn-new-password'),confirmation=$('#zn-confirm-password'),state=$('#zn-security-status');
+    if(next.value.length<8||next.value!==confirmation.value){state.textContent='Choose at least 8 characters and matching passwords.';return;}
+    cloudBusy=true;refreshSecurity();
+    try{const current=auth.currentUser;await api.reauthenticateWithCredential(current,api.EmailAuthProvider.credential(current.email,old.value));await api.updatePassword(current,next.value);state.textContent='Password updated.';}
+    catch(e){state.textContent=errorText(e);}
+    finally{old.value='';next.value='';confirmation.value='';cloudBusy=false;refreshSecurity();}
+  });
   $('#za-delete-account').addEventListener('click',async()=>{
     if(!user||auth?.currentUser?.uid!==user.uid)return;
     if(!confirm('Delete your account? Local library data will remain until you clear site data.'))return;
-    try{await api.deleteUser(auth.currentUser);remember('guest');setIdentity(null);profileMessage('Account deleted.');}
+    try{if(cloudBusy)return;try{const ref=await cloudRef();await cloudModule.deleteDoc(ref);}catch(e){if(!confirm('Cloud snapshot removal could not be confirmed. Delete only your authentication account anyway?'))return;}await api.deleteUser(auth.currentUser);remember('guest');setIdentity(null);profileMessage('Account deleted.');}
     catch(e){profileMessage(errorText(e));}
   });
   setIdentity(null);
