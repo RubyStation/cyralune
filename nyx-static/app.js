@@ -254,12 +254,20 @@ function measureAnimeSpotlight() {
   const tabs = $('[data-view="videos"] .video-tabs');
   const mainTop = main.getBoundingClientRect().top;
   const heroRect = hero.getBoundingClientRect();
-  // Start below the category navigation, rather than letting it cover the artwork.
+  // The existing header and hero retain their vertical positions. Extend the
+  // background only, ending just above the captions in the first poster row.
   const top = Math.max(0, Math.round((tabs?.getBoundingClientRect().bottom ?? heroRect.top) - mainTop));
   const height = Math.ceil(heroRect.bottom - mainTop - top);
   if (height > 0) {
     backdrop.style.setProperty('--spotlight-top', top + 'px');
     backdrop.style.setProperty('--spotlight-height', height + 'px');
+    const firstPoster = $('#anime-grid .anime-poster-card');
+    const posterRect = firstPoster?.getBoundingClientRect();
+    const rowEnd = posterRect?.height > 0
+      ? posterRect.top + posterRect.height * .88
+      : heroRect.bottom;
+    const end = Math.ceil(Math.max(heroRect.bottom, rowEnd) - mainTop);
+    backdrop.style.setProperty('--spotlight-end', end + 'px');
   }
 }
 function scheduleAnimeSpotlight() {
@@ -274,7 +282,7 @@ function mountAnimeSpotlight(container) {
   syncAnimeSpotlightVisibility();
   if (!spotlightResizeObserver && typeof ResizeObserver !== 'undefined') {
     spotlightResizeObserver = new ResizeObserver(scheduleAnimeSpotlight);
-    [container, backdrop.closest('.main'), $('.topbar'), $('[data-view="videos"] .page-intro'), $('.video-tabs')].filter(Boolean)
+    [container, backdrop.closest('.main'), $('.topbar'), $('[data-view="videos"] .page-intro'), $('.video-tabs'), $('#anime-grid'), $('.anime-library-heading')].filter(Boolean)
       .forEach(element => spotlightResizeObserver.observe(element));
   }
   scheduleAnimeSpotlight();
@@ -446,6 +454,7 @@ function renderAnimePage() {
   }).join('');
   $('#anime-prev').disabled = animePage === 1;
   $('#anime-next').disabled = animePage === totalPages;
+  scheduleAnimeSpotlight();
 }
 
 function changeAnimePage(direction) {
