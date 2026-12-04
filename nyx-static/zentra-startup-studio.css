@@ -35,3 +35,19 @@ html .zentra-home .zentra-portal:not([aria-disabled="true"]):is(:hover,:focus-vi
   flex-grow:1!important;transform:none!important;
 }
 .zentra-portal-entrance{display:none!important}
+
+/* Geometric variants use the original Blueprint finishing timeline. */
+#zentra-startup.zs-morph .zs-arc{animation:zsb-visible var(--zs-duration) both}
+#zentra-startup.zs-morph-fallback .zs-arc{animation:zsb-shape-fallback var(--zs-duration) both}
+@keyframes zsb-shape-fallback{0%,5%{opacity:0;transform:scale(.55)}36%,100%{opacity:1;transform:scale(1)}}
+#zentra-startup.zs-morph .zs-arc path{filter:none}
+#zentra-startup.zs-morph .zs-pupil{animation:zsb-pupil var(--zs-duration) both}
+/* The old gallery is restored without restoring the homepage motion. */
+.zs-intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:13px;margin-top:16px}
+.zs-intro-card{position:relative;min-height:180px}
+.zs-intro-card[data-selected="true"]{border-color:color-mix(in srgb,var(--accent,#ff921f) 65%,transparent)!important}
+.zs-intro-meta{font-size:12px;color:var(--accent,#ffb16a);font-weight:600}
+.zs-intro-card .muted{flex:1}
+.zs-intro-card .button-row{margin-top:auto}
+.zs-intro-description{max-width:680px;line-height:1.6}
+#zs-intro-status{min-height:1.5em;margin:12px 0;color:var(--cr-dim,#b5b5bb)}
