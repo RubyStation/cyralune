@@ -190,6 +190,9 @@ function renderGames() {
   $('#games-empty').hidden = matching.length !== 0;
 }
 
+document.addEventListener('zentra:sync-export',event=>{if(event.detail)event.detail.gameFavorites=[...favorites].filter(id=>GAMES.some(g=>g.id===id)).slice(0,300);});
+document.addEventListener('zentra:sync-import',event=>{if(!Array.isArray(event.detail?.gameFavorites))return;favorites=new Set(event.detail.gameFavorites.filter(id=>GAMES.some(g=>g.id===id)));try{localStorage.setItem(favoritesKey,JSON.stringify([...favorites]));}catch{}renderGames();});
+
 document.addEventListener('zentra:profile-stats',event=>{
   if(!event.detail)return;
   event.detail.gameFavorites=favorites.size;
