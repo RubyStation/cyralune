@@ -671,7 +671,7 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
   }
   #nav:has(> a[data-page="videos"].active)::before {transform:translateY(68px)}
   #nav:has(> a[data-page="games"].active)::before {transform:translateY(136px)}
-  #nav:has(> a[data-page="browser"].active)::before {transform:translateY(204px)}
+  #nav:has(> a[data-page="ai"].active)::before {transform:translateY(204px)}
   #nav:has(> a[data-page="settings"].active)::before {transform:translateY(272px)}
   #nav a {position:relative;z-index:1;transition:color .25s ease,background-color .25s ease}
   #nav a.active {background:transparent;border-color:transparent;color:#f5f6f8}
@@ -681,7 +681,7 @@ html.low-data-mode body:has(.view[data-view="home"]:not([hidden])) {
     #nav::before {width:calc((100% - 8px) / 5);height:55px;border-radius:10px}
     #nav:has(> a[data-page="videos"].active)::before {transform:translateX(calc(100% + 2px))}
     #nav:has(> a[data-page="games"].active)::before {transform:translateX(calc(200% + 4px))}
-    #nav:has(> a[data-page="browser"].active)::before {transform:translateX(calc(300% + 6px))}
+    #nav:has(> a[data-page="ai"].active)::before {transform:translateX(calc(300% + 6px))}
     #nav:has(> a[data-page="settings"].active)::before {transform:translateX(calc(400% + 8px))}
   }
 }
