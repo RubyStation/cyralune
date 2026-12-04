@@ -1238,3 +1238,46 @@ html.low-data-mode .game-cover-artwork img {display:none}
     }
   }
 }
+
+
+/* Align the existing Anime text to the poster grid, leaving the other
+   categories and the right-hand search controls in their original positions. */
+@supports (width:100cqw) {
+  @media(min-width:701px) {
+    .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) {
+      --cr-anime-left-shift:calc((100% - max(100%,calc(100cqw - 88px - 32px))) / 2);
+    }
+    .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > .topbar,
+    #videos-view:has(> #pane-anime:not([hidden])) > .video-tabs,
+    #pane-anime > #anime-feature:not([hidden]),
+    #pane-anime > .anime-library-heading,
+    #pane-anime > #anime-status {
+      margin-inline-start:var(--cr-anime-left-shift,0px);
+    }
+    #videos-view:has(> #pane-anime:not([hidden])) > .video-tabs {
+      width:calc(100% - var(--cr-anime-left-shift,0px));
+    }
+  }
+}
+/* Extend the same artwork and fade behind the first row. No additional
+   vertical space is inserted and the artwork does not cover the cards. */
+.main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > #anime-spotlight-backdrop:has(> img):not([hidden]) {
+  height:var(--spotlight-end,calc(var(--spotlight-height,420px) + var(--spotlight-top,96px)));
+}
+body:has(#videos-view:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) {
+  background:var(--bg,#0d1015);
+}
+.main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop::after {
+  background:
+    linear-gradient(to bottom,transparent 26%,color-mix(in srgb,var(--bg,#0d1015) 10%,transparent) 43%,color-mix(in srgb,var(--bg,#0d1015) 44%,transparent) 62%,color-mix(in srgb,var(--bg,#0d1015) 86%,transparent) 85%,var(--bg,#0d1015) 100%),
+    linear-gradient(90deg,color-mix(in srgb,var(--bg,#0d1015) 87%,transparent) 0%,color-mix(in srgb,var(--bg,#0d1015) 60%,transparent) 24%,color-mix(in srgb,var(--bg,#0d1015) 12%,transparent) 56%,transparent 82%),
+    linear-gradient(180deg,color-mix(in srgb,var(--bg,#0d1015) 58%,transparent) 0%,color-mix(in srgb,var(--bg,#0d1015) 24%,transparent) 17%,transparent 34%);
+}
+@media(max-width:700px) {
+  .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop::after {
+    background:
+      linear-gradient(to bottom,transparent 16%,color-mix(in srgb,var(--bg,#0d1015) 28%,transparent) 38%,color-mix(in srgb,var(--bg,#0d1015) 76%,transparent) 72%,var(--bg,#0d1015) 100%),
+      linear-gradient(180deg,color-mix(in srgb,var(--bg,#0d1015) 62%,transparent),transparent 26%),
+      linear-gradient(90deg,color-mix(in srgb,var(--bg,#0d1015) 28%,transparent),transparent 78%);
+  }
+}
