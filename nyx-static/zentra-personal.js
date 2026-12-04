@@ -2,7 +2,7 @@
   'use strict';
   const root=document.documentElement;
   const key='zentra-personal-v1';
-  const defaults={name:'',avatar:'diamond',division:'none',motion:'full',customAccent:false,layout:'standard',showSearch:true,showSlogan:true,showGreeting:false,sound:true,startupSound:true,navSound:true,portalSound:true,volume:25,soundPreset:'03-glass-signature'};
+  const defaults={name:'',avatar:'diamond',division:'none',motion:'full',customAccent:false,layout:'standard',showSearch:true,showSlogan:true,showGreeting:false,sound:true,startupSound:true,navSound:true,portalSound:true,volume:100,soundPreset:'03-glass-signature'};
   const $=s=>document.querySelector(s);
   const all=s=>[...document.querySelectorAll(s)];
   const choices={avatar:['diamond','star','orbit','bolt','initial'],division:['none','anime','games','ai'],motion:['full','reduced','off'],layout:['standard','compact','minimal'],soundPreset:['01-orbital-rise','02-system-awakening','03-glass-signature','04-eclipse']};
@@ -123,18 +123,16 @@
     if(p.portalSound&&event.target.closest('a.zentra-portal[href]'))play('portal');
     else if(p.navSound&&event.target.closest('#nav a,.rail .mark,[data-video-tab],#zs-profile-button'))play('nav');
   });
-  function startIntroSound(interaction=false){
-    if(!document.getElementById('zentra-startup')||!startedAt||(!interaction&&(!p.sound||!p.startupSound)))return;
+  function startIntroSound(){
+    if(!document.getElementById('zentra-startup')||!startedAt||(!p.sound||!p.startupSound||p.volume===0))return;
     stopAudio(introAudio);introAudio=makeAudio();
     const offset=Math.max(0,(performance.now()-startedAt)/1000);
     if(offset>=6.3)return;
     const current=introAudio;current.currentTime=offset;
-    current.play().then(()=>{const button=$('.zn-intro-audio');if(button)button.textContent='Mute sound';}).catch(()=>{const button=$('.zn-intro-audio');if(button)button.textContent='Enable sound';});
+    current.play().catch(()=>{status('Startup audio was unavailable or blocked by your browser.');});
   }
   document.addEventListener('zentra:intro-start',event=>{
     startedAt=event.detail?.start||performance.now();const overlay=document.getElementById('zentra-startup');if(!overlay)return;
-    const button=document.createElement('button');button.type='button';button.className='zn-intro-audio';button.textContent='Enable sound';overlay.append(button);
-    button.addEventListener('click',()=>{if(introAudio&&!introAudio.paused){stopAudio(introAudio);introAudio=null;button.textContent='Enable sound';return;}startIntroSound(true);});
     startIntroSound();
   });
   document.addEventListener('zentra:intro-end',()=>{stopAudio(introAudio);introAudio=null;startedAt=0;});
