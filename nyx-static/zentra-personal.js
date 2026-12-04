@@ -6,7 +6,7 @@
   const $=s=>document.querySelector(s);
   const all=s=>[...document.querySelectorAll(s)];
   const choices={avatar:['diamond','star','orbit','bolt','initial'],division:['none','anime','games','ai'],motion:['full','reduced','off'],layout:['standard','compact','minimal']};
-  let p={...defaults}, identity={verified:false,name:'Guest'};
+  let p={...defaults}, identity={signedIn:false,name:'Guest'};
   try{
     const raw=JSON.parse(localStorage.getItem(key)||'{}');
     if(raw&&typeof raw==='object'){
@@ -30,13 +30,13 @@
     root.dataset.zsSearch=p.showSearch?'on':'off';root.dataset.zsSlogan=p.showSlogan?'on':'off';
     root.dataset.zsAccent=p.customAccent?'custom':'division';
     accent();
-    const name=identity.verified?(identity.name||'Member'):'Guest';
+    const name=identity.signedIn?(identity.name||'Member'):'Guest';
     const symbols={diamond:'◈',star:'✦',orbit:'◎',bolt:'ϟ',initial:Array.from(name)[0]?.toUpperCase()||'G'};
-    all('[data-zs-avatar]').forEach(el=>el.textContent=identity.verified?symbols[p.avatar]:'G');
+    all('[data-zs-avatar]').forEach(el=>el.textContent=identity.signedIn?symbols[p.avatar]:'G');
     all('[data-zs-name]').forEach(el=>el.textContent=name);
-    all('[data-zs-division]').forEach(el=>el.textContent=!identity.verified?'Guest profile · This device':p.division==='none'?'Verified account · Local preferences':'Favorite division: '+({anime:'Anime',games:'Games',ai:'AI'}[p.division]));
-    for(const id of ['zs-name','zs-avatar','zs-division','zs-reset-profile','zs-show-greeting']){const el=$('#'+id);if(el)el.disabled=!identity.verified;}
-    const greeting=$('#zs-greeting');if(greeting){greeting.hidden=!identity.verified||!p.showGreeting;greeting.textContent='Welcome, '+name+'.';}
+    all('[data-zs-division]').forEach(el=>el.textContent=!identity.signedIn?'Guest profile · This device':p.division==='none'?'Member account · Local preferences':'Favorite division: '+({anime:'Anime',games:'Games',ai:'AI'}[p.division]));
+    for(const id of ['zs-name','zs-avatar','zs-division','zs-reset-profile','zs-show-greeting']){const el=$('#'+id);if(el)el.disabled=!identity.signedIn;}
+    const greeting=$('#zs-greeting');if(greeting){greeting.hidden=!identity.signedIn||!p.showGreeting;greeting.textContent='Welcome, '+name+'.';}
     const volume=$('#zs-volume-label');if(volume)volume.textContent=p.volume+'%';
   }
   const fields={avatar:'zs-avatar',division:'zs-division',motion:'zs-motion',customAccent:'zs-custom-accent',layout:'zs-layout',showSearch:'zs-show-search',showSlogan:'zs-show-slogan',showGreeting:'zs-show-greeting',sound:'zs-sound',startupSound:'zs-startup-sound',navSound:'zs-nav-sound',portalSound:'zs-portal-sound',volume:'zs-volume'};
@@ -44,14 +44,14 @@
   for(const [field,id] of Object.entries(fields)){
     const el=$('#'+id);if(!el)continue;
     el.addEventListener(el.type==='range'||el.type==='text'?'input':'change',()=>{
-      if(['avatar','division','showGreeting'].includes(field)&&!identity.verified)return;
+      if(['avatar','division','showGreeting'].includes(field)&&!identity.signedIn)return;
       p[field]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;
       save();render();
       if(field==='sound'&&p.sound)play('signature',true);
       if(field==='showSearch'&&!p.showSearch)$('.zentra-discovery')?.classList.remove('zs-temporary-search');
     });
   }
-  document.addEventListener('zentra:identity',event=>{identity={verified:event.detail?.verified===true,name:String(event.detail?.name||'Guest')};const field=$('#zs-name');if(field)field.value=identity.verified?identity.name:'Guest';render();});
+  document.addEventListener('zentra:identity',event=>{identity={signedIn:event.detail?.signedIn===true,name:String(event.detail?.name||'Guest')};const field=$('#zs-name');if(field)field.value=identity.signedIn?identity.name:'Guest';render();});
   function refreshStats(){
     const stats={};document.dispatchEvent(new CustomEvent('zentra:profile-stats',{detail:stats}));
     all('[data-zs-stat]').forEach(el=>{const n=stats[el.dataset.zsStat];el.textContent=Number.isInteger(n)?String(n):'—';});
@@ -63,7 +63,7 @@
   }
   all('[data-zs-category]').forEach(el=>el.addEventListener('click',()=>selectCategory(el.dataset.zsCategory)));
   $('#zs-profile-button')?.addEventListener('click',()=>{selectCategory('profile');location.hash='#settings';});
-  $('#zs-reset-profile')?.addEventListener('click',()=>{if(!identity.verified)return;for(const field of ['avatar','division'])p[field]=defaults[field];save();syncFields();render();});
+  $('#zs-reset-profile')?.addEventListener('click',()=>{if(!identity.signedIn)return;for(const field of ['avatar','division'])p[field]=defaults[field];save();syncFields();render();});
   $('#zs-reset-layout')?.addEventListener('click',()=>{for(const field of ['layout','showSearch','showSlogan','showGreeting'])p[field]=defaults[field];save();syncFields();render();});
   $('#accent-input')?.addEventListener('input',accent);
   new MutationObserver(accent).observe(root,{attributes:true,attributeFilter:['data-cr-theme']});
