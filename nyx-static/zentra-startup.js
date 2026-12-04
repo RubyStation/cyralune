@@ -138,9 +138,9 @@
 
     // The approved wordmark has its symbol in the left half. Match its visible
     // diameter and center to the assembled startup artwork before the glide.
-    const initialWidth=current.width*.74/.414;
+    const initialWidth=Math.min(current.width*.74/.414,Math.max(1,innerWidth-24));
     const initialHeight=initialWidth*rect.height/rect.width;
-    const initialLeft=current.left+current.width*.50-initialWidth*.25;
+    const initialLeft=Math.max(12,Math.min(current.left+current.width*.50-initialWidth*.25,innerWidth-initialWidth-12));
     const initialTop=current.top+current.height*.475-initialHeight*.50;
     const scale=initialWidth/rect.width;
     const origin='translate('+(initialLeft-rect.left)+'px,'+(initialTop-rect.top)+'px) scale('+scale+')';
@@ -204,7 +204,7 @@
   function escape(e){if(e.key==='Escape'){e.preventDefault();finish();}}
   document.addEventListener('keydown',escape);
   skip.addEventListener('click',finish);
-  overlay.addEventListener('animationend',e=>{if(e.target===overlay&&e.animationName==='zs-exit')finish();});
+  overlay.addEventListener('animationend',e=>{if(e.target===overlay&&e.animationName==='zsb-exit')finish();});
   function begin(){
     if(begun||ended)return;
     begun=true;
