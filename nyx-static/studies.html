@@ -12,11 +12,15 @@
   <link rel="stylesheet" href="./quiet-theme.css?v=20261203-30">
   <link rel="stylesheet" href="./browser.css?v=3">
   <link rel="stylesheet" href="./ui-refinement.css?v=5">
-  <script type="module" src="./app.js?v=20261203-22"></script>
+  <script type="module" src="./app.js?v=20261203-23"></script>
   <script type="module" src="./games.js?v=20261201-15"></script>
 
   <script type="module" src="./ui-refinement.js?v=3"></script>
   <script defer src="./zentra-startup.js?v=1"></script>
+  <style>
+    html body:has(.zentra-blank-home:not([hidden])) { background: var(--bg,#0d1015) !important; }
+    .zentra-blank-home { min-height: calc(100dvh - 80px); }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -38,109 +42,7 @@
         <div class="topbar-right"><span class="privacy">● Your library stays on this device</span><button id="go-search" class="icon-button" aria-label="Search anime"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></div>
       </header>
 
-      <section data-view="home" class="view">
-        <div class="home-landing">
-          <svg class="home-orbits" viewBox="0 0 900 460" fill="none" aria-hidden="true" focusable="false">
-            <ellipse class="home-orbit-oval" cx="450" cy="230" rx="425" ry="155"/>
-            <circle class="home-orbit-dotted" cx="450" cy="230" r="205"/>
-            <g class="home-orbit-points">
-              <circle cx="25" cy="230" r="4"/>
-              <circle cx="875" cy="230" r="4"/>
-              <circle cx="450" cy="25" r="4"/>
-              <circle cx="450" cy="435" r="4"/>
-            </g>
-          </svg>
-          <div class="home-identity">
-            <img class="home-logo" src="./assets/moonrise-logo.svg" alt="Cryalune Moonrise logo" width="112" height="112">
-            <h1 class="home-title">CRYALUNE</h1>
-            <p class="home-subtitle">THE LUNAR CINEMA</p>
-            <form id="home-search-form" class="home-search" role="search">
-              <label class="sr-only" for="home-query">Search anime</label>
-              <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span>
-              <input id="home-query" type="search" placeholder="Search anime" maxlength="100" autocomplete="off">
-              <button type="submit" aria-label="Search videos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-            </form>
-            <a class="button" href="#browser">Open Browser</a>
-            <a class="home-browse" href="#videos">Explore videos <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-        <div class="section-title home-section-title"><div><p class="kicker">CONTINUE THE STORY</p><h2 id="home-progress-title">Explore the collection</h2></div><div class="cr-row-controls" role="group" aria-label="Collection carousel controls"><button type="button" class="cr-row-arrow" id="cr-home-prev" aria-label="Scroll collection left" aria-controls="home-progress" disabled>‹</button><button type="button" class="cr-row-arrow" id="cr-home-next" aria-label="Scroll collection right" aria-controls="home-progress" disabled>›</button></div></div>
-        <div id="home-progress" class="card-grid"></div>
-        <section class="cr-changelog" aria-labelledby="cr-changelog-title">
-          <div class="cr-change-heading"><div><p class="kicker">WHAT'S NEW</p><h2 id="cr-changelog-title">Changelog</h2><p>Current release: <strong>v1.1.0</strong></p><p>Follow the latest improvements, new features and fixes across Cryalune.</p></div></div>
-          <div class="cr-change-grid">
-          
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Interface</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
-            <h3>v1.1.0 — Lunar Refinement</h3>
-            <p>A more polished interface with stronger silver details, improved typography and responsive visual effects.</p>
-            <ul><li>Refined buttons, navigation icons, search fields and dialogs.</li><li>Added artwork fades, loading placeholders and color-aware card lighting.</li><li>Preserved the existing layout, games and video catalog.</li></ul>
-          </article>
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Cryalune</span><span class="cr-change-tag cr-change-kind-new-feature">New feature</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
-            <h3>v1.0.0 — First official release</h3>
-            <p>The first official Cryalune release introduces version tracking and a dedicated changelog.</p>
-            <ul><li>Read the latest updates in one place.</li><li>Expand the changelog to explore previous updates.</li><li>Updates are organized by section and type.</li></ul>
-          </article>
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Videos</span><span class="cr-change-tag cr-change-kind-fixes">Fixes</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
-            <h3>Video collection restored</h3>
-            <p>Restored the original catalog loading after the recent optimization update.</p>
-            <ul><li>Restored Anime, Movies, TV Shows and My Favorites loading.</li><li>Returned to the previously working application code.</li><li>Preserved the existing interface and game library.</li></ul>
-          </article>
-          
-          
-          </div>
-          <details class="cr-change-more">
-            <summary><span class="cr-change-show">View all updates</span><span class="cr-change-hide">Show fewer updates</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></summary>
-            <div class="cr-change-grid cr-change-archive">
-          
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
-            <h3>Game search and original design</h3>
-            <p>Improved game discovery while returning to Cryalune's original appearance.</p>
-            <ul><li>Search by game name, genre or description.</li><li>Game artwork loads only when needed.</li><li>Restored the original navigation, gallery and animations.</li></ul>
-          </article>
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-fixes">Fixes</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
-            <h3>Crossy Road loading fixed</h3>
-            <p>Resolved the startup issue that prevented Crossy Road from opening.</p>
-            <ul><li>Corrected a missing artwork reference.</li><li>Added startup diagnostics.</li><li>Successful gameplay confirmed during testing.</li></ul>
-          </article>
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-new-feature">New feature</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
-            <h3>Eight additional playable games</h3>
-            <p>Expanded the existing game collection.</p>
-            <ul><li>Added PolyTrack, Subway Surfers, Crossy Road, Drift Boss and Retro Highway.</li><li>Added Stickman Hook, Basket Random and Soccer Random.</li><li>The collection now includes ten playable titles.</li></ul>
-          </article>
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-new-feature">New feature</span></div><time datetime="2026-12-01">Dec 1, 2026</time></div>
-            <h3>Snow Rider 3D ready to play</h3>
-            <p>Snow Rider joined the playable game library.</p>
-            <ul><li>Added the game to the shared player.</li><li>Improved startup handling and loading messages.</li><li>Confirmed successful gameplay during testing.</li></ul>
-          </article>
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Games</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-11-30">Nov 30, 2026</time></div>
-            <h3>Full-tab game player</h3>
-            <p>A more comfortable way to open and play games.</p>
-            <ul><li>Adapted the game preview to available screen dimensions.</li><li>Play opens the game across the browser tab.</li><li>The X button returns you to the same game preview.</li></ul>
-          </article>
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Interface</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-11-23">Nov 23, 2026</time></div>
-            <h3>Lunar homepage refined</h3>
-            <p>Refined the original dark lunar design.</p>
-            <ul><li>Centered the orbital artwork.</li><li>Balanced the homepage layout across screen sizes.</li><li>Polished navigation and search controls.</li></ul>
-          </article>
-          <article class="cr-change-card">
-            <div class="cr-change-meta"><div class="cr-change-tags"><span class="cr-change-tag">Videos</span><span class="cr-change-tag cr-change-kind-improvements">Improvements</span></div><time datetime="2026-11-23">Nov 23, 2026</time></div>
-            <h3>Anime artwork and search refined</h3>
-            <p>Preserved original artwork and made the catalog easier to browse.</p>
-            <ul><li>Restored normal-size anime posters.</li><li>Restored the featured Jujutsu Kaisen banner.</li><li>Limited anime search to titles in the existing collection.</li></ul>
-          </article>
-            </div>
-          </details>
-        </section>
-      </section>
+      <section data-view="home" class="view zentra-blank-home" aria-label="Home"></section>
 
       <section id="videos-view" data-view="videos" class="view" hidden>
         <div class="video-tabs" role="tablist" aria-label="Video categories">
