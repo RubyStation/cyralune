@@ -4,7 +4,7 @@
 const $=s=>document.querySelector(s),root=document.documentElement;
 const gate=$('#zap-gate'),dashboard=$('#zap-dashboard'),openAdmin=$('#zap-open-admin');
 if(!gate||!dashboard||!openAdmin)return;
-let account=null,auth=null,api=null,db=null,fs=null,unsubscribe=null,revision=0,admin=false,state='signedout',record=null,working=false,adminRevision=0,pageCursor=null,previous=[],pageNumber=1;
+let account=null,auth=null,api=null,db=null,fs=null,unsubscribe=null,revision=0,admin=false,state='signedout',record=null,working=false,adminRevision=0,pageCursor=null,previous=[],pageNumber=1,adminUnsubscribe=null;
 const noEmail=$('#zap-no-email');
 const stateText=$('#zap-state'),message=$('#zap-message'),request=$('#zap-request'),signin=$('#zap-signin'),verify=$('#zap-verify'),check=$('#zap-check'),signout=$('#zap-signout'),retry=$('#zap-retry');
 function lock(locked){
@@ -12,7 +12,7 @@ function lock(locked){
  gate.hidden=!locked;
  if(locked){
   for(const d of document.querySelectorAll('dialog[open]'))if(d.id!=='za-welcome')d.close();
-  adminRevision++;$('#zap-users').replaceChildren();
+  adminRevision++;adminUnsubscribe?.();adminUnsubscribe=null;$('#zap-users').replaceChildren();
  }
  openAdmin.hidden=locked||!admin;
 }
@@ -36,10 +36,11 @@ async function firestore(a){
 }
 function apply(snapshot,myRev){
  if(myRev!==revision)return;
- if(snapshot.metadata?.fromCache){view('unavailable','A live connection is required to confirm private access.');return;}
+ if(snapshot.metadata?.hasPendingWrites)return;
+ if(snapshot.metadata?.fromCache){if(!navigator.onLine)view('unavailable','A live connection is required to confirm private access.');return;}
  if(!snapshot.exists()){record=null;view('ready');return;}
  record=snapshot.data();
- if(record.email!==account?.email){view('mismatch');return;}
+ if(record.email!==(account?.isAnonymous?null:account?.email)){view('mismatch');return;}
  view(['pending','approved','denied','revoked'].includes(record.status)?record.status:'unavailable');
 }
 async function identity(user,a,authApi,force=false){
@@ -58,13 +59,20 @@ async function identity(user,a,authApi,force=false){
   const snapshot=await fs.getDocFromServer(ref);
   if(myRev!==revision)return;
   apply(snapshot,myRev);
-  unsubscribe=fs.onSnapshot(ref,{includeMetadataChanges:true},s=>apply(s,myRev),()=>{if(myRev===revision)view('unavailable');});
- }catch{if(myRev===revision)view('unavailable');}
+  unsubscribe=fs.onSnapshot(ref,{includeMetadataChanges:true},s=>apply(s,myRev),error=>{if(myRev===revision)view('unavailable',accessError(error,'check'));});
+ }catch(error){if(myRev===revision)view('unavailable',accessError(error,'check'));}
+}
+function accessError(error,action){
+ const code=String(error?.code||'unknown');
+ if(code.includes('permission-denied'))return 'Firestore denied '+action+'. Ask the administrator to publish the latest private-access rules. (permission-denied)';
+ if(code.includes('unavailable')||code.includes('deadline-exceeded'))return 'Could not reach Firestore. Check your connection and try again. ('+code+')';
+ if(code.includes('failed-precondition')||code.includes('not-found'))return 'Check that the Firestore database has been created. ('+code+')';
+ return 'Could not '+action+' access. ('+code+')';
 }
 async function submitRequest(){
  if(state==='signedout'){document.dispatchEvent(new CustomEvent('zentra:access-register'));return;}
  if(state!=='ready'||working||!account||!db)return;
- const myRev=revision,uid=account.uid,email=account.email;working=true;request.disabled=true;
+ const myRev=revision,uid=account.uid,email=account.isAnonymous?null:account.email;working=true;request.disabled=true;message.textContent='Sending your permission request…';
  try{
   const ref=fs.doc(db,'zentraAccess',uid);
   // Read and create transactionally; a repeated request cannot replace an existing decision.
@@ -72,8 +80,8 @@ async function submitRequest(){
    const prior=await tx.get(ref);
    if(!prior.exists())tx.set(ref,{email,status:'pending',requestedAt:fs.serverTimestamp()});
   });
-  if(myRev===revision)await identity(account,auth,api,true);
- }catch{if(myRev===revision)view('unavailable','Could not submit the request. Check that the access rules are published, then try again.');}
+  if(myRev===revision){const confirmed=await fs.getDocFromServer(ref);if(myRev===revision){working=false;apply(confirmed,myRev);}}
+ }catch(error){if(myRev===revision){working=false;view('ready',accessError(error,'submit'));}}
  finally{if(myRev===revision){working=false;request.disabled=false;}}
 }
 request.onclick=submitRequest;
@@ -91,6 +99,7 @@ function date(value){try{return value.toDate().toLocaleDateString();}catch{retur
 function addCell(row,value){const cell=document.createElement('td');cell.textContent=value;row.append(cell);return cell;}
 async function loadPage(cursor=null){
  if(!admin||state!=='admin')return;
+ adminUnsubscribe?.();adminUnsubscribe=null;
  const myRev=++adminRevision;$('#zap-users').replaceChildren();announce('Loading access directory…');$('#zap-prev').disabled=true;$('#zap-next').disabled=true;
  try{
   const current=account;
@@ -98,10 +107,12 @@ async function loadPage(cursor=null){
   if(myRev!==adminRevision)return;
   if(token.claims.admin!==true||token.claims.email_verified!==true){await identity(current,auth,api,true);return;}
   db=await firestore(auth);if(myRev!==adminRevision)return;
-  const args=[fs.orderBy(fs.documentId()),fs.limit(101)];
+  const args=[fs.orderBy('requestedAt','desc'),fs.limit(101)];
   if(cursor)args.push(fs.startAfter(cursor));
-  const result=await fs.getDocsFromServer(fs.query(fs.collection(db,'zentraAccess'),...args));
-  if(myRev!==adminRevision||!dashboard.open||!admin)return;
+  const query=fs.query(fs.collection(db,'zentraAccess'),...args);
+  function renderPage(result){
+  if(myRev!==adminRevision||!dashboard.open||!admin||result.metadata?.fromCache||result.metadata?.hasPendingWrites)return;
+  $('#zap-users').replaceChildren();
   const docs=result.docs.slice(0,100);pageCursor=result.docs.length>100?docs.at(-1):null;
   for(const doc of docs){
    const data=doc.data(),tr=document.createElement('tr');
@@ -123,7 +134,12 @@ async function loadPage(cursor=null){
   const count=docs.filter(d=>d.data().status==='pending').length;
   announce('Page '+pageNumber+' · '+docs.length+' access records · '+count+' pending on this page');
   $('#zap-prev').disabled=pageNumber===1;$('#zap-next').disabled=!pageCursor;
- }catch{if(myRev===adminRevision)announce('Unable to read the access directory. Confirm Firestore setup and administrator permissions.');}
+  }
+  const result=await fs.getDocsFromServer(query);
+  if(myRev!==adminRevision||!dashboard.open)return;
+  renderPage(result);
+  adminUnsubscribe=fs.onSnapshot(query,{includeMetadataChanges:true},renderPage,error=>{if(myRev===adminRevision)announce(accessError(error,'read the directory'));});
+ }catch(error){if(myRev===adminRevision)announce(accessError(error,'read the directory'));}
 }
 openAdmin.onclick=()=>{
  if(!admin||state!=='admin')return;
@@ -131,7 +147,7 @@ openAdmin.onclick=()=>{
  previous=[];pageNumber=1;loadPage();
 };
 $('#zap-admin-close').onclick=()=>dashboard.close();
-dashboard.addEventListener('close',()=>{adminRevision++;$('#zap-users').replaceChildren();});
+dashboard.addEventListener('close',()=>{adminRevision++;adminUnsubscribe?.();adminUnsubscribe=null;$('#zap-users').replaceChildren();});
 $('#zap-admin-refresh').onclick=()=>loadPage(previous.at(-1)||null);
 $('#zap-prev').onclick=()=>{if(pageNumber<=1)return;previous.pop();pageNumber--;loadPage(previous.at(-1)||null);};
 $('#zap-next').onclick=()=>{if(!pageCursor)return;previous.push(pageCursor);pageNumber++;loadPage(pageCursor);};
