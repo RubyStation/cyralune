@@ -1,11 +1,44 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function admin() {
+      return verified() && request.auth.token.admin == true;
+    }
+    function approved() {
+      return verified() && (admin() || (
+        exists(/databases/$(database)/documents/zentraAccess/$(request.auth.uid))
+        && get(/databases/$(database)/documents/zentraAccess/$(request.auth.uid)).data.status == 'approved'
+        && get(/databases/$(database)/documents/zentraAccess/$(request.auth.uid)).data.email == request.auth.token.email
+      ));
+    }
+    match /zentraAccess/{uid} {
+      function self() { return request.auth != null && request.auth.uid == uid; }
+      allow get: if self() || admin();
+      allow list: if admin();
+      allow create: if verified() && self()
+        && request.resource.data.keys().hasOnly(['email','status','requestedAt'])
+        && request.resource.data.keys().hasAll(['email','status','requestedAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.status == 'pending'
+        && request.resource.data.requestedAt == request.time;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedAt'])
+        && request.resource.data.status in ['approved','denied','revoked']
+        && request.resource.data.decidedAt == request.time;
+      // Keep a decision for the lifetime of this account. No self-resubmission.
+      allow delete: if false;
+    }
     match /zentraPreferences/{uid} {
       function owner() { return request.auth != null && request.auth.uid == uid; }
-      allow get, delete: if owner();
+      allow get: if owner() && approved();
+      allow delete: if owner();
       allow list: if false;
-      allow create, update: if owner()
+      allow create, update: if owner() && approved()
         && request.resource.data.keys().hasOnly(['schema','preferences','accent','mediaFavorites','gameFavorites','updatedAt'])
         && request.resource.data.keys().hasAll(['schema','preferences','accent','mediaFavorites','gameFavorites','updatedAt'])
         && request.resource.data.schema == 1
