@@ -4,6 +4,19 @@
   const logoURL = './assets/zentra-logo.webp';
   const shell = document.querySelector('.app-shell');
   if (!shell) return;
+  const variants=Object.freeze([
+    {id:'classic',name:'Classic',duration:6.3,description:'The original Zentra assembly.'},
+    {id:'synchronization',name:'Synchronization',duration:10,description:'Three crescents rotate at different speeds, then lock together.'},
+    {id:'eclipse',name:'Eclipse',duration:9,description:'A soft moving light reveals the logo, crescent by crescent.'},
+    {id:'magnetic',name:'Magnetic',duration:11,description:'The central sphere attracts three independently floating pieces.'},
+    {id:'blueprint',name:'Blueprint',duration:10,description:'Fine outlines trace the original geometry before filling with color.'},
+    {id:'momentum',name:'Momentum',duration:12,description:'Accelerating crescents leave subtle trails, then settle into alignment.'},
+    {id:'horizon',name:'Horizon',duration:10,description:'A thin line unfolds into the logo, followed by a full rotation.'}
+  ]);
+  const key='zentra-startup-style-v1';
+  const valid=id=>variants.some(v=>v.id===id);
+  function selected(){try{const id=localStorage.getItem(key);return valid(id)?id:'classic';}catch{return 'classic';}}
+  function blocked(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('low-data-mode')||['reduced','off'].includes(document.documentElement.dataset.zsMotion);}
   const css = document.createElement('style');
   css.textContent = [
     '.zentra-official-logo{object-fit:contain;border-radius:12%;filter:none!important}',
@@ -46,17 +59,23 @@
   ].join('\n');
   document.head.append(css);
 
+  function launch(id=selected(),preview=false){
+  if(document.getElementById('zentra-startup'))return 'An intro is already running.';
+  if(blocked())return 'Full motion is required for intro previews. Check Appearance and Low-Data Mode.';
+  const variant=variants.find(v=>v.id===id)||variants[0];
+  const classic=variant.id==='classic',duration=variant.duration;
   let overlay;
   const image = new Image();
   image.onload = () => {
     overlay?.classList.add('zs-ready');
   };
   image.src = logoURL;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      document.documentElement.classList.contains('low-data-mode') || ['reduced','off'].includes(document.documentElement.dataset.zsMotion)) return;
 
   overlay = document.createElement('div');
   overlay.id = 'zentra-startup';
+  overlay.dataset.variant=variant.id;
+  overlay.style.setProperty('--zs-duration',duration+'s');
+  if(!classic)overlay.classList.add('zs-variant');
   overlay.classList.add('zs-waiting');
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-modal','true');
@@ -78,12 +97,37 @@
     '<img class="zs-final" src="'+logoURL+'" alt="" decoding="async"></div></div><div class="zs-word">ZENTRA</div></div>' +
     '<div class="zs-entry"><img src="./assets/zentra-mark-transparent.png" alt="" width="180" height="180"><strong>ZENTRA</strong><small>Everything. In one rotation.</small><button type="button" class="zs-enter" aria-label="Enter Zentra and start introduction"><span>Enter Zentra</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>' +
     '<button type="button" class="zs-skip">Skip intro</button>';
+  if(!classic){
+    const stage=overlay.querySelector('.zs-stage'),art=stage.querySelector('.zs-art');
+    const arcs=[...art.querySelectorAll('.zs-arc')];
+    const turns=['-360deg','720deg','-540deg'];
+    const xy=[[-39,-34],[46,7],[-14,43]];
+    arcs.forEach((arc,i)=>{
+      arc.style.setProperty('--i',i);
+      arc.style.setProperty('--orbit',turns[i]);
+      arc.style.setProperty('--mx',xy[i][0]+'%');
+      arc.style.setProperty('--my',xy[i][1]+'%');
+      arc.style.setProperty('--angle',[-75,110,-130][i]+'deg');
+      const path=arc.querySelector('path');
+      if(variant.id==='blueprint'){
+        path.classList.add('zs-drawn-fill');
+        const outline=path.cloneNode(false);outline.classList.remove('zs-drawn-fill');outline.classList.add('zs-outline');outline.removeAttribute('filter');outline.setAttribute('fill','none');outline.setAttribute('pathLength','1');arc.append(outline);
+      }
+      if(variant.id==='momentum'){
+        for(let n=2;n>=1;n--){const trail=path.cloneNode(false);trail.classList.add('zs-trail');trail.style.setProperty('--trail',n);trail.removeAttribute('filter');arc.insertBefore(trail,path);}
+      }
+    });
+    if(['eclipse','horizon'].includes(variant.id)){
+      const light=document.createElement('div');light.className='zs-sweep-light';stage.append(light);
+    }
+  }
   const prevFocus = document.activeElement;
   const previousInert = shell.inert;
   shell.inert = true;
   document.body.append(overlay);
   if (image.complete && image.naturalWidth) overlay.classList.add('zs-ready');
   const skip = overlay.querySelector('.zs-skip');
+  if(preview)skip.textContent='Close preview';
   const enter=overlay.querySelector('.zs-enter');
   const entry=overlay.querySelector('.zs-entry');
   const enterImage=entry.querySelector('img');
@@ -96,18 +140,20 @@
   const ease = t => t*t*(3-2*t);
   function recolor(now) {
     const t=(now-start)/1000;
+    const colorStart=classic?2.65:duration*.43;
+    const colorSpan=classic?.72:duration*.14;
     // A staggered moving orange wash, not an instant color switch.
     gradients.forEach((stops,i) => stops.forEach((stop,j) => {
-      const k=ease(Math.max(0,Math.min(1,(t-2.65-i*.18-j*.20)/.72)));
+      const k=ease(Math.max(0,Math.min(1,(t-colorStart-i*.18-j*.20)/colorSpan)));
       const c=initial[i][j].map((v,ch)=>Math.round(v+(target[j][ch]-v)*k));
       stop.setAttribute('stop-color','rgb('+c.join(',')+')');
     }));
-    if(t<4.1 && !ended) frame=requestAnimationFrame(recolor);
+    if(t<(classic?4.1:duration*.70) && !ended) frame=requestAnimationFrame(recolor);
   }
   // Use the very same transparent image the home page displays, at its actual
   // responsive screen coordinates. No separate font or approximate landing point.
   function alignHomeWordmark(){
-    if(ended)return;
+    if(ended||preview)return;
     const home=document.querySelector('.zentra-home:not([hidden])');
     const destination=home?.querySelector('.zentra-home-wordmark:not([hidden])');
     if(!destination?.complete || !destination.naturalWidth)return;
@@ -193,11 +239,33 @@
     // Start audio synchronously within the trusted click, not a timer or promise.
     document.dispatchEvent(new CustomEvent('zentra:intro-start',{detail:{start}}));
     frame=requestAnimationFrame(recolor);
-    handoffTimer=setTimeout(alignHomeWordmark,4130);
-    timer=setTimeout(finish,6900);
+    if(!preview)handoffTimer=setTimeout(alignHomeWordmark,classic?4130:Math.round(duration*1000-2100));
+    timer=setTimeout(finish,Math.round(duration*1000+600));
     skip.focus({preventScroll:true});
   }
   enter.addEventListener('click',begin,{once:true});
   document.dispatchEvent(new CustomEvent('zentra:intro-ready'));
-  enter.focus({preventScroll:true});
+  if(preview)begin();else enter.focus({preventScroll:true});
+  return '';
+  }
+  const list=document.querySelector('#zs-intro-list'),notice=document.querySelector('#zs-intro-status');
+  let chosen=selected();
+  function draw(){
+    if(!list)return;
+    list.replaceChildren();
+    for(const v of variants){
+      const card=document.createElement('article');card.className='glass settings-card zs-intro-card';card.dataset.selected=String(chosen===v.id);
+      const title=document.createElement('h3');title.textContent=v.name;
+      const meta=document.createElement('p');meta.className='zs-intro-meta';meta.textContent=v.duration+' seconds'+(chosen===v.id?' · Selected':'');
+      const desc=document.createElement('p');desc.className='muted';desc.textContent=v.description;
+      const actions=document.createElement('div');actions.className='button-row';
+      const play=document.createElement('button');play.className='button';play.type='button';play.textContent='Preview';play.onclick=()=>{const error=launch(v.id,true);if(notice)notice.textContent=error||'Previewing '+v.name+'. Your selection is unchanged.';};
+      const use=document.createElement('button');use.className='button zs-primary';use.type='button';use.textContent=chosen===v.id?'Selected':'Use this intro';use.disabled=chosen===v.id;
+      use.onclick=()=>{try{localStorage.setItem(key,v.id);chosen=v.id;draw();if(notice)notice.textContent=v.name+' will play on your next visit.';}catch{if(notice)notice.textContent='Could not save your selection in this browser.';}};
+      actions.append(play,use);card.append(title,meta,desc,actions);list.append(card);
+    }
+  }
+  document.querySelector('#zs-intro-reset')?.addEventListener('click',()=>{try{localStorage.setItem(key,'classic');chosen='classic';draw();if(notice)notice.textContent='Classic restored.';}catch{if(notice)notice.textContent='Could not save your selection.';}});
+  draw();
+  launch();
 })();
