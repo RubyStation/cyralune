@@ -72,6 +72,7 @@
   document.addEventListener('keydown',e=>{
     if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='k'||document.querySelector('dialog[open],#zentra-startup'))return;
     e.preventDefault();
+    if(document.documentElement.dataset.zsSearch==='off')form.closest('.zentra-discovery')?.classList.add('zs-temporary-search');
     if(home.hidden){location.hash='#home';requestAnimationFrame(()=>requestAnimationFrame(()=>input.focus()));}
     else input.focus();
   });
@@ -92,7 +93,7 @@
   let entering=false;
   home.querySelectorAll('a.zentra-portal[href]').forEach(link=>link.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-    if(reduced.matches||document.documentElement.classList.contains('low-data-mode')||typeof link.animate!=='function')return;
+    if(reduced.matches||document.documentElement.classList.contains('low-data-mode')||['reduced','off'].includes(document.documentElement.dataset.zsMotion)||typeof link.animate!=='function')return;
     event.preventDefault();
     if(entering)return;
     entering=true;close();
