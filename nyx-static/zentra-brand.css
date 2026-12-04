@@ -26,16 +26,26 @@ html[data-zentra-section] body {background:var(--bg,#0d1015) !important;}
 html[data-zentra-section] .rail .mark {
   background:transparent !important;border:0 !important;box-shadow:none !important;
 }
+/* Fixed-color artwork layers: only opacity is interpolated, never hue. */
+html[data-zentra-section] .rail .mark .zentra-logo-stack {
+  display:grid;place-items:center;width:46px;height:46px;flex:none;
+  transform-origin:center;isolation:isolate;
+}
 html[data-zentra-section] .rail .mark img.zentra-rail-logo {
-  width:46px;height:46px;object-fit:contain;border-radius:0;
-  filter:hue-rotate(0deg) saturate(1) grayscale(0) brightness(1) !important;
+  grid-area:1/1;width:46px;height:46px;object-fit:contain;border-radius:0;
+  filter:none !important;opacity:0;pointer-events:none;
 }
-html[data-zentra-section="games"] .rail .mark img.zentra-rail-logo {
-  filter:hue-rotate(182deg) saturate(1.1) grayscale(0) brightness(1) !important;
+html[data-zentra-section] .rail .mark img[data-logo-color="orange"] {opacity:1;}
+html[data-zentra-section] .rail .mark img[data-logo-color="blue"] {
+  filter:hue-rotate(182deg) saturate(1.1) !important;
 }
-html:is([data-zentra-section="ai"],[data-zentra-section="browser"],[data-zentra-section="settings"]) .rail .mark img.zentra-rail-logo {
-  filter:hue-rotate(0deg) saturate(1) grayscale(1) brightness(1.25) !important;
+html[data-zentra-section] .rail .mark img[data-logo-color="white"] {
+  filter:grayscale(1) brightness(1.25) !important;
 }
+html[data-zentra-section="games"] .rail .mark img[data-logo-color="orange"],
+html:is([data-zentra-section="ai"],[data-zentra-section="browser"],[data-zentra-section="settings"]) .rail .mark img[data-logo-color="orange"] {opacity:0;}
+html[data-zentra-section="games"] .rail .mark img[data-logo-color="blue"],
+html:is([data-zentra-section="ai"],[data-zentra-section="browser"],[data-zentra-section="settings"]) .rail .mark img[data-logo-color="white"] {opacity:1;}
 html[data-zentra-section] .rail .mark img.zentra-rail-logo.zentra-black-fallback {mix-blend-mode:screen;}
 html[data-zentra-section] .brand strong {
   font-family:system-ui,sans-serif;letter-spacing:.14em;font-weight:700;
@@ -62,10 +72,7 @@ html[data-zentra-section] .brand strong {
     transition:background-color .26s ease,color .26s ease,border-color .26s ease,box-shadow .26s ease;
   }
   html[data-zentra-section]:not(.low-data-mode) .rail .mark img.zentra-rail-logo {
-    transition:filter .28s ease,transform .24s cubic-bezier(.2,.8,.2,1);
-  }
-  html[data-zentra-section]:not(.low-data-mode) .rail .mark img.zentra-rail-logo.zentra-switching {
-    transform:rotate(14deg) scale(.92);
+    transition:opacity .36s ease-in-out;
   }
 }
 
