@@ -28,13 +28,13 @@ html[data-zentra-section] .rail .mark {
 }
 html[data-zentra-section] .rail .mark img.zentra-rail-logo {
   width:46px;height:46px;object-fit:contain;border-radius:0;
-  filter:none !important;
+  filter:hue-rotate(0deg) saturate(1) grayscale(0) brightness(1) !important;
 }
 html[data-zentra-section="games"] .rail .mark img.zentra-rail-logo {
-  filter:hue-rotate(182deg) saturate(1.1) !important;
+  filter:hue-rotate(182deg) saturate(1.1) grayscale(0) brightness(1) !important;
 }
 html:is([data-zentra-section="ai"],[data-zentra-section="browser"],[data-zentra-section="settings"]) .rail .mark img.zentra-rail-logo {
-  filter:grayscale(1) brightness(1.25) !important;
+  filter:hue-rotate(0deg) saturate(1) grayscale(1) brightness(1.25) !important;
 }
 html[data-zentra-section] .rail .mark img.zentra-rail-logo.zentra-black-fallback {mix-blend-mode:screen;}
 html[data-zentra-section] .brand strong {
@@ -68,3 +68,5 @@ html[data-zentra-section] .brand strong {
     transform:rotate(14deg) scale(.92);
   }
 }
+
+.main:has(> .zentra-home:not([hidden])) > footer {display:none;}
