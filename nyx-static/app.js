@@ -1,4 +1,4 @@
-import {STORAGE_KEY, safeUrl, cleanText, escapeHtml, normalizedSource, sortedSources, defaultData, restoreData, progressKey, neighboringEpisode, nextPlayableSource, episodeGroups, PLAYBACK_SPEEDS} from './core.js';
+import {STORAGE_KEY, safeUrl, cleanText, escapeHtml, normalizedSource, sortedSources, defaultData, restoreData, progressKey, neighboringEpisode, nextPlayableSource, episodeGroups, PLAYBACK_SPEEDS} from './core.js?v=2';
 import {ANVIL_CATALOG} from './anvil-catalog.js';
 import {OFFLINE_ANIME} from './offline-anime.js';
 import {PUBLISHED_SOURCES} from './published-sources.js';
@@ -158,6 +158,7 @@ function selectVideoTab(tab) {
 
 function pageRoute() {
   let page = location.hash.replace('#', '') || data.lastPage;
+  if (page === 'browser') page = 'ai';
   const legacyTab = legacyVideoTabs[page];
   if (legacyTab) { activeVideoTab = legacyTab; page = 'videos'; }
   if (page === 'detail' && !selected) page = 'videos';
