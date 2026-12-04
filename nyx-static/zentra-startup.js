@@ -36,12 +36,6 @@
   let overlay;
   const image = new Image();
   image.onload = () => {
-    // The exact approved artwork is used without recoloring by theme presets.
-    document.querySelectorAll('.home-logo,.mark img').forEach(node => {
-      node.src = logoURL;
-      node.classList.add('zentra-official-logo');
-      if (node.classList.contains('home-logo')) node.alt = 'Zentra logo';
-    });
     overlay?.classList.add('zs-ready');
   };
   image.src = logoURL;
