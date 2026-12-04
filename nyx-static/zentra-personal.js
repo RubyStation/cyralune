@@ -101,7 +101,7 @@
   let introAudio=null,previewAudio=null,startedAt=0;
   function stopAudio(which){if(which){which.pause();which.removeAttribute('src');which.load();}}
   function makeAudio(){const sound=new window.Audio();sound.preload='auto';sound.volume=p.volume/100;sound.src=new URL('./assets/sounds/'+p.soundPreset+'.mp3',document.baseURI).href;return sound;}
-  function audioError(error){return error?.name==='NotAllowedError'?'Browser blocked automatic playback. The sound can still be tested with Preview in Audio settings.': 'Sound file unavailable or unsupported. Check the deployed assets/sounds folder.';}
+  function audioError(error){return error?.name==='NotAllowedError'?'Browser blocked playback. The sound can still be tested with Preview in Audio settings.': 'Sound file unavailable or unsupported. Check the deployed assets/sounds folder.';}
   function previewSound(){stopAudio(previewAudio);previewAudio=makeAudio();const current=previewAudio;current.play().then(()=>status('Preview playing.')).catch(error=>{if(previewAudio===current)status(audioError(error));});}
   $('#zn-reset-audio')?.addEventListener('click',()=>{for(const field of ['sound','startupSound','navSound','portalSound','volume','soundPreset'])p[field]=defaults[field];save();syncFields();render();status('Audio defaults restored. Startup sound is enabled at 100%.');});
   $('#zs-sound-preview')?.addEventListener('click',previewSound);
@@ -128,11 +128,16 @@
   function startIntroSound(){
     if(!document.getElementById('zentra-startup')||!startedAt)return;
     if(!p.sound||!p.startupSound||p.volume===0){status('Startup sound is disabled in saved audio preferences.');return;}
-    stopAudio(introAudio);introAudio=makeAudio();
+    // Reuse the media element preloaded while the entrance logo was visible.
+    if(!introAudio)introAudio=makeAudio();
     const current=introAudio;
     // Do not seek an uninitialized media element; start directly with the intro.
     current.play().then(()=>{if(introAudio===current)status('Startup soundtrack played.');}).catch(error=>{if(introAudio===current)status(audioError(error));});
   }
+  document.addEventListener('zentra:intro-ready',()=>{
+    if(!p.sound||!p.startupSound||p.volume===0)return;
+    stopAudio(introAudio);introAudio=makeAudio();introAudio.load();
+  });
   document.addEventListener('zentra:intro-start',event=>{
     startedAt=event.detail?.start||performance.now();const overlay=document.getElementById('zentra-startup');if(!overlay)return;
     startIntroSound();
