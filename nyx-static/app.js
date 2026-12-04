@@ -317,7 +317,7 @@ function renderAnimeFeature(items) {
   container.innerHTML = `
     <img class="anime-feature-image cr-jjk-twilight" src="${escapeHtml(banner)}"${originalBanner ? ` data-fallback="${escapeHtml(originalBanner)}"` : ''} alt="" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">
     <div class="anime-feature-content">
-      <span class="anime-feature-eyebrow"><span aria-hidden="true">✦</span> CRYALUNE SPOTLIGHT</span>
+      <span class="anime-feature-eyebrow"><span aria-hidden="true">✦</span> ZENTRA SPOTLIGHT</span>
       <p class="anime-feature-meta">${escapeHtml(metadata)}</p>
       <h2>${name}</h2>
       <p class="anime-feature-description">${escapeHtml(description)}</p>
@@ -494,6 +494,15 @@ function localAnime(search = '') {
       .toLocaleLowerCase().includes(word)));
 }
 
+// Profile statistics reuse current library records; no new activity tracking.
+document.addEventListener('zentra:profile-stats',event=>{
+  if(!event.detail)return;
+  const watched=new Set(Object.keys(data.episodeMarks).filter(key=>data.episodeMarks[key]==='watched'));
+  for(const [key,record] of Object.entries(data.progress))if(record?.completed&&!data.episodeMarks[key])watched.add(key);
+  event.detail.watched=watched.size;
+  event.detail.mediaFavorites=new Set(data.favorites).size;
+});
+
 // Portal counts are derived from the same deduplicated collection as the Anime page.
 document.addEventListener('zentra:portal-counts', event => {
   if (event.detail) event.detail.anime = browseAnime().length;
@@ -534,7 +543,7 @@ function openDetails(id) {
   const sourceLinks = [officialUrl ? `<a href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">Official series website ↗</a>` : '',
     sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">Poster & episode credits: TVmaze ↗</a>` : ''].filter(Boolean).join('');
   $('#detail-head').innerHTML = `<div class="detail-poster">☾${cover ? `<img src="${escapeHtml(cover)}"${posterFallback} alt="${escapeHtml(selected.name)} poster" decoding="async">` : ''}</div>
-    <div class="detail-content"><p class="kicker">${escapeHtml(selected.type.toUpperCase())} / CRYALUNE</p>
+    <div class="detail-content"><p class="kicker">${escapeHtml(selected.type.toUpperCase())} / ZENTRA</p>
       <h1>${escapeHtml(selected.name)}</h1><p>${escapeHtml(selected.description || 'A title in your personal collection.')}</p>
       ${selected.genre ? `<span class="chip">${escapeHtml(selected.genre)}</span>` : ''}
       ${selected.year ? `<span class="chip">${escapeHtml(selected.year)}</span>` : ''}
@@ -565,10 +574,10 @@ function renderMediaDetail() {
   $('#media-detail-hero').innerHTML = `
     ${firstArtwork ? `<img class="media-detail-banner-backdrop" ${firstArtwork.portrait ? `src="${escapeHtml(firstArtwork.url)}"` : 'hidden'} alt="" aria-hidden="true" decoding="async">` : ''}
     ${firstArtwork ? `<img class="media-detail-banner${firstArtwork.portrait ? ' is-portrait' : ''}" src="${escapeHtml(firstArtwork.url)}" data-fallbacks="${escapeHtml(JSON.stringify(fallbackArtwork))}" alt="${escapeHtml(selected.name)} promotional artwork" loading="eager">` : ''}
-    <div class="media-detail-hero-copy"><span class="kicker">CRYALUNE / ${escapeHtml(selected.type.toUpperCase())}</span>
+    <div class="media-detail-hero-copy"><span class="kicker">ZENTRA / ${escapeHtml(selected.type.toUpperCase())}</span>
       <h2 id="media-detail-title">${escapeHtml(selected.name)}</h2><p>${escapeHtml(metadata.join(' · '))}</p>
       ${!firstArtwork ? `<span class="artwork-note">${data.lowDataMode ? 'Artwork hidden in Low-Data Mode' : 'Artwork unavailable on this network'}</span>` : ''}</div>`;
-  $('#media-detail-description').textContent = selected.description || 'Part of your personal Cryalune collection.';
+  $('#media-detail-description').textContent = selected.description || 'Part of your personal Zentra collection.';
   $('#media-detail-facts').innerHTML = [
     ['Format', selected.format || (selected.type === 'tv' ? 'TV series' : selected.type === 'anime' ? 'Anime' : 'Movie')],
     ['Release', selected.year || 'Not listed'],
@@ -1388,8 +1397,8 @@ $('#import-data').addEventListener('change', async event => {
   if (file.size > 5_000_000) { alert('The backup file is too large.'); return; }
   try {
     const imported = JSON.parse(await file.text());
-    if (imported?.version !== 1) throw Error('Not a Cryalune v1 backup');
-    if (!confirm('Replace this browser’s Cryalune library and progress with the imported backup?')) return;
+    if (imported?.version !== 1) throw Error('Not a compatible Zentra v1 library backup');
+    if (!confirm('Replace this browser’s Zentra library and progress with the imported backup?')) return;
     data = restoreData(imported); seedCatalog();
     for (const title of data.titles) catalog.set(title.id,title);
     save(); applyAccent(); applyPreferences(); renderHomeProgress(); renderLocalTitles(); renderFavorites(); loadAnime(); pageRoute();
