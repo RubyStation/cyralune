@@ -295,7 +295,10 @@ document.addEventListener('animationend', event => {
 function renderAnimeFeature(items) {
   const container = $('#anime-feature');
   const featured = items.find(item => normalizedTitle(item.name) === 'jujutsukaisen');
-  const banner = featured && wideBanner(featured);
+  const originalBanner = featured && wideBanner(featured);
+  // Official Jujutsu Kaisen PLAZA "Twilight" visual, July 28, 2025.
+  // Reference the publisher's image; retain the existing local banner as a fallback.
+  const banner = featured && 'https://jujutsukaisen.jp/news/images/20250728_01_01.jpg';
   // This is an optional catalog highlight. Preserve search and low-data behavior.
   if (!featured || !banner || data.lowDataMode || $('#anime-query').value.trim()) {
     container.hidden = true;
@@ -312,7 +315,7 @@ function renderAnimeFeature(items) {
     Number.isInteger(featured.episodes) && featured.episodes > 0 ? featured.episodes + ' episodes' : ''].filter(Boolean).join(' · ');
   const description = featured.description || 'Explore the story and browse the episode guide.';
   container.innerHTML = `
-    <img class="anime-feature-image" src="${escapeHtml(banner)}" alt="" decoding="async" fetchpriority="high">
+    <img class="anime-feature-image cr-jjk-twilight" src="${escapeHtml(banner)}"${originalBanner ? ` data-fallback="${escapeHtml(originalBanner)}"` : ''} alt="" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">
     <div class="anime-feature-content">
       <span class="anime-feature-eyebrow"><span aria-hidden="true">✦</span> CRYALUNE SPOTLIGHT</span>
       <p class="anime-feature-meta">${escapeHtml(metadata)}</p>
@@ -363,6 +366,7 @@ document.addEventListener('error', event => {
   if (img.dataset.fallback) {
     const fallback = img.dataset.fallback;
     img.removeAttribute('data-fallback');
+    img.classList.remove('cr-jjk-twilight');
     img.removeAttribute('srcset');
     img.src = fallback;
   } else img.remove();
