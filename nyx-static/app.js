@@ -493,6 +493,15 @@ function localAnime(search = '') {
       .toLocaleLowerCase().includes(word)));
 }
 
+// Read-only local catalog provider for Zentra universal search.
+document.addEventListener('zentra:search', event => {
+  const request=event.detail;
+  if (!request || typeof request.query !== 'string' || !Array.isArray(request.results)) return;
+  for (const item of localAnime(request.query).slice(0, 60)) {
+    request.results.push({kind:'anime',name:item.name,meta:[item.year,item.genre].filter(Boolean).join(' · ')});
+  }
+});
+
 function loadAnime(search = '') {
   const results = localAnime(search);
   $('#anime-heading').textContent = search ? `Results for “${search}”` : 'The anime collection';
