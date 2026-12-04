@@ -127,10 +127,12 @@
       else await api.setPersistence(candidate,api.browserSessionPersistence);
       auth=candidate;
       api.onAuthStateChanged(auth,current=>{
+        // Explicit registration/sign-in flows own identity initialization until complete.
+        if(busy&&current)return;
         setIdentity(current);
         if(current){remember('member');if(!busy)close();}
       });
-      setIdentity(auth.currentUser);
+      await setIdentity(auth.currentUser);
       return auth;
     })().finally(()=>{initializing=null;});
     return initializing;
