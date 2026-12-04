@@ -19,7 +19,7 @@
     const start=angle<.05||angle>359.95?0:angle;
     const end=start===0?360:720;
     spinAnimation=stack.animate([{transform:'rotate('+start+'deg)'},{transform:'rotate('+end+'deg)'}],{
-      duration:start===0?500:Math.round(500*(end-start)/360),
+      duration:start===0?1000:Math.round(1000*(end-start)/360),
       easing:'cubic-bezier(.2,.65,.25,1)'
     });
   }
