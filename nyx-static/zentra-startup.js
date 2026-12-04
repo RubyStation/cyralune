@@ -23,13 +23,17 @@
     '#zentra-startup{animation:zs-exit 6.3s linear both}',
     '#zentra-startup.zs-waiting{animation:none}',
     '#zentra-startup.zs-waiting .zs-stage{display:none}',
-    '#zentra-startup .zs-enter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;padding:24px;border:1px solid transparent;border-radius:24px;background:transparent;color:#f5f5f5;cursor:pointer;font-family:system-ui,sans-serif;text-align:center;max-width:90vw}',
-    '#zentra-startup .zs-enter img{width:clamp(115px,27vw,215px);height:clamp(115px,27vw,215px);object-fit:contain;transition:transform .2s ease,filter .2s ease}',
-    '#zentra-startup .zs-enter:hover img{transform:scale(1.035);filter:drop-shadow(0 0 14px #ff921f40)}',
-    '#zentra-startup .zs-enter:focus-visible{outline:2px solid #ff9a39;outline-offset:5px}',
-    '#zentra-startup .zs-enter strong{font-size:clamp(18px,4vw,27px);letter-spacing:.18em;font-weight:650}',
-    '#zentra-startup .zs-enter small{font-size:13px;letter-spacing:.025em;color:#aaaab4}',
-    '#zentra-startup .zs-enter[hidden]{display:none!important}',
+    '#zentra-startup .zs-entry{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 42%,#24170d 0%,#101013 34%,#050506 68%);text-align:center;font-family:system-ui,sans-serif}',
+    '#zentra-startup .zs-entry[hidden]{display:none!important}',
+    '#zentra-startup .zs-entry img{width:clamp(100px,23vw,180px);height:clamp(100px,23vw,180px);object-fit:contain;filter:drop-shadow(0 0 22px #ff921f22)}',
+    '#zentra-startup .zs-entry strong{font-size:clamp(22px,4vw,32px);letter-spacing:.22em;font-weight:650}',
+    '#zentra-startup .zs-entry small{color:#aaaab4;font-size:12px;letter-spacing:.06em}',
+    '#zentra-startup .zs-enter{display:flex;align-items:center;justify-content:space-between;gap:44px;min-width:min(240px,75vw);padding:15px 20px;border:1px solid #ffb15b66;border-radius:14px;background:linear-gradient(135deg,#ffb65c,#ff8625);color:#17100b;font:650 14px system-ui;cursor:pointer;box-shadow:0 6px 30px #ff921f25;transition:transform .18s,box-shadow .18s}',
+    '#zentra-startup .zs-enter:hover{transform:translateY(-2px);box-shadow:0 8px 34px #ff921f50}',
+    '#zentra-startup .zs-enter:active{transform:scale(.98)}',
+    '#zentra-startup .zs-enter:focus-visible{outline:2px solid #fff;outline-offset:5px}',
+    '#zentra-startup .zs-enter svg{width:20px;height:20px;flex:none}',
+    '#zentra-startup.zs-waiting .zs-skip{background:#ffffff09;color:#a9a9b0}',
     '@keyframes zs-assemble{0%{opacity:0;transform:translate(var(--dx),-110vh) rotate(var(--twist)) scale(.065)}12%{opacity:1}45%{transform:translate(var(--dx),-18%) rotate(var(--twist)) scale(.15)}80%{transform:translate(0,0) rotate(-12deg) scale(.95)}100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}}',
     '@keyframes zs-pupil{0%,32%{opacity:0;transform:scale(.15)}43%{opacity:1;transform:scale(1.08)}48%,100%{opacity:1;transform:scale(1)}}',
     '@keyframes zs-pop{0%,55%{transform:scale(1)}61%{transform:scale(1.075)}68%,100%{transform:scale(1)}}',
@@ -72,7 +76,7 @@
     '<g class="zs-arc" style="--dx:0%;--twist:15deg;--delay:.12s"><path fill="url(#zs-color2)" filter="url(#zs-glow)" d="M400 443C267 625 414 845 597 874 684 888 761 855 820 819 720 958 574 1015 441 966 238 899 200 690 400 443Z"/></g>' +
     '<g class="zs-pupil"><circle cx="624" cy="608" r="165" fill="url(#zs-orb)" stroke="#8c8b91" stroke-width="3"/><path d="M663 490Q711 508 739 557" fill="none" stroke="white" stroke-width="27" stroke-linecap="round"/><circle cx="752" cy="596" r="12" fill="white"/></g></svg>' +
     '<img class="zs-final" src="'+logoURL+'" alt="" decoding="async"></div></div><div class="zs-word">ZENTRA</div></div>' +
-    '<button type="button" class="zs-enter" aria-label="Enter Zentra and start introduction"><img src="./assets/zentra-mark-transparent.png" alt="" width="215" height="215"><strong>ZENTRA</strong><small>Click or tap to enter</small></button>' +
+    '<div class="zs-entry"><img src="./assets/zentra-mark-transparent.png" alt="" width="180" height="180"><strong>ZENTRA</strong><small>Everything. In one rotation.</small><button type="button" class="zs-enter" aria-label="Enter Zentra and start introduction"><span>Enter Zentra</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>' +
     '<button type="button" class="zs-skip">Skip intro</button>';
   const prevFocus = document.activeElement;
   const previousInert = shell.inert;
@@ -81,7 +85,8 @@
   if (image.complete && image.naturalWidth) overlay.classList.add('zs-ready');
   const skip = overlay.querySelector('.zs-skip');
   const enter=overlay.querySelector('.zs-enter');
-  const enterImage=enter.querySelector('img');
+  const entry=overlay.querySelector('.zs-entry');
+  const enterImage=entry.querySelector('img');
   enterImage.addEventListener('error',()=>{if(!enterImage.src.endsWith('/zentra-logo.webp'))enterImage.src=logoURL;});
   if(enterImage.complete&&!enterImage.naturalWidth)enterImage.src=logoURL;
   let frame = 0, timer = 0, handoffTimer = 0, ended = false, begun = false, start = 0;
@@ -182,7 +187,7 @@
   function begin(){
     if(begun||ended)return;
     begun=true;
-    enter.hidden=true;
+    entry.hidden=true;
     overlay.classList.remove('zs-waiting');
     start=performance.now();
     // Start audio synchronously within the trusted click, not a timer or promise.
