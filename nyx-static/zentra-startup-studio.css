@@ -26,7 +26,9 @@
 /* Homepage is stationary before, during and after the intro's handoff.
    Keep static hover/focus colors, but do not move the cards or animate the page. */
 html .main>.view[data-view="home"]:not([hidden]),
-html .main>.view[data-view="home"] :is(*, *::before, *::after){
+html .main>.view[data-view="home"] *,
+html .main>.view[data-view="home"] *::before,
+html .main>.view[data-view="home"] *::after{
   animation:none!important;transition:none!important;
 }
 html .zentra-home .zentra-portal:not([aria-disabled="true"]):is(:hover,:focus-visible){
