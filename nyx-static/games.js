@@ -190,6 +190,18 @@ function renderGames() {
   $('#games-empty').hidden = matching.length !== 0;
 }
 
+// Read-only game catalog provider for Zentra universal search.
+document.addEventListener('zentra:search', event => {
+  const request=event.detail;
+  if (!request || typeof request.query !== 'string' || !Array.isArray(request.results)) return;
+  const norm=value=>String(value).normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const words=norm(request.query).split(' ').filter(Boolean);
+  if (!words.length) return;
+  for (const game of GAMES.filter(game=>words.every(word=>norm(game.name+' '+game.category+' '+game.description).includes(word)))) {
+    request.results.push({kind:'games',name:game.name,meta:game.category+' · '+(game.playUrl?'Playable':'Preview')});
+  }
+});
+
 search.addEventListener('input', renderGames);
 $('#game-preview-close').addEventListener('click', () => modal.close());
 modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
