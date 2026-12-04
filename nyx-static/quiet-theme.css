@@ -1314,3 +1314,19 @@ body:has(#videos-view:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not
     background:linear-gradient(to bottom,transparent 9%,color-mix(in srgb,var(--bg,#0d1015) 45%,transparent) 28%,color-mix(in srgb,var(--bg,#0d1015) 90%,transparent) 58%,var(--bg,#0d1015) 100%);
   }
 }
+
+
+/* Official widescreen JJK key art: keep the existing spotlight fade and layout,
+   filling the full artwork area without stretching the illustration. */
+.main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop > .anime-feature-image.cr-jjk-twilight {
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 22%;
+}
+@media(max-width:700px) {
+  .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop > .anime-feature-image.cr-jjk-twilight {
+    object-position:70% top;
+  }
+}
