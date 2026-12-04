@@ -153,7 +153,7 @@ function selectVideoTab(tab) {
   });
   $$('[data-video-pane]').forEach(pane => { pane.hidden = pane.dataset.videoPane !== tab; });
   syncAnimeSpotlightVisibility();
-  if (tab === 'anime') scheduleAnimeSpotlight();
+  if (tab === 'anime') { scheduleAnimeSpotlight(); scheduleAnimeGridLayout(); }
 }
 
 function pageRoute() {
@@ -377,23 +377,64 @@ function renderHomeProgress() {
   $('#home-progress').innerHTML = (unfinished.length ? unfinished : items.length ? items : featured).map(item => itemCard(item, true)).join('') || '<div class="empty-state">Your library will appear here.</div>';
 }
 
-const ANIME_PAGE_SIZE = 20;
+const ANIME_BASE_PAGE_SIZE = 20;
+let animePageSize = ANIME_BASE_PAGE_SIZE;
+function measuredAnimePageSize() {
+  const grid = $('#anime-grid');
+  if (!grid?.getClientRects().length || !grid.clientWidth) return animePageSize;
+  const style = getComputedStyle(grid);
+  const columns = style.gridTemplateColumns.trim().split(/\s+/).filter(track => /^\d+(?:\.\d+)?px$/.test(track)).length;
+  if (!columns) return ANIME_BASE_PAGE_SIZE;
+  const viewport = window.innerWidth;
+  const originalWidth = grid.parentElement.clientWidth;
+  const gap = parseFloat(style.columnGap) || 18;
+  const preset = document.documentElement.dataset.crPoster;
+  const minimum = preset === 'small' ? Math.max(90,Math.min(145,viewport*.11))
+    : preset === 'large' ? Math.max(145,Math.min(235,viewport*.18)) : 0;
+  const originalColumns = minimum
+    ? Math.max(1,Math.floor((originalWidth+gap)/(minimum+gap)))
+    : viewport <= 700 ? 2 : viewport <= 780 ? 3 : viewport <= 960 ? 4 : viewport <= 1180 ? 5 : 6;
+  // Preserve the original number of rows; fill additional columns only when
+  // the wider collection actually has room for them.
+  return columns > originalColumns
+    ? columns * Math.ceil(ANIME_BASE_PAGE_SIZE/originalColumns)
+    : ANIME_BASE_PAGE_SIZE;
+}
+let animeGridLayoutFrame = 0;
+function scheduleAnimeGridLayout() {
+  if (animeGridLayoutFrame) return;
+  animeGridLayoutFrame = requestAnimationFrame(() => {
+    animeGridLayoutFrame = 0;
+    const nextSize = measuredAnimePageSize();
+    if (nextSize === animePageSize) return;
+    const firstIndex = (animePage-1)*animePageSize;
+    animePageSize = nextSize;
+    animePage = Math.floor(firstIndex/animePageSize)+1;
+    renderAnimePage();
+  });
+}
 let animePage = 1;
 let animeResults = [];
 let displayedAnime = [];
 function renderAnime(items, {resetPage = false} = {}) {
   animeResults = items;
   findWideBanners(items);
-  const offlineFallback = data.lowDataMode || bannerLookupUnavailable || Boolean(bannerWorker);
   // Keep every local title in the original catalog order, even without a
   // widescreen banner. This gives the complete collection real pages.
   displayedAnime = items.filter(item => item.type === 'anime');
   renderAnimeFeature(items);
-  if (resetPage) animePage = 1;
-  const totalPages = Math.max(1, Math.ceil(displayedAnime.length / ANIME_PAGE_SIZE));
+  const firstIndex = (animePage-1)*animePageSize;
+  animePageSize = measuredAnimePageSize();
+  animePage = resetPage ? 1 : Math.floor(firstIndex/animePageSize)+1;
+  renderAnimePage();
+  scheduleAnimeGridLayout();
+}
+function renderAnimePage() {
+  const offlineFallback = data.lowDataMode || bannerLookupUnavailable || Boolean(bannerWorker);
+  const totalPages = Math.max(1, Math.ceil(displayedAnime.length / animePageSize));
   animePage = Math.min(animePage, totalPages);
-  const start = (animePage - 1) * ANIME_PAGE_SIZE;
-  const visible = displayedAnime.slice(start, start + ANIME_PAGE_SIZE);
+  const start = (animePage - 1) * animePageSize;
+  const visible = displayedAnime.slice(start, start + animePageSize);
   const emptyMessage = 'No matching anime found. Try another title or genre.';
   $('#anime-grid').innerHTML = visible.length ? visible.map(animePosterCard).join('') : `<div class="empty-state">${emptyMessage}</div>`;
   $('#anime-count').textContent = `${displayedAnime.length} titles · ${totalPages} page${totalPages === 1 ? '' : 's'}${offlineFallback ? ' · offline ready' : ''}`;
@@ -409,7 +450,7 @@ function renderAnime(items, {resetPage = false} = {}) {
 
 function changeAnimePage(direction) {
   const next = animePage + direction;
-  if (next < 1 || next > Math.max(1,Math.ceil(displayedAnime.length / ANIME_PAGE_SIZE))) return;
+  if (next < 1 || next > Math.max(1,Math.ceil(displayedAnime.length / animePageSize))) return;
   animePage = next;
   renderAnime(animeResults);
   $('#anime-heading').scrollIntoView({behavior:'smooth', block:'start'});
@@ -1328,5 +1369,11 @@ $('#import-data').addEventListener('change', async event => {
   finally { event.target.value = ''; }
 });
 
+// Recalculate pagination after a real layout change, including poster presets.
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(scheduleAnimeGridLayout).observe($('#anime-grid'));
+}
+new MutationObserver(scheduleAnimeGridLayout).observe(document.documentElement,{attributes:true,attributeFilter:['data-cr-poster']});
+window.addEventListener('resize',scheduleAnimeGridLayout,{passive:true});
 renderHomeProgress(); renderLocalTitles(); renderFavorites();
 loadAnime(); pageRoute();
