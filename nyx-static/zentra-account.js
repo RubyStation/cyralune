@@ -19,11 +19,26 @@
     $('#zn-security-state').textContent=user?'Member · Signed in on this browser session':'Guest · No account session';
     $('#zn-sync-status').textContent=user?'Ready to save or restore when the cloud database is enabled.':'Sign in to use Sync.';
   }
+  let roleRevision=0;
+  async function refreshRole(account,force=false){
+    const revision=++roleRevision;
+    const role=account?'Member':'Guest';
+    let label=role;
+    try{if(account){const token=await api.getIdTokenResult(account,force);if(token.claims.admin===true&&token.claims.email_verified===true)label='Administrator';}}catch{}
+    if(revision!==roleRevision||user?.uid!==account?.uid)return;
+    root.dataset.zaRole=label.toLowerCase();
+    $('#za-member-label').textContent=label;
+    $('#zn-role-state').textContent=label;
+  }
   function setIdentity(account){
     if(user?.uid!==account?.uid)$('#za-verification-status').textContent='';
     user=account||null;
     root.dataset.zaMember=user?'member':'guest';
     $('#za-member-label').textContent=user?'Member':'Guest';
+    $('#zn-role-state').textContent=user?'Member':'Guest';
+    root.dataset.zaRole=user?'member':'guest';
+    $('#zn-role-refresh').disabled=!user;
+    void refreshRole(user);
     $('#za-open-account').hidden=!!user;
     $('#za-sign-out').hidden=!user;
     $('#za-delete-account').hidden=!user;
@@ -33,6 +48,7 @@
     refreshVerification();
     document.dispatchEvent(new CustomEvent('zentra:identity',{detail:{signedIn:!!user,name:user?.displayName||'Member',emailVerified:user?.emailVerified===true}}));
   }
+  $('#zn-role-refresh').addEventListener('click',async()=>{const account=user;if(!account)return;const button=$('#zn-role-refresh');button.disabled=true;try{await refreshRole(account,true);}finally{button.disabled=!user;}});
   let verificationBusy=false;
   function refreshVerification(){
     $('#za-email-verification').hidden=!user;
