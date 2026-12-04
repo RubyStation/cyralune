@@ -2,7 +2,7 @@
   'use strict';
   const root=document.documentElement;
   const key='zentra-personal-v1';
-  const defaults={name:'',avatar:'diamond',division:'none',motion:'full',customAccent:false,layout:'standard',showSearch:true,showSlogan:true,showGreeting:false,sound:false,startupSound:true,navSound:true,portalSound:true,volume:25,soundPreset:'03-glass-signature'};
+  const defaults={name:'',avatar:'diamond',division:'none',motion:'full',customAccent:false,layout:'standard',showSearch:true,showSlogan:true,showGreeting:false,sound:true,startupSound:true,navSound:true,portalSound:true,volume:25,soundPreset:'03-glass-signature'};
   const $=s=>document.querySelector(s);
   const all=s=>[...document.querySelectorAll(s)];
   const choices={avatar:['diamond','star','orbit','bolt','initial'],division:['none','anime','games','ai'],motion:['full','reduced','off'],layout:['standard','compact','minimal'],soundPreset:['01-orbital-rise','02-system-awakening','03-glass-signature','04-eclipse']};
