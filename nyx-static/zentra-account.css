@@ -1,0 +1,62 @@
+/* Zentra glass controls, scoped to settings and the account screen. */
+.zs-settings .settings-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:24px}
+.zs-settings .settings-card h3,.zs-settings .settings-card p{margin:0}
+.zs-settings .settings-card label:not(.setting-toggle):not(.file-button){display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:5px 0;font-size:13px;font-weight:600;color:var(--white,#eee)}
+.zs-settings :is(input[type=text],select){width:100%;box-sizing:border-box;min-height:46px;padding:11px 14px;border:1px solid #ffffff24;border-radius:11px;color:var(--white,#eee);background:#101216;font:500 14px var(--zentra-font);outline:none;color-scheme:dark}
+.zs-settings select{appearance:none;padding-right:38px;background:#101216 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23b9b9c0' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}
+.zs-settings :is(input,select,button,a):focus-visible{outline:2px solid var(--accent,#ff921f);outline-offset:3px}
+.zs-settings :is(input,select,button):disabled{opacity:.5;cursor:not-allowed}
+.zs-settings .settings-card .setting-toggle{display:flex;align-items:center;gap:12px;min-height:46px;padding:11px 13px;margin:0;border:1px solid #ffffff18;border-radius:11px;background:#ffffff05;cursor:pointer}
+.zs-settings .setting-toggle input{appearance:none;position:relative;width:42px;height:24px;flex:0 0 42px;margin:0;border:1px solid #ffffff35;border-radius:999px;background:#35363c;cursor:pointer}
+.zs-settings .setting-toggle input::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#ddd;border-radius:50%;transition:transform .18s}
+.zs-settings .setting-toggle input:checked{background:var(--accent,#ff921f);border-color:transparent}
+.zs-settings .setting-toggle input:checked::before{transform:translateX(18px);background:#101013}
+.zs-settings input[type=range]{width:100%;accent-color:var(--accent,#ff921f);min-height:28px}
+.zs-settings input[type=color]{width:100%;height:44px;padding:5px;border:1px solid #ffffff24;border-radius:10px;background:#101216;cursor:pointer}
+.zs-settings .settings-card :is(.button,.file-button){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;box-sizing:border-box;border:1px solid #ffffff24;border-radius:11px;padding:11px 16px;background:linear-gradient(145deg,#ffffff0e,#ffffff05);color:var(--white,#eee);font:600 13px var(--zentra-font);cursor:pointer;text-decoration:none;white-space:normal}
+.zs-settings .settings-card :is(.button,.file-button):hover{border-color:var(--accent,#ff921f);background:#ffffff12}
+.zs-settings .settings-card .za-primary{background:color-mix(in srgb,var(--accent,#ff921f) 16%,#202126);border-color:color-mix(in srgb,var(--accent,#ff921f) 50%,transparent)}
+.zs-settings .settings-card .danger{color:#ffacac;border-color:#ff8d8d35}
+.zs-settings .settings-card .button-row,.za-account-actions{display:flex;flex-wrap:wrap;gap:8px}
+.zs-settings .settings-card [hidden],.za-welcome [hidden]{display:none!important}
+.zs-settings .cr-appearance-controls{display:flex;flex-direction:column;gap:12px}
+.zs-settings .cr-theme-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:7px}
+.zs-settings-nav button{min-height:48px;display:flex;align-items:center;gap:10px}
+.zs-settings-nav button svg{width:18px;height:18px;flex:none;opacity:.8}
+.za-member-label{display:inline-block;margin-top:7px;padding:3px 8px;border-radius:7px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#bdbdc6;background:#ffffff0d;border:1px solid #ffffff18}
+html[data-za-member=verified] .za-member-label{color:#ffb76c;border-color:#ff921f50;background:#ff921f13}
+.za-welcome{color:#f4f4f7;background:linear-gradient(145deg,#28221e,#151519 55%,#17171b);border:1px solid #ffffff29;border-radius:26px;box-shadow:0 40px 110px #000b,inset 0 1px 0 #ffffff12;width:min(480px,calc(100% - 28px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;box-sizing:border-box;font:14px/1.5 var(--zentra-font,system-ui,sans-serif)}
+.za-welcome::backdrop{background:#08080bc9;backdrop-filter:blur(9px)}
+.za-welcome-inner{padding:clamp(22px,5vw,35px)}
+.za-brand-mark{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:16px}
+.za-brand-mark img{object-fit:contain;mix-blend-mode:screen}
+.za-brand-mark span{font-size:17px;font-weight:750;letter-spacing:.18em}
+.za-eyebrow{font-size:10px;font-weight:650;letter-spacing:.18em;color:#ffae60;text-align:center;margin:0}
+.za-welcome h2{text-align:center;font-size:clamp(26px,5vw,35px);letter-spacing:-.045em;line-height:1.15;margin:8px 0}
+.za-intro{text-align:center;color:#aaaab5;margin:0 0 24px}
+.za-choices,.za-form{display:flex;flex-direction:column;gap:12px}
+.za-choice{display:flex;align-items:center;gap:13px;width:100%;text-align:left;box-sizing:border-box;padding:16px 13px;border:1px solid #ffffff25;border-radius:15px;background:linear-gradient(145deg,#ffffff0b,#ffffff03);color:#f4f4f7;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.za-choice-member{border-color:#ff921f60;background:linear-gradient(145deg,#ff921f18,#ffffff04)}
+.za-choice:hover,.za-choice:focus-visible{border-color:#ff921f;outline:none;background:#ff921f18}
+.za-choice-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:12px;background:#ffffff0c;color:#ddd}
+.za-choice-member .za-choice-icon{color:#ffad58;background:#ff921f15}
+.za-choice-icon svg{width:23px;height:23px}
+.za-choice>span:nth-child(2){flex:1;min-width:0}
+.za-choice strong,.za-choice small{display:block}
+.za-choice strong{font-size:15px;font-weight:700}
+.za-choice small{font-size:11px;color:#b5b5bf;margin-top:4px}
+.za-choice>span:last-child{color:#ffad58;font-size:18px}
+.za-text-button{background:none;border:0;color:#c9c9d0;font:600 12px var(--zentra-font);padding:12px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.za-form label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600}
+.za-form input{box-sizing:border-box;width:100%;border:1px solid #ffffff2b;border-radius:12px;background:#101013;color:#fff;font:inherit;font-weight:400;padding:14px 13px;outline:none}
+.za-form input:focus{border-color:#ff921f;box-shadow:0 0 0 3px #ff921f18}
+.za-form p{font-size:12px;color:#b8b8c1;margin:0}
+.za-submit{display:flex;justify-content:space-between;align-items:center;border:1px solid #ffac5b;border-radius:12px;padding:14px 16px;background:linear-gradient(135deg,#ffb15c,#ff921f);color:#1c1006;font:700 14px var(--zentra-font);cursor:pointer}
+.za-submit:disabled{opacity:.6;cursor:wait}
+.za-status{min-height:0;color:#ffc18a;font-size:12px;overflow-wrap:anywhere;margin:12px 0}
+.za-status:empty{display:none}
+.za-bottom{border-top:1px solid #ffffff17;margin-top:22px;padding-top:14px;text-align:center;font-size:11px;color:#a7a7b0}
+.za-bottom p{margin:0 0 8px}
+.za-bottom a{color:#c9c9d1;text-decoration:underline}
+@media(max-width:480px){.zs-settings .settings-card{padding:16px}.za-choice{padding:13px 11px}.za-choice-icon{flex-basis:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.za-choice,.zs-settings .setting-toggle input::before{transition:none}}
