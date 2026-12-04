@@ -1,0 +1,65 @@
+/* Homepage-only Zentra Flow and Living Logo. */
+.zentra-home {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.zentra-home-identity {position:relative;z-index:1;}
+.zentra-flow {
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;
+  opacity:.72;
+  mask-image:radial-gradient(ellipse at center,#000 18%,#000d 65%,transparent 100%);
+}
+.zentra-flow-field {
+  position:absolute;inset:-9%;
+  transform:translate3d(var(--zf-x,0px),var(--zf-y,0px),0);
+  will-change:transform;
+}
+.zentra-flow-ribbon {
+  position:absolute;display:block;width:85%;height:62%;
+  background:radial-gradient(ellipse 50% 20% at center,var(--zf-color) 0%,transparent 100%);
+  transform-origin:center;will-change:transform;
+}
+.zentra-flow-orange {
+  --zf-color:rgba(255,115,22,.22);left:-16%;top:12%;
+  animation:zentra-flow-orange 19s ease-in-out infinite alternate;
+}
+.zentra-flow-blue {
+  --zf-color:rgba(42,139,255,.19);right:-17%;bottom:5%;
+  animation:zentra-flow-blue 23s ease-in-out infinite alternate;
+}
+.zentra-flow-white {
+  --zf-color:rgba(220,232,255,.085);left:10%;bottom:-19%;
+  animation:zentra-flow-white 27s ease-in-out infinite alternate;
+}
+@keyframes zentra-flow-orange {
+  from{transform:translate3d(-2%,3%,0) rotate(-32deg) scale(1)}
+  to{transform:translate3d(15%,-8%,0) rotate(-19deg) scale(1.15)}
+}
+@keyframes zentra-flow-blue {
+  from{transform:translate3d(4%,0,0) rotate(-26deg) scale(1)}
+  to{transform:translate3d(-14%,-7%,0) rotate(-40deg) scale(1.12)}
+}
+@keyframes zentra-flow-white {
+  from{transform:translate3d(-8%,0,0) rotate(10deg)}
+  to{transform:translate3d(12%,-12%,0) rotate(-9deg)}
+}
+.zentra-living-canvas {
+  position:absolute;display:block;pointer-events:none;
+  max-width:none;z-index:2;
+}
+.zentra-living-canvas[hidden]{display:none;}
+.zentra-home-wordmark.zentra-live-active {visibility:hidden;}
+.zentra-home[hidden] .zentra-flow-ribbon,
+html.low-data-mode .zentra-flow-ribbon,
+body:has(#zentra-startup) .zentra-flow-ribbon {animation-play-state:paused;}
+html.low-data-mode .zentra-flow {display:none;}
+@media(prefers-reduced-motion:reduce) {
+  .zentra-flow-field{transform:none!important;will-change:auto;}
+  .zentra-flow-ribbon{animation:none;will-change:auto;}
+  .zentra-flow-orange{transform:rotate(-32deg);}
+  .zentra-flow-blue{transform:rotate(-26deg);}
+  .zentra-flow-white{transform:rotate(10deg);}
+  .zentra-living-canvas{display:none!important;}
+  .zentra-home-wordmark.zentra-live-active{visibility:visible;}
+}
