@@ -71,7 +71,7 @@
   if(settings)new MutationObserver(()=>{if(!settings.hidden){refreshStats();accent();}}).observe(settings,{attributes:true,attributeFilter:['hidden']});
   const home=$('.zentra-home');
   if(home)new MutationObserver(()=>{if(home.hidden)$('.zentra-discovery')?.classList.remove('zs-temporary-search');}).observe(home,{attributes:true,attributeFilter:['hidden']});
-  // Original synthesized tones, generated locally. No audio files or tracking.
+  // Interface tones are synthesized locally; startup uses the original bundled MP3.
   let audio=null;
   function status(message){const el=$('#zs-audio-status');if(el)el.textContent=message;}
   const notes={signature:[[220,0,.36],[330,.13,.42],[440,.27,.52],[660,.43,.64]],nav:[[440,0,.10],[550,.055,.12]],portal:[[220,0,.22],[330,.08,.22],[494,.16,.35]]};
@@ -100,8 +100,10 @@
   }
   let introAudio=null,previewAudio=null,startedAt=0;
   function stopAudio(which){if(which){which.pause();which.removeAttribute('src');which.load();}}
-  function makeAudio(){const sound=new Audio('./assets/sounds/'+p.soundPreset+'.mp3');sound.volume=p.volume/100;return sound;}
-  function previewSound(){stopAudio(previewAudio);previewAudio=makeAudio();previewAudio.play().catch(()=>status('Sound unavailable. Upload the original sound assets and check browser audio permissions.'));}
+  function makeAudio(){const sound=new window.Audio();sound.preload='auto';sound.volume=p.volume/100;sound.src=new URL('./assets/sounds/'+p.soundPreset+'.mp3',document.baseURI).href;return sound;}
+  function audioError(error){return error?.name==='NotAllowedError'?'Browser blocked automatic playback. The sound can still be tested with Preview in Audio settings.': 'Sound file unavailable or unsupported. Check the deployed assets/sounds folder.';}
+  function previewSound(){stopAudio(previewAudio);previewAudio=makeAudio();const current=previewAudio;current.play().then(()=>status('Preview playing.')).catch(error=>{if(previewAudio===current)status(audioError(error));});}
+  $('#zn-reset-audio')?.addEventListener('click',()=>{for(const field of ['sound','startupSound','navSound','portalSound','volume','soundPreset'])p[field]=defaults[field];save();syncFields();render();status('Audio defaults restored. Startup sound is enabled at 100%.');});
   $('#zs-sound-preview')?.addEventListener('click',previewSound);
   $('#zn-sound-stop')?.addEventListener('click',()=>{stopAudio(previewAudio);previewAudio=null;});
   document.addEventListener('zentra:sync-export',e=>{
@@ -124,12 +126,12 @@
     else if(p.navSound&&event.target.closest('#nav a,.rail .mark,[data-video-tab],#zs-profile-button'))play('nav');
   });
   function startIntroSound(){
-    if(!document.getElementById('zentra-startup')||!startedAt||(!p.sound||!p.startupSound||p.volume===0))return;
+    if(!document.getElementById('zentra-startup')||!startedAt)return;
+    if(!p.sound||!p.startupSound||p.volume===0){status('Startup sound is disabled in saved audio preferences.');return;}
     stopAudio(introAudio);introAudio=makeAudio();
-    const offset=Math.max(0,(performance.now()-startedAt)/1000);
-    if(offset>=6.3)return;
-    const current=introAudio;current.currentTime=offset;
-    current.play().catch(()=>{status('Startup audio was unavailable or blocked by your browser.');});
+    const current=introAudio;
+    // Do not seek an uninitialized media element; start directly with the intro.
+    current.play().then(()=>{if(introAudio===current)status('Startup soundtrack played.');}).catch(error=>{if(introAudio===current)status(audioError(error));});
   }
   document.addEventListener('zentra:intro-start',event=>{
     startedAt=event.detail?.start||performance.now();const overlay=document.getElementById('zentra-startup');if(!overlay)return;
