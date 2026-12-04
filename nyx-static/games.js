@@ -190,6 +190,14 @@ function renderGames() {
   $('#games-empty').hidden = matching.length !== 0;
 }
 
+// Count the current game catalog, distinguishing configured playable entries from previews.
+document.addEventListener('zentra:portal-counts', event => {
+  if (event.detail) {
+    event.detail.games = GAMES.length;
+    event.detail.playable = GAMES.filter(game => Boolean(game.playUrl)).length;
+  }
+});
+
 // Read-only game catalog provider for Zentra universal search.
 document.addEventListener('zentra:search', event => {
   const request=event.detail;
