@@ -32,13 +32,16 @@
     document.dispatchEvent(new CustomEvent('zentra:ai-role',{detail:{allowed:label==='Administrator',uid:label==='Administrator'?account.uid:null}}));
   }
   function setIdentity(account){
-    if(user?.uid!==account?.uid)$('#za-verification-status').textContent='';
+    const changed=user?.uid!==account?.uid;
+    if(changed)$('#za-verification-status').textContent='';
     user=account||null;
     root.dataset.zaMember=user?'member':'guest';
-    $('#za-member-label').textContent=user?'Member':'Guest';
-    $('#zn-role-state').textContent=user?'Member':'Guest';
-    root.dataset.zaRole=user?'member':'guest';
-    document.dispatchEvent(new CustomEvent('zentra:ai-role',{detail:{allowed:false,uid:null}}));
+    if(changed||!user){
+      $('#za-member-label').textContent=user?'Member':'Guest';
+      $('#zn-role-state').textContent=user?'Member':'Guest';
+      root.dataset.zaRole=user?'member':'guest';
+      document.dispatchEvent(new CustomEvent('zentra:ai-role',{detail:{allowed:false,uid:null}}));
+    }
     $('#zn-role-refresh').disabled=!user;
     void refreshRole(user);
     $('#za-open-account').hidden=!!user;
@@ -78,7 +81,7 @@
   }
   function open(){if(!dialog.open)dialog.showModal();}
   function close(){password.value='';confirmPassword.value='';if(dialog.open)dialog.close();}
-  function guest(){if(busy)return;remember('guest');setIdentity(null);close();}
+  function guest(){if(busy)return;if(user){close();return;}remember('guest');setIdentity(null);close();}
   function showEmail(next='register'){
     mode=next;const register=mode==='register';
     $('#za-choices').hidden=true;form.hidden=false;
@@ -146,7 +149,7 @@
   introObserver.observe(document.body,{childList:true});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});else queueMicrotask(begin);
   document.addEventListener('zentra:ai-signin',()=>showEmail('signin'));
-  document.addEventListener('zentra:ai-role-check',()=>{if(user)void refreshRole(user);});
+  document.addEventListener('zentra:ai-role-check',()=>{if(user)void refreshRole(user,true);});
   $('#za-start-account').addEventListener('click',()=>showEmail('register'));
   $('#za-existing').addEventListener('click',()=>showEmail('signin'));
   $('#za-guest').addEventListener('click',guest);
