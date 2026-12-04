@@ -1,0 +1,54 @@
+/* Zentra Intelligence: monochrome glass, isolated from the other divisions. */
+.zentra-ai-view:not([hidden]){display:block;min-height:0;text-align:left}
+.zai-workspace{display:grid;grid-template-columns:minmax(215px,255px) minmax(0,1fr);height:clamp(480px,calc(100dvh - 128px),1100px);border:1px solid #ffffff20;border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#202024,#151517 45%);box-shadow:0 18px 55px #0004;color:#eee;font-family:var(--zentra-font,system-ui,sans-serif)}
+.zai-workspace.zai-collapsed{grid-template-columns:0 minmax(0,1fr)}
+.zai-workspace.zai-collapsed .zai-sidebar{visibility:hidden;padding:0;overflow:hidden;border:0}
+.zai-workspace button,.zai-dialog button{font:inherit;cursor:pointer}
+.zai-workspace button:focus-visible,.zai-dialog button:focus-visible,.zai-workspace input:focus-visible,.zai-workspace textarea:focus-visible{outline:2px solid #eee;outline-offset:3px}
+.zai-sidebar{min-width:0;background:linear-gradient(160deg,#ffffff07,#00000013);border-right:1px solid #ffffff17;display:flex;flex-direction:column;gap:13px;padding:17px 13px;overflow:hidden}
+.zai-sidebar-head{display:flex;align-items:center;gap:10px;padding:3px 4px 11px}
+.zai-sidebar-head>div:nth-child(2){min-width:0;flex:1}
+.zai-sidebar-head strong,.zai-sidebar-head small{display:block;white-space:nowrap}
+.zai-sidebar-head strong{font-size:14px}.zai-sidebar-head small{font-size:10px;color:#a5a5ae;margin-top:3px}
+.zai-brand-icon{width:37px;height:37px;display:grid;place-items:center;background:#ffffff0b;border:1px solid #ffffff28;border-radius:11px;flex:none}
+.zai-brand-icon svg{width:20px;height:20px}.zai-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:#bdbdc4;flex:none}
+.zai-icon svg{width:19px;height:19px}.zai-icon:hover{background:#ffffff0d;border-color:#ffffff18;color:#fff}
+.zai-new{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:9px;border:1px solid #ffffff35;border-radius:11px;background:linear-gradient(135deg,#ffffff19,#ffffff08);color:#fff;font-weight:600!important}
+.zai-new svg,.zai-quiet svg{width:17px;height:17px}.zai-new:hover{background:#ffffff20}
+.zai-history-search{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #ffffff16;background:#0002;border-radius:10px;min-width:0}
+.zai-history-search svg{width:15px;height:15px;color:#999;flex:none}.zai-history-search input{border:0;background:transparent;outline:none;width:100%;min-width:0;color:#eee;font:12px var(--zentra-font);padding:0}
+.zai-side-label{font-size:10px;letter-spacing:.13em;color:#94949e;margin:5px 4px 0}
+.zai-history{display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto;flex:1}
+.zai-history-row{display:flex;align-items:center;gap:3px;border-radius:10px;padding:2px;min-width:0}
+.zai-history-row.active{background:#ffffff0d}.zai-history-row:hover{background:#ffffff0a}
+.zai-history-item{border:0;background:transparent;color:#d8d8dd;min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 7px;font-size:12px!important}
+.zai-history-row .zai-icon{width:28px;height:28px;font-size:16px!important}
+.zai-history-empty{font-size:12px;color:#a4a4ad;padding:8px}
+.zai-sidebar-foot{border-top:1px solid #ffffff18;padding:13px 3px 0;display:grid;gap:7px}
+.zai-quiet{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;color:#c9c9cf;padding:7px 2px;font-size:12px!important}
+.zai-sidebar-foot small{color:#aaa;font-size:10px}
+.zai-chat{display:flex;min-width:0;min-height:0;flex-direction:column}
+.zai-top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;gap:8px;border-bottom:1px solid #ffffff12}
+.zai-top-left,.zai-top-right{display:flex;align-items:center;gap:10px;min-width:0}.zai-top h1{margin:0;font-size:16px;font-weight:650;letter-spacing:-.02em}.zai-top p{font-size:10px;color:#aaa;margin:3px 0 0}
+.zai-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.zai-welcome{max-width:740px;margin:auto;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px;box-sizing:border-box;text-align:center}
+.zai-welcome[hidden]{display:none}.zai-orb{width:68px;height:68px;border:1px solid #ffffff28;border-radius:21px;background:radial-gradient(ellipse at 25% 15%,#ffffff22,#ffffff06 65%);display:grid;place-items:center;box-shadow:0 0 28px #ffffff0d;margin-bottom:14px}.zai-orb svg{width:37px;height:37px}
+.zai-kicker{font-size:10px;letter-spacing:.22em;color:#a6a6ae;margin:0 0 7px}
+.zai-welcome h2{font-size:clamp(24px,4vw,38px);letter-spacing:-.045em;line-height:1.14;margin:0 0 8px;color:#f3f3f6}.zai-welcome>p:not(.zai-kicker){color:#b0b0b9;font-size:13px;margin:0}
+.zai-prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;margin-top:22px;text-align:left}
+.zai-prompt{display:grid;gap:7px;justify-items:start;text-align:left;border:1px solid #ffffff1c;background:linear-gradient(145deg,#ffffff09,#ffffff03);border-radius:14px;padding:14px;color:#eee;min-width:0}
+.zai-prompt:hover{border-color:#ffffff65;background:#ffffff0f}.zai-prompt svg{width:21px;height:21px;color:#d9d9e0}.zai-prompt strong{font-size:13px}.zai-prompt span{font-size:11px;color:#adadb8;line-height:1.4;overflow-wrap:anywhere}
+.zai-welcome .zai-preview-note{font-size:10px!important;color:#a4a4ad!important;margin-top:16px!important;max-width:450px;line-height:1.5}
+.zai-messages{max-width:780px;margin:auto;padding:10px 24px 24px;display:flex;flex-direction:column;gap:22px}
+.zai-messages:empty{display:none}.zai-message{display:flex;gap:11px;align-items:flex-start;min-width:0}
+.zai-message.user{flex-direction:row-reverse}.zai-message-avatar{flex:0 0 29px;height:29px;display:grid;place-items:center;font-size:16px;color:#fff;border:1px solid #ffffff20;background:#ffffff09;border-radius:10px}
+.zai-message-body{min-width:0;max-width:90%}.zai-message-label{font-size:11px;font-weight:650;color:#c4c4cb;margin:0 0 6px}.zai-message.user .zai-message-label{text-align:right}
+.zai-message-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65;margin:0;color:#ececf0}.zai-message.user .zai-message-text{background:#ffffff0e;border:1px solid #ffffff12;border-radius:14px 4px 14px 14px;padding:11px 15px}.zai-copy{font-size:11px!important;color:#b4b4bc;background:none;border:0;padding:8px 0 0}.zai-copy:hover{color:#fff}
+.zai-composer-area{padding:10px 22px 14px;max-width:820px;width:100%;box-sizing:border-box;margin:0 auto;background:linear-gradient(0deg,#151517 50%,transparent)}
+.zai-composer{border:1px solid #ffffff28;border-radius:17px;padding:12px;background:linear-gradient(140deg,#ffffff0b,#ffffff05);box-shadow:0 9px 30px #0003}
+.zai-composer:focus-within{border-color:#ffffff65}.zai-composer textarea{width:100%;box-sizing:border-box;resize:none;min-height:30px;max-height:130px;border:0;background:none;color:#fff;font:14px/1.5 var(--zentra-font);padding:3px 6px;outline:none!important}
+.zai-composer-bottom{display:flex;align-items:center;gap:10px;padding:3px}.zai-mode{display:flex;align-items:center;gap:6px;color:#c0c0c9;font-size:11px}.zai-mode span{width:6px;height:6px;border-radius:50%;background:#c7c7d0}.zai-count{margin-left:auto;font-size:10px;color:#aaa}.zai-send{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;border:0;background:#eee;color:#151517;flex:none}.zai-send svg{width:19px;height:19px}.zai-send:disabled{opacity:.35;cursor:default}.zai-disclaimer{text-align:center;font-size:10px;line-height:1.5;color:#a5a5ae;margin:9px 0 0}.zai-disclaimer a{color:#ccc}
+.zai-dialog{width:min(460px,calc(100% - 24px));box-sizing:border-box;background:linear-gradient(145deg,#27272c,#18181b);border:1px solid #ffffff30;border-radius:19px;padding:24px;color:#eee;font:14px/1.55 var(--zentra-font,system-ui,sans-serif)}
+.zai-dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}.zai-dialog h2{font-size:23px;margin:0 0 12px}.zai-dialog p{color:#c5c5ce}.zai-checkbox{display:flex;align-items:center;gap:10px;margin:16px 0}.zai-checkbox input{accent-color:#eee}.zai-dialog-actions{display:flex;gap:8px;justify-content:space-between;margin:18px 0}.zai-dialog button{padding:10px 14px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff0b;color:#eee}.zai-dialog .zai-danger{color:#ffb0b0}.zai-dialog a{font-size:12px;color:#ddd}
+@media(max-width:800px){.zai-workspace{position:relative;display:block;height:calc(100dvh - 168px);min-height:400px}.zai-chat{height:100%}.zai-sidebar{position:absolute;z-index:2;inset:0 auto 0 0;width:min(270px,86%);box-sizing:border-box;background:#202024;box-shadow:14px 0 35px #0008}.zai-workspace.zai-collapsed .zai-sidebar{display:none}.zai-top{padding:12px}.zai-welcome{padding:20px 13px}.zai-prompts{gap:7px}.zai-prompt{padding:10px}.zai-messages{padding:14px}.zai-composer-area{padding:9px 12px}}
+@media(max-width:420px){.zai-prompt span{display:none}.zai-orb{width:50px;height:50px}.zai-orb svg{width:28px;height:28px}.zai-welcome h2{font-size:25px}.zai-top-right{gap:2px}.zai-composer-area{padding:7px}.zai-composer{padding:8px}}
