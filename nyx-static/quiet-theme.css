@@ -1164,3 +1164,38 @@ html.low-data-mode .game-cover-artwork img {display:none}
 #videos-view > [data-video-pane] > .add-title {margin:0 0 16px}
 #videos-view .video-poster-progress {position:absolute;z-index:3;top:8px;right:8px;max-width:calc(100% - 16px);font-size:11px;white-space:nowrap;color:#fff;background:#0b101be6;border-color:#ffffff30}
 #videos-view .video-tab:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+
+
+/* Anime-only full-bleed spotlight. Keep the existing header, compact tabs,
+   featured content and collection positions; extend only the artwork layer.
+   The measured offset is added back so the lower edge remains unchanged. */
+.main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden]) #anime-feature:not([hidden])) > #anime-spotlight-backdrop:has(> img):not([hidden]) {
+  top:0;
+  height:calc(var(--spotlight-height,clamp(300px,42svh,420px)) + var(--spotlight-top,96px));
+}
+.main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop > .anime-feature-image {
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 40%;
+  -webkit-mask-image:none;
+  mask-image:none;
+}
+.main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop::after {
+  background:
+    linear-gradient(to bottom,transparent 35%,color-mix(in srgb,var(--bg,#0d1015) 12%,transparent) 53%,color-mix(in srgb,var(--bg,#0d1015) 64%,transparent) 79%,var(--bg,#0d1015) 100%),
+    linear-gradient(90deg,color-mix(in srgb,var(--bg,#0d1015) 85%,transparent) 0%,color-mix(in srgb,var(--bg,#0d1015) 58%,transparent) 25%,color-mix(in srgb,var(--bg,#0d1015) 15%,transparent) 55%,transparent 82%),
+    linear-gradient(180deg,color-mix(in srgb,var(--bg,#0d1015) 58%,transparent) 0%,color-mix(in srgb,var(--bg,#0d1015) 24%,transparent) 17%,transparent 34%);
+}
+@media(max-width:700px) {
+  .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop > .anime-feature-image {
+    object-position:62% 32%;
+  }
+  .main:has(> #videos-view:not([hidden]) #pane-anime:not([hidden])) > #anime-spotlight-backdrop::after {
+    background:
+      linear-gradient(to bottom,transparent 22%,color-mix(in srgb,var(--bg,#0d1015) 18%,transparent) 36%,color-mix(in srgb,var(--bg,#0d1015) 67%,transparent) 61%,var(--bg,#0d1015) 100%),
+      linear-gradient(180deg,color-mix(in srgb,var(--bg,#0d1015) 62%,transparent),transparent 26%),
+      linear-gradient(90deg,color-mix(in srgb,var(--bg,#0d1015) 28%,transparent),transparent 78%);
+  }
+}
