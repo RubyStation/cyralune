@@ -46,9 +46,10 @@
     $('#za-profile-hint').textContent=user?'Choose a nickname. Your display name is saved to your account.':'Guest names are fixed. Create an account to choose your display name.';
     refreshSecurity();
     refreshVerification();
+    window.ZentraAccess?.identity(user,auth,api);
     document.dispatchEvent(new CustomEvent('zentra:identity',{detail:{signedIn:!!user,name:user?.displayName||'Member',emailVerified:user?.emailVerified===true}}));
   }
-  $('#zn-role-refresh').addEventListener('click',async()=>{const account=user;if(!account)return;const button=$('#zn-role-refresh');button.disabled=true;try{await refreshRole(account,true);}finally{button.disabled=!user;}});
+  $('#zn-role-refresh').addEventListener('click',async()=>{const account=user;if(!account)return;const button=$('#zn-role-refresh');button.disabled=true;try{await refreshRole(account,true);await window.ZentraAccess?.identity(account,auth,api,true);}finally{button.disabled=!user;}});
   let verificationBusy=false;
   function refreshVerification(){
     $('#za-email-verification').hidden=!user;
@@ -66,13 +67,13 @@
       if(refresh){await api.reload(current);if(auth.currentUser?.uid!==current.uid)return;await api.getIdToken(current,true);setIdentity(current);$('#za-verification-status').textContent=current.emailVerified?'Email verified successfully.':'Email is not verified yet. Open the verification link in your inbox first.';}
       else{await api.sendEmailVerification(current);if(auth.currentUser?.uid===current.uid)$('#za-verification-status').textContent='Verification email sent. Open the link, then select Check verification.';}
     }catch(e){$('#za-verification-status').textContent=errorText(e);}
-    finally{verificationBusy=false;refreshVerification();}
+    finally{verificationBusy=false;refreshVerification();window.ZentraAccess?.notice($('#za-verification-status').textContent);}
   }
   $('#za-send-verification').addEventListener('click',()=>verifyEmail(false));
   $('#za-refresh-verification').addEventListener('click',()=>verifyEmail(true));
   function showChoices(){
     mode='register';$('#za-choices').hidden=false;form.hidden=true;email.value='';password.value='';confirmPassword.value='';message('');
-    $('#za-title').textContent='Welcome to Zentra';
+    $('#za-title').textContent='Request Permission';
   }
   function open(){if(!dialog.open)dialog.showModal();}
   function close(){password.value='';confirmPassword.value='';if(dialog.open)dialog.close();}
@@ -101,7 +102,7 @@
     if(/unauthorized-domain|app-not-authorized|invalid-api-key/.test(code))return 'The site is not authorized for Firebase Authentication. Ask the administrator to check the project configuration.';
     if(/requires-recent-login/.test(code))return 'Please sign out and sign in again before deleting your account.';
     if(/network-request-failed/.test(code))return 'Could not reach the sign-in service. Try again on an available connection.';
-    return 'Account service unavailable. You can still continue as a guest.';
+    return 'Account service unavailable. Check your connection or ask the administrator for help.';
   }
   async function init(){
     if(auth)return auth;
@@ -136,12 +137,15 @@
     if(readChoice()==='member'){
       try{await init();if(user)return;}catch{}
     }
-    if(readChoice()==='guest')return;
-    showChoices();open();
+    // The private-access screen handles new sign-ins and requests.
   }
   const introObserver=new MutationObserver(()=>{if(!document.getElementById('zentra-startup')){introObserver.disconnect();begin();}});
   introObserver.observe(document.body,{childList:true});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});else queueMicrotask(begin);
+  document.addEventListener('zentra:access-register',()=>showEmail('register'));
+  document.addEventListener('zentra:access-signin',()=>showEmail('signin'));
+  document.addEventListener('zentra:access-verify',e=>verifyEmail(e.detail?.refresh===true));
+  document.addEventListener('zentra:access-signout',()=>$('#za-sign-out').click());
   $('#za-start-account').addEventListener('click',()=>showEmail('register'));
   $('#za-existing').addEventListener('click',()=>showEmail('signin'));
   $('#za-guest').addEventListener('click',guest);
