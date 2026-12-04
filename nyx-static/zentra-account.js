@@ -14,15 +14,15 @@
   let cloudBusy=false,cloudModule=null;
   function refreshSecurity(){
     for(const id of ['zn-security-signout','zn-old-password','zn-new-password','zn-confirm-password','zn-password-change','zn-sync-save','zn-sync-load','zn-sync-delete']){
-      const el=$('#'+id);if(el)el.disabled=!user||cloudBusy;
+      const el=$('#'+id);if(el)el.disabled=!user||cloudBusy||(user.isAnonymous&&id!=='zn-security-signout');
     }
-    $('#zn-security-state').textContent=user?'Member · Signed in on this browser session':'Guest · No account session';
-    $('#zn-sync-status').textContent=user?'Ready to save or restore when the cloud database is enabled.':'Sign in to use Sync.';
+    $('#zn-security-state').textContent=user?.isAnonymous?'Device access · No email account':user?'Member · Signed in on this browser session':'Guest · No account session';
+    $('#zn-sync-status').textContent=user&&!user.isAnonymous?'Ready to save or restore when the cloud database is enabled.':'A verified email account is required for Sync.';
   }
   let roleRevision=0;
   async function refreshRole(account,force=false){
     const revision=++roleRevision;
-    const role=account?'Member':'Guest';
+    const role=account?.isAnonymous?'Device access':account?'Member':'Guest';
     let label=role;
     try{if(account){const token=await api.getIdTokenResult(account,force);if(token.claims.admin===true&&token.claims.email_verified===true)label='Administrator';}}catch{}
     if(revision!==roleRevision||user?.uid!==account?.uid)return;
@@ -33,26 +33,29 @@
   function setIdentity(account){
     if(user?.uid!==account?.uid)$('#za-verification-status').textContent='';
     user=account||null;
-    root.dataset.zaMember=user?'member':'guest';
-    $('#za-member-label').textContent=user?'Member':'Guest';
-    $('#zn-role-state').textContent=user?'Member':'Guest';
-    root.dataset.zaRole=user?'member':'guest';
+    const member=!!user&&!user.isAnonymous;
+    const role=user?.isAnonymous?'Device access':member?'Member':'Guest';
+    root.dataset.zaMember=member?'member':'guest';
+    $('#za-member-label').textContent=role;
+    $('#zn-role-state').textContent=role;
+    root.dataset.zaRole=member?'member':'guest';
     $('#zn-role-refresh').disabled=!user;
     void refreshRole(user);
     $('#za-open-account').hidden=!!user;
     $('#za-sign-out').hidden=!user;
-    $('#za-delete-account').hidden=!user;
-    $('#za-save-name').hidden=!user;
-    $('#za-profile-hint').textContent=user?'Choose a nickname. Your display name is saved to your account.':'Guest names are fixed. Create an account to choose your display name.';
+    $('#za-delete-account').hidden=!member;
+    $('#za-save-name').hidden=!member;
+    $('#za-profile-hint').textContent=member?'Choose a nickname. Your display name is saved to your account.':user?.isAnonymous?'Your approval belongs to this browser. Keep its site data to retain access.':'Create an email account or request device access.';
     refreshSecurity();
     refreshVerification();
-    window.ZentraAccess?.identity(user,auth,api);
-    document.dispatchEvent(new CustomEvent('zentra:identity',{detail:{signedIn:!!user,name:user?.displayName||'Member',emailVerified:user?.emailVerified===true}}));
+    const access=window.ZentraAccess?.identity(user,auth,api);
+    document.dispatchEvent(new CustomEvent('zentra:identity',{detail:{signedIn:member,name:user?.displayName||'Member',emailVerified:user?.emailVerified===true}}));
+    return access;
   }
   $('#zn-role-refresh').addEventListener('click',async()=>{const account=user;if(!account)return;const button=$('#zn-role-refresh');button.disabled=true;try{await refreshRole(account,true);await window.ZentraAccess?.identity(account,auth,api,true);}finally{button.disabled=!user;}});
   let verificationBusy=false;
   function refreshVerification(){
-    $('#za-email-verification').hidden=!user;
+    $('#za-email-verification').hidden=!user||user.isAnonymous;
     $('#za-verification-state').textContent=user?.emailVerified?'Email verified':'Email not verified';
     $('#za-send-verification').hidden=!user||user.emailVerified===true;
     $('#za-refresh-verification').hidden=!user||user.emailVerified===true;
@@ -61,7 +64,7 @@
   }
   async function verifyEmail(refresh){
     const current=auth?.currentUser;
-    if(!current||current.uid!==user?.uid||verificationBusy)return;
+    if(!current||current.isAnonymous||current.uid!==user?.uid||verificationBusy)return;
     verificationBusy=true;refreshVerification();
     try{
       if(refresh){await api.reload(current);if(auth.currentUser?.uid!==current.uid)return;await api.getIdToken(current,true);setIdentity(current);$('#za-verification-status').textContent=current.emailVerified?'Email verified successfully.':'Email is not verified yet. Open the verification link in your inbox first.';}
@@ -119,8 +122,9 @@
       const app=appModule.getApps().length?appModule.getApp():appModule.initializeApp(config);
       api=authModule;
       const candidate=api.getAuth(app);
-      await api.setPersistence(candidate,api.browserSessionPersistence);
       await candidate.authStateReady();
+      if(candidate.currentUser?.isAnonymous)await api.setPersistence(candidate,api.browserLocalPersistence);
+      else await api.setPersistence(candidate,api.browserSessionPersistence);
       auth=candidate;
       api.onAuthStateChanged(auth,current=>{
         setIdentity(current);
@@ -134,14 +138,30 @@
   async function begin(){
     if(!first||document.getElementById('zentra-startup'))return;
     first=false;
-    if(readChoice()==='member'){
-      try{await init();if(user)return;}catch{}
-    }
+    // Restore an existing approved device as well as ordinary sessions.
+    try{await init();if(user)return;}catch{}
     // The private-access screen handles new sign-ins and requests.
   }
   const introObserver=new MutationObserver(()=>{if(!document.getElementById('zentra-startup')){introObserver.disconnect();begin();}});
   introObserver.observe(document.body,{childList:true});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});else queueMicrotask(begin);
+  document.addEventListener('zentra:access-anonymous',async()=>{
+    if(busy)return;
+    busy=true;
+    const button=$('#zap-no-email');button.disabled=true;
+    window.ZentraAccess?.notice('Preparing a permission request for this browser…');
+    try{
+      await init();
+      if(auth.currentUser&&!auth.currentUser.isAnonymous)throw Error('Another account is already signed in.');
+      await api.setPersistence(auth,api.browserLocalPersistence);
+      const current=auth.currentUser||(await api.signInAnonymously(auth)).user;
+      remember('member');
+      await setIdentity(current);
+      await window.ZentraAccess?.submitRequest();
+    }catch(e){
+      window.ZentraAccess?.notice(e?.code==='auth/operation-not-allowed'?'Email-free access is not enabled yet. Ask the administrator to enable Anonymous sign-in in Firebase.':errorText(e));
+    }finally{busy=false;button.disabled=false;}
+  });
   document.addEventListener('zentra:access-register',()=>showEmail('register'));
   document.addEventListener('zentra:access-signin',()=>showEmail('signin'));
   document.addEventListener('zentra:access-verify',e=>verifyEmail(e.detail?.refresh===true));
@@ -161,6 +181,7 @@
     try{
       if(location.protocol!=='https:')throw Object.assign(Error('HTTPS required'),{code:'zentra/https'});
       await init();
+      await api.setPersistence(auth,api.browserSessionPersistence);
       const result=register
         ?await api.createUserWithEmailAndPassword(auth,address,password.value)
         :await api.signInWithEmailAndPassword(auth,address,password.value);
@@ -188,11 +209,12 @@
     finally{button.disabled=false;}
   });
   $('#za-sign-out').addEventListener('click',async()=>{
+    if(user?.isAnonymous&&!confirm('Signing out of email-free access may permanently lose this browser’s approval. Continue?'))return;
     try{await api.signOut(auth);remember('guest');setIdentity(null);profileMessage('Signed out. Your library is still on this device.');}
     catch(e){profileMessage(errorText(e));}
   });
   async function cloudRef(){
-    if(!auth?.currentUser||!user||auth.currentUser.uid!==user.uid)throw Error('Sign in first');
+    if(!auth?.currentUser||!user||user.isAnonymous||auth.currentUser.uid!==user.uid)throw Error('Sign in with a verified email account first');
     const uid=user.uid;
     cloudModule ||= await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
     if(auth.currentUser?.uid!==uid)throw Error('Account changed');
