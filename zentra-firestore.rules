@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /zentraPreferences/{uid} {
+      function owner() { return request.auth != null && request.auth.uid == uid; }
+      allow get, delete: if owner();
+      allow list: if false;
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['schema','preferences','accent','mediaFavorites','gameFavorites','updatedAt'])
+        && request.resource.data.keys().hasAll(['schema','preferences','accent','mediaFavorites','gameFavorites','updatedAt'])
+        && request.resource.data.schema == 1
+        && request.resource.data.preferences is map
+        && request.resource.data.preferences.keys().hasOnly(['avatar','division','motion','customAccent','layout','showSearch','showSlogan','showGreeting','sound','startupSound','navSound','portalSound','volume','soundPreset'])
+        && request.resource.data.accent is string && request.resource.data.accent.matches('^#[0-9a-fA-F]{6}$')
+        && request.resource.data.mediaFavorites is list && request.resource.data.mediaFavorites.size() <= 300
+        && request.resource.data.gameFavorites is list && request.resource.data.gameFavorites.size() <= 300
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}
