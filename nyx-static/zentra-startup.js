@@ -114,7 +114,20 @@
   shell.inert = true;
   document.body.append(overlay);
   if (image.complete && image.naturalWidth) overlay.classList.add('zs-ready');
-  const motion=morph?window.ZentraShapeMotion?.prepare(overlay,variant.id):null;
+  let motion=null;
+  if(morph){
+    // SVG geometry APIs may require a rendered element. Measure invisibly.
+    const stage=overlay.querySelector('.zs-stage');
+    stage.style.display='block';stage.style.visibility='hidden';
+    const paths=[...stage.querySelectorAll('.zs-arc > path')],originals=paths.map(p=>p.getAttribute('d'));
+    try{motion=window.ZentraShapeMotion?.prepare(overlay,variant.id)||null;}
+    catch(error){
+      paths.forEach((p,i)=>{p.setAttribute('d',originals[i]);p.removeAttribute('opacity');});
+      stage.querySelector('.zs-motion-extras')?.remove();
+      console.warn('Zentra shape preview unavailable; using assembly fallback.',error);
+    }finally{stage.style.removeProperty('display');stage.style.removeProperty('visibility');}
+    if(!motion)overlay.classList.add('zs-morph-fallback');
+  }
   const skip = overlay.querySelector('.zs-skip');
   if(preview)skip.textContent='Close preview';
   const enter=overlay.querySelector('.zs-enter');
@@ -131,7 +144,7 @@
     const t=(now-start)/1000;
     const colorStart=classic?2.65:6.15;
     const colorSpan=classic?.72:2.0;
-    motion?.draw(t);
+    if(motion)try{motion.draw(t);}catch(error){motion=null;overlay.classList.add('zs-morph-fallback');console.warn('Shape animation stopped.',error);}
     // A staggered moving orange wash, not an instant color switch.
     gradients.forEach((stops,i) => stops.forEach((stop,j) => {
       const k=ease(Math.max(0,Math.min(1,(t-colorStart-i*.18-j*.20)/colorSpan)));
