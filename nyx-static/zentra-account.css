@@ -24,7 +24,7 @@
 .zs-settings-nav button{min-height:48px;display:flex;align-items:center;gap:10px}
 .zs-settings-nav button svg{width:18px;height:18px;flex:none;opacity:.8}
 .za-member-label{display:inline-block;margin-top:7px;padding:3px 8px;border-radius:7px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#bdbdc6;background:#ffffff0d;border:1px solid #ffffff18}
-html[data-za-member=verified] .za-member-label{color:#ffb76c;border-color:#ff921f50;background:#ff921f13}
+html[data-za-member=member] .za-member-label{color:#ffb76c;border-color:#ff921f50;background:#ff921f13}
 .za-welcome{color:#f4f4f7;background:linear-gradient(145deg,#28221e,#151519 55%,#17171b);border:1px solid #ffffff29;border-radius:26px;box-shadow:0 40px 110px #000b,inset 0 1px 0 #ffffff12;width:min(480px,calc(100% - 28px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;box-sizing:border-box;font:14px/1.5 var(--zentra-font,system-ui,sans-serif)}
 .za-welcome::backdrop{background:#08080bc9;backdrop-filter:blur(9px)}
 .za-welcome-inner{padding:clamp(22px,5vw,35px)}
