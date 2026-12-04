@@ -71,6 +71,7 @@
   const skip = overlay.querySelector('.zs-skip');
   let frame = 0, timer = 0, handoffTimer = 0, ended = false;
   const start = performance.now();
+  document.dispatchEvent(new CustomEvent('zentra:intro-start',{detail:{start}}));
   const gradients = [1,2].map(i => overlay.querySelector('#zs-color'+i).querySelectorAll('stop'));
   const initial = [[[107,215,255],[8,123,234]],[[255,255,255],[219,228,241]]];
   const target = [[255,180,42],[255,105,0]];
@@ -159,6 +160,7 @@
     if(ended)return;
     ended=true;clearTimeout(timer);clearTimeout(handoffTimer);cancelAnimationFrame(frame);handoffEvents.abort();
     document.removeEventListener('keydown',escape);
+    document.dispatchEvent(new CustomEvent('zentra:intro-end'));
     overlay.remove();shell.inert=previousInert;
     if(prevFocus && prevFocus!==document.body && prevFocus.isConnected) prevFocus.focus({preventScroll:true});
   }
