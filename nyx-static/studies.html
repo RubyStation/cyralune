@@ -17,9 +17,11 @@
   <script type="module" src="./ui-refinement.js?v=3"></script>
   <link rel="stylesheet" href="./zentra-brand.css?v=3">
   <link rel="stylesheet" href="./zentra-discovery.css?v=3">
+  <link rel="stylesheet" href="./zentra-legal.css?v=1">
   <script defer src="./zentra-startup.js?v=3"></script>
   <script defer src="./zentra-brand.js?v=4"></script>
   <script defer src="./zentra-discovery.js?v=3"></script>
+  <script defer src="./zentra-consent.js?v=1"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -75,6 +77,7 @@
               <div class="zentra-portal-bottom"><span class="zentra-portal-state">Coming soon</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></div>
             </a>
           </nav>
+          <div class="zentra-legal-home-link"><a href="./privacy.html">Privacy &amp; Terms</a><span aria-hidden="true">·</span><button type="button" data-zentra-cookie-settings>Cookie settings</button></div>
         </div>
       </section>
 
@@ -207,10 +210,11 @@
           </div></div>
           <div class="glass settings-card"><h3>Low-Data Mode</h3><label class="setting-toggle"><input id="low-data-mode" type="checkbox"> Reduce data usage</label><p class="muted">Show text-only posters and use saved anime results without making new online discovery requests. Your catalog and favorites stay intact.</p></div>
           <div class="glass settings-card"><h3>Backup</h3><p>Export your library, sources, favorites, and progress to a JSON file. Older bookmarked links are retained in backups.</p><div class="button-row"><button id="export-data" class="button">Export backup</button><label class="button file-button">Import backup<input id="import-data" type="file" accept="application/json,.json" hidden></label></div></div>
+          <div class="glass settings-card"><h3>Privacy &amp; Legal</h3><p>Read Zentra’s privacy policy, terms of use, and code ownership notice. Manage your consent cookie at any time.</p><div class="button-row"><a class="button" href="./privacy.html">Privacy &amp; Terms</a><button class="button" type="button" data-zentra-cookie-settings>Cookie settings</button></div></div>
           <div class="glass settings-card"><h3>Watch history</h3><p>Remove saved playback positions when you want a fresh start.</p><div class="button-row"><button id="clear-progress" class="button danger">Clear watch history</button></div></div>
         </div>
       </section>
-      <footer>CRYALUNE <span>·</span> THE LUNAR CINEMA <span>·</span> YOUR COLLECTION, YOUR PACE</footer>
+      <footer>ZENTRA <span>·</span> © 2026 RubyStation <span>·</span> <a href="./privacy.html">Privacy &amp; Terms</a></footer>
     </main>
   </div>
 
