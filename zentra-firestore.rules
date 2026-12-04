@@ -4,6 +4,9 @@ service cloud.firestore {
     function verified() {
       return request.auth != null && request.auth.token.email_verified == true;
     }
+    function anonymousDevice() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
     function admin() {
       return verified() && request.auth.token.admin == true;
     }
@@ -18,12 +21,14 @@ service cloud.firestore {
       function self() { return request.auth != null && request.auth.uid == uid; }
       allow get: if self() || admin();
       allow list: if admin();
-      allow create: if verified() && self()
+      allow create: if (verified() || anonymousDevice()) && self()
         && request.resource.data.keys().hasOnly(['email','status','requestedAt'])
         && request.resource.data.keys().hasAll(['email','status','requestedAt'])
-        && request.resource.data.email is string
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.email.size() <= 254
+        && ((verified()
+          && request.resource.data.email is string
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.email.size() <= 254)
+          || (anonymousDevice() && request.resource.data.email == null))
         && request.resource.data.status == 'pending'
         && request.resource.data.requestedAt == request.time;
       allow update: if admin()
