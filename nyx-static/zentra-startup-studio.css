@@ -1,0 +1,88 @@
+/* Startup Studio: all variants share the original logo paths and final artwork. */
+#zentra-startup.zs-variant:not(.zs-waiting){animation:zs-exit var(--zs-duration) linear both}
+#zentra-startup.zs-variant .zs-mark{animation:zsv-shift var(--zs-duration) both}
+#zentra-startup.zs-variant .zs-art{animation:none}
+#zentra-startup.zs-variant .zs-arc{animation-delay:0s;animation-duration:var(--zs-duration);animation-timing-function:linear;animation-fill-mode:both}
+#zentra-startup.zs-variant .zs-pupil{animation:zsv-pupil var(--zs-duration) both}
+#zentra-startup.zs-variant.zs-ready .zs-vector{animation:zsv-vector-out var(--zs-duration) both}
+#zentra-startup.zs-variant.zs-ready .zs-final{animation:zsv-final-in var(--zs-duration) both}
+#zentra-startup.zs-variant .zs-word{animation:zsv-word var(--zs-duration) ease both}
+@keyframes zsv-shift{0%,78%{transform:translateX(0)}92%,100%{transform:translateX(calc(var(--zs-size)*-.45))}}
+@keyframes zsv-pupil{0%,35%{opacity:0;transform:scale(.6)}48%{opacity:1;transform:scale(1.06)}53%,100%{opacity:1;transform:scale(1)}}
+@keyframes zsv-vector-out{0%,64%{opacity:1}76%,100%{opacity:0}}
+@keyframes zsv-final-in{0%,64%{opacity:0}76%,100%{opacity:1}}
+@keyframes zsv-word{0%,79%{opacity:0;mask-position:100% 0}83%{opacity:1}94%,100%{opacity:1;mask-position:0% 0}}
+
+/* Synchronization: each piece has a different angular travel. */
+#zentra-startup[data-variant="synchronization"] .zs-arc{animation-name:zsv-sync}
+@keyframes zsv-sync{
+ 0%{opacity:0;transform:rotate(var(--orbit)) scale(1.38)}
+ 9%{opacity:.85;transform:rotate(calc(var(--orbit)*.93)) scale(1.32)}
+ 28%{opacity:1;transform:rotate(calc(var(--orbit)*.60)) scale(1.19)}
+ 46%{opacity:1;transform:rotate(calc(var(--orbit)*.12)) scale(1.05)}
+ 57%,100%{opacity:1;transform:rotate(0) scale(1)}
+}
+
+/* Eclipse: a low-intensity light travels over stationary crescents. */
+#zentra-startup[data-variant="eclipse"] .zs-arc{animation-name:zsv-eclipse;animation-duration:calc(var(--zs-duration)*.72);animation-delay:calc(var(--i)*.55s)}
+#zentra-startup[data-variant="eclipse"] .zs-arc path{filter:none}
+@keyframes zsv-eclipse{
+ 0%,10%{opacity:0;clip-path:inset(0 100% 0 0);filter:brightness(.25)}
+ 28%{opacity:.85;clip-path:inset(0 52% 0 0);filter:brightness(.72)}
+ 52%,100%{opacity:1;clip-path:inset(0 0 0 0);filter:brightness(1)}
+}
+#zentra-startup .zs-sweep-light{position:absolute;pointer-events:none;z-index:2;left:50%;top:50%;width:var(--zs-size);height:var(--zs-size);transform:translate(-50%,-50%);opacity:0}
+#zentra-startup[data-variant="eclipse"] .zs-sweep-light{background:linear-gradient(110deg,transparent 36%,#ffb06a0b 45%,#fff2dd20 50%,#ffb06a0b 55%,transparent 64%);mask-image:radial-gradient(ellipse,#000 8%,#000b 47%,transparent 72%);animation:zsv-eclipse-light var(--zs-duration) both}
+@keyframes zsv-eclipse-light{0%,8%{opacity:0;transform:translate(-115%,-50%)}20%{opacity:.75}48%{opacity:.35;transform:translate(15%,-50%)}56%,100%{opacity:0;transform:translate(15%,-50%)}}
+
+/* Magnetic: center first, then independently moving crescents. */
+#zentra-startup[data-variant="magnetic"] .zs-pupil{animation-name:zsv-magnet-center}
+#zentra-startup[data-variant="magnetic"] .zs-arc{animation-name:zsv-magnet;animation-delay:calc(var(--i)*.15s)}
+@keyframes zsv-magnet-center{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1)}43%{opacity:1;transform:scale(1.04)}54%,100%{opacity:1;transform:scale(1)}}
+@keyframes zsv-magnet{
+ 0%,5%{opacity:0;transform:translate(var(--mx),var(--my)) rotate(var(--angle)) scale(.38)}
+ 18%{opacity:1;transform:translate(var(--mx),var(--my)) rotate(var(--angle)) scale(.68)}
+ 32%{opacity:1;transform:translate(calc(var(--mx)*.78),calc(var(--my)*.78)) rotate(calc(var(--angle)*.65)) scale(.78)}
+ 44%{opacity:1;transform:translate(calc(var(--mx)*.22),calc(var(--my)*.22)) rotate(calc(var(--angle)*.15)) scale(.95)}
+ 49%{opacity:1;transform:translate(0,0) rotate(-6deg) scale(1.02)}
+ 57%,100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+}
+
+/* Blueprint: trace the actual closed SVG paths, then dissolve the guides. */
+#zentra-startup[data-variant="blueprint"] .zs-arc{animation-name:zsv-visible}
+@keyframes zsv-visible{0%,100%{opacity:1;transform:none}}
+#zentra-startup[data-variant="blueprint"] .zs-outline{fill:none;stroke:#ffae64;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:zsv-draw var(--zs-duration) both;animation-delay:calc(var(--i)*.22s)}
+#zentra-startup[data-variant="blueprint"] .zs-drawn-fill{animation:zsv-fill var(--zs-duration) both;animation-delay:calc(var(--i)*.22s)}
+@keyframes zsv-draw{0%,7%{opacity:0;stroke-dashoffset:1}12%{opacity:1}38%{opacity:1;stroke-dashoffset:0}49%{opacity:1;stroke-dashoffset:0}62%,100%{opacity:0;stroke-dashoffset:0}}
+@keyframes zsv-fill{0%,35%{fill-opacity:0}45%{fill-opacity:.38}56%,100%{fill-opacity:1}}
+
+/* Momentum: accelerating rotation with two restrained ghost paths. */
+#zentra-startup[data-variant="momentum"] .zs-arc{animation-name:zsv-momentum}
+#zentra-startup[data-variant="momentum"] .zs-trail{transform-box:view-box;transform-origin:50% 50%;animation:zsv-trail var(--zs-duration) both;transform:rotate(calc(var(--trail)*-13deg))}
+@keyframes zsv-momentum{
+ 0%{opacity:0;transform:rotate(-80deg) scale(.72)}
+ 12%{opacity:1;transform:rotate(-25deg) scale(.85)}
+ 26%{opacity:1;transform:rotate(100deg) scale(1.06)}
+ 40%{opacity:1;transform:rotate(390deg) scale(1.11)}
+ 54%{opacity:1;transform:rotate(690deg) scale(1.02)}
+ 65%,100%{opacity:1;transform:rotate(720deg) scale(1)}
+}
+@keyframes zsv-trail{0%,17%{opacity:0}30%,44%{opacity:.11}54%{opacity:.05}62%,100%{opacity:0}}
+
+/* Horizon: a narrow central line opens into crescents, then one rotation. */
+#zentra-startup[data-variant="horizon"] .zs-arc{animation-name:zsv-horizon}
+#zentra-startup[data-variant="horizon"] .zs-art{animation:zsv-horizon-spin var(--zs-duration) both}
+#zentra-startup[data-variant="horizon"] .zs-sweep-light{height:2px;width:min(65vw,480px);background:linear-gradient(90deg,transparent,#ff983f,transparent);box-shadow:0 0 12px #ff8e3138;animation:zsv-horizon-line var(--zs-duration) both}
+@keyframes zsv-horizon-line{0%{opacity:0;transform:translate(-50%,-50%) scaleX(0)}15%{opacity:.85;transform:translate(-50%,-50%) scaleX(1)}30%,100%{opacity:0;transform:translate(-50%,-50%) scaleX(.4)}}
+@keyframes zsv-horizon{0%,12%{opacity:0;transform:scale(1.05,.015)}20%{opacity:1;transform:scale(1.03,.12)}37%,100%{opacity:1;transform:scale(1)}}
+@keyframes zsv-horizon-spin{0%,38%{transform:rotate(0)}63%,100%{transform:rotate(360deg)}}
+
+/* Settings gallery */
+.zs-intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:13px;margin-top:16px}
+.zs-intro-card{position:relative;min-height:180px}
+.zs-intro-card[data-selected="true"]{border-color:color-mix(in srgb,var(--accent,#ff921f) 65%,transparent)!important}
+.zs-intro-meta{font-size:12px;color:var(--accent,#ffb16a);font-weight:600}
+.zs-intro-card .muted{flex:1}
+.zs-intro-card .button-row{margin-top:auto}
+.zs-intro-description{max-width:680px;line-height:1.6}
+#zs-intro-status{min-height:1.5em;margin:12px 0;color:var(--cr-dim,#b5b5bb)}
