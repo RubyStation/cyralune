@@ -2,7 +2,7 @@
 
 ## Current status
 
-The hosted app and loopback backend are local previews; they cannot call Claude. The 49 local tests cover development functionality and the new server-only supervised review workflow, not live provider compliance. The repo must not contain any provider credential.
+The hosted app and loopback backend are local previews; they cannot call Claude. The 60 local tests cover development functionality and the new server-only supervised review workflow, not live provider compliance. The repo must not contain any provider credential.
 
 ## 1. Confirm the intended use and your responsibilities
 
@@ -18,13 +18,18 @@ The eligible adult operator should control the deployment, API account, billing,
 
 ## 3. Store the credential (adult operator only, after production review)
 
-1. Sign in to the adult-controlled cloud project and open [Google Cloud Secret Manager](https://console.cloud.google.com/security/secret-manager).
-2. Once the reviewed production function defines its secret binding, store the API credential under the exact name it expects. A potential name is `ZENTRA_CLAUDE_API_KEY`, but no such production binding exists in the current repository. Do not put a real credential in `ZENTRA_TEST_CREDENTIAL`.
-3. Grant the individual production runtime service identity access to that secret only (Secret Accessor), not project-wide secret permissions. Keep the credential out of GitHub, browser code, browser storage, screenshots, logs and chat.
-4. The operator should review the provider integration and validate that it uses the managed secret without exposing it, fails closed without a valid secret, enforces every release safeguard, and records only the necessary usage data. Keep live access disabled until the review and controlled integration tests succeed.
-5. Rotate or revoke any exposed credential and regularly review access. If the operator is not ready, keep using the local preview; storing a key alone cannot connect Zentra.
+The selected backend is now Netlify, not Google Cloud Secret Manager. After the
+production safeguards and a provider integration have been independently reviewed,
+the operator should configure the credential privately using the
+[Netlify runtime environment variable guidance](https://docs.netlify.com/build/functions/environment-variables/).
+No real credential binding exists in this build. Do not add live secrets to this
+readiness deployment or place them in source, browser storage, screenshots, logs
+or chat. Rotate or revoke exposed secrets and review account access regularly.
 
-Official storage references: [Firebase secret configuration](https://firebase.google.com/docs/functions/config-env), [Google Cloud secret IAM](https://docs.cloud.google.com/secret-manager/docs/access-control).
+See [Netlify backend control foundations](../netlify-backend/BACKEND-CONTROLS.md)
+for the new budget, runtime configuration, privacy and moderation interfaces.
+They have fixture tests but are not live integrations. All existing production
+release requirements remain in effect.
 
 ## Code added
 
