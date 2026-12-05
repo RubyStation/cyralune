@@ -3,10 +3,13 @@ import http from 'node:http';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {validateMessages,createLimiter,mockReply,chunks,LIMITS} from '../nyx-static/zentra-ai-preview.mjs';
 import {assertMockConfig,createDailyQuota} from './guard.mjs';
+import {createQuotaStore} from './quota-store.mjs';
+import {homedir} from 'node:os';
+import {join} from 'node:path';
 const maxBody=64*1024;
 const baseHeaders={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; frame-ancestors 'none'"};
-export function createDevServer({token=randomBytes(24).toString('hex'),now=()=>Date.now(),limit=LIMITS.requestsPerMinute,quotas,env=process.env}={}){
- const config=assertMockConfig(env),limiter=createLimiter(now,limit),quota=createDailyQuota({now,limits:quotas});let busy=false;
+export function createDevServer({token=randomBytes(24).toString('hex'),now=()=>Date.now(),limit=LIMITS.requestsPerMinute,quotas,quotaStore,env=process.env}={}){
+ const config=assertMockConfig(env),limiter=createLimiter(now,limit),quota=createDailyQuota({now,limits:quotas,store:quotaStore});let busy=false;
  const json=(res,status,obj)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8',...baseHeaders});res.end(JSON.stringify(obj));};
  const server=http.createServer(async(req,res)=>{
   if(req.socket?.remoteAddress&&!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)){json(res,403,{error:'Local development only.'});return;}
@@ -15,7 +18,7 @@ export function createDevServer({token=randomBytes(24).toString('hex'),now=()=>D
   if(!((req.url==='/chat'&&req.method==='POST')||(req.url==='/usage'&&req.method==='GET'))){json(res,404,{error:'Not found'});return;}
   const supplied=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+token);
   if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected)){json(res,401,{error:'Local developer token required.'});return;}
-  if(req.url==='/usage'){json(res,200,quota.snapshot());return;}
+  if(req.url==='/usage'){try{json(res,200,quota.snapshot());}catch{json(res,503,{error:'Quota storage unavailable.'});}return;}
   if(Number(req.headers['content-length']||0)>maxBody){json(res,413,{error:'Request too large.'});return;}
   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')){json(res,415,{error:'JSON required.'});return;}
   if(busy){json(res,429,{error:'A test request is already running.'});return;}
@@ -27,7 +30,8 @@ export function createDevServer({token=randomBytes(24).toString('hex'),now=()=>D
    let context;
    try{context=validateMessages(JSON.parse(Buffer.concat(parts).toString('utf8')).messages);}catch{json(res,400,{error:'Invalid conversation payload.'});return;}
    const reply=mockReply(context).slice(0,LIMITS.maxOutputChars);
-   if(!quota.reserve(context.reduce((n,m)=>n+m.text.length,0),reply.length)){json(res,429,{error:'Daily local test quota reached.'});return;}
+   let reserved;try{reserved=quota.reserve(context.reduce((n,m)=>n+m.text.length,0),reply.length);}catch{json(res,503,{error:'Quota storage unavailable.'});return;}
+   if(!reserved){json(res,429,{error:'Daily local test quota reached.'});return;}
    res.writeHead(200,{'content-type':'application/x-ndjson; charset=utf-8',...baseHeaders});
    for(const text of chunks(reply)){if(res.destroyed)break;res.write(JSON.stringify({type:'delta',text})+'\n');}
    if(!res.destroyed)res.end(JSON.stringify({type:'done',mode:'mock'})+'\n');
@@ -38,6 +42,6 @@ export function createDevServer({token=randomBytes(24).toString('hex'),now=()=>D
  return {server,token};
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
- const {server,token}=createDevServer();
+ const {server,token}=createDevServer({quotaStore:createQuotaStore(join(homedir(),'.zentra-ai-dev'))});
  server.listen(0,'127.0.0.1',()=>{console.log('Local mock server:',server.address().port);console.log('Temporary local developer token:',token);});
 }
