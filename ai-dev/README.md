@@ -14,7 +14,8 @@ The development server is loopback-only. Do not publish it, expose it through a 
 - 40 successful mock requests per UTC day.
 - 100,000 input characters and 60,000 output characters per UTC day.
 - 20 context messages, 16,000 context characters and 6,000 output characters per response.
-- Daily counters are process-local, reset on restart, and are not real financial limits.
+- The local CLI server persists aggregate counters in a private directory under the operator's home directory, outside the hosting root. Tests may use temporary or in-memory storage. File transactions are single-host and fail closed on lock or corruption; they are not distributed production quotas or real financial limits.
+- If storage is unavailable, the mock endpoint returns 503 rather than granting extra usage. A stale lock requires operator investigation before restarting.
 - The authenticated usage endpoint reports aggregate counters only.
 - Paid requests are disabled unconditionally.
 
