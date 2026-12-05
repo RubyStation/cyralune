@@ -66,3 +66,9 @@ Anthropic's [guidelines for organizations serving minors](https://support.claude
 - Verified disclosures of external data processing, clear AI labeling, accessible education and review before any deployment.
 
 No checkbox, passing mock suite or configuration switch establishes provider eligibility or legal compliance. The operator must validate controls in a supervised environment and document their evidence before enabling any live model. No live provider connector, paid credentials or deployed backend were added here.
+
+## Actual local browser-to-backend integration
+
+Run `node ai-dev/local-preview-server.mjs` from the repository root, then open the printed `http://127.0.0.1:<port>/` address on the same computer. Start a new conversation and enter `test formatting` or `test markdown`. The actual Zentra UI sends the approved single-turn prompt to a separate loopback HTTP development backend; the response is reviewed and displayed with the existing Markdown renderer. Stop works during the local request. This test fixture uses a random temporary page nonce, exact origin/host checks, private backend token and allowlisted static assets; it does not accept arbitrary prompts, provide production authentication or enable live models. The nonce is not a provider credential. The hosted Zentra frontend cannot activate this transport; it remains in its original local preview mode. Do not deploy or tunnel either development server. No real API key, paid request or external model is involved.
+
+Run `node --test ai-dev/*.test.mjs` (43 tests, including two added loopback/client tests). The tests verify actual local HTTP request/response and access controls; rendered browser appearance has not been verified by automation. The production review requirements remain outstanding.
