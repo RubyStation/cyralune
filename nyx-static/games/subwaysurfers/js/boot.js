@@ -1,11 +1,28 @@
 /* eslint-disable func-names */
 /* eslint-disable no-var */
-/** Load script file */
+/** Report a genuine loading failure, without changing the SDK or access checks. */
+function reportLoadFailure(path)
+{
+    var message = document.getElementById('message');
+    var text = 'Subway Surfers could not load ' + path + '. Check that the permitted game build is complete, then try again.';
+    if (message) {
+        message.textContent = text;
+        message.setAttribute('role', 'alert');
+        message.style.fontSize = '14px';
+        message.style.top = '12px';
+        message.style.padding = '12px';
+        message.style.boxSizing = 'border-box';
+    }
+    if (window.parent !== window) window.parent.postMessage({type:'cryalune-game-status',game:'subwaysurfers',status:'error',text:text},location.origin);
+}
+
+/** Load a script in dependency order and surface errors. */
 function loadScript(path, onComplete)
 {
     var script = document.createElement('script');
-
-    if (onComplete) script.onload = onComplete;
+    script.async = false;
+    script.onload = function () { if (onComplete) onComplete(); };
+    script.onerror = function () { reportLoadFailure(path); };
     script.src = path;
     document.head.appendChild(script);
 }
@@ -47,8 +64,9 @@ function initApp()
         window.PokiSDK.setDebug(window.GAME_CONFIG.pokiSdkDebug);
     }
 
-    loadScript('./js/dependencies.bundle.js');
-    loadScript(window.MAIN ? window.MAIN : './js/index.js');
+    loadScript('./js/dependencies.bundle.js', function () {
+        loadScript(window.MAIN ? window.MAIN : './js/index.js');
+    });
 }
 
 /** Prevent arrows and space from scrolling browser */
