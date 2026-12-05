@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {startLocalPreview} from './local-preview-server.mjs';
+import {localPreviewSession,parseMockReply} from '../nyx-static/zentra-local-preview.mjs';
+test('frontend transport only activates on exact loopback root and test nonce',()=>{
+ const nonce='a'.repeat(48),loc={protocol:'http:',hostname:'127.0.0.1',port:'1234',pathname:'/'};
+ assert.equal(localPreviewSession(loc,nonce),nonce);
+ for(const key of [{hostname:'example.com'},{protocol:'https:'},{pathname:'/studies.html'},{port:''}])assert.equal(localPreviewSession({...loc,...key},nonce),null);
+ assert.equal(localPreviewSession(loc,'bad'),null);
+ assert.throws(()=>parseMockReply('{"type":"done","mode":"live"}'));
+});
+test('actual local HTTP preview serves frontend and returns a reviewed backend mock reply',async t=>{
+ const p=await startLocalPreview();t.after(()=>p.close());
+ const page=await fetch(p.origin);assert.equal(page.status,200);const html=await page.text();
+ assert.match(html,/Zentra local backend preview/);
+ const nonce=html.match(/name="zentra-loopback-preview" content="([a-f0-9]{48})"/)[1];
+ assert.equal((await fetch(p.origin+'/zentra-ai.js')).status,200);
+ assert.equal((await fetch(p.origin+'/zentra-local-preview.mjs')).status,200);
+ const headers={origin:p.origin,'content-type':'application/json',authorization:'Bearer '+nonce};
+ const send=(text,h=headers)=>fetch(p.origin+'/local-preview-chat',{method:'POST',headers:h,body:JSON.stringify({messages:[{role:'user',text}]})});
+ assert.equal((await send('test formatting',{...headers,origin:'https://example.invalid'})).status,403);
+ assert.equal((await send('test formatting',{...headers,authorization:'Bearer bad'})).status,403);
+ const invalidHost=await new Promise((resolve,reject)=>{const req=http.get(p.origin,{headers:{host:'example.invalid'}},res=>{res.resume();resolve(res.statusCode);});req.on('error',reject);});
+ assert.equal(invalidHost,403);
+ assert.equal((await send('anything else')).status,400);
+ assert.equal((await fetch(p.origin+'/server.mjs')).status,404);
+ const result=await send('test formatting');assert.equal(result.status,200);
+ assert.match(parseMockReply(await result.text()),/Formatting test/);
+});
