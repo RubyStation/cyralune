@@ -33,3 +33,30 @@ test('HTTP mock contract and access controls',async t=>{
  const events=(await r.text()).trim().split('\n').map(JSON.parse);
  assert.equal(events.at(-1).mode,'mock');assert.match(events.slice(0,-1).map(x=>x.text).join(''),/Formatting test/);
 });
+
+import {assertMockConfig,createDailyQuota} from './guard.mjs';
+test('live provider fails closed',()=>{
+ assert.throws(()=>assertMockConfig({ZENTRA_AI_MODE:'live'}));
+ assert.equal(assertMockConfig({}).paidRequestsAllowed,false);
+ assert.throws(()=>createDevServer({env:{ZENTRA_AI_MODE:'live'}}));
+});
+test('daily quotas are atomic and reset on UTC day change',()=>{
+ let t=0;const q=createDailyQuota({now:()=>t,limits:{requests:2,inputChars:10,outputChars:10}});
+ assert.equal(q.reserve(5,5),true);assert.equal(q.reserve(6,1),false);
+ assert.equal(q.snapshot().used.requests,1);assert.equal(q.reserve(5,5),true);
+ assert.equal(q.reserve(0,0),false);t=86400000;assert.equal(q.reserve(10,10),true);
+ assert.equal(q.snapshot().used.requests,1);assert.equal(q.reserve(-1,0),false);
+});
+test('HTTP usage and daily cap',async t=>{
+ const {server,token}=createDevServer({env:{},quotas:{requests:1}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>{server.closeAllConnections();server.close();});
+ const url='http://127.0.0.1:'+server.address().port,headers={authorization:'Bearer '+token,'content-type':'application/json'};
+ assert.equal((await fetch(url+'/usage')).status,401);
+ const send=()=>fetch(url+'/chat',{method:'POST',headers,body:JSON.stringify({messages:[user('hello')]})});
+ const first=await send();assert.equal(first.status,200);await first.text();
+ assert.equal((await send()).status,429);
+ const usage=await fetch(url+'/usage',{headers});
+ assert.equal(usage.headers.get('cache-control'),'no-store');
+ const data=await usage.json();assert.equal(data.used.requests,1);assert.equal(data.paidRequestsAllowed,false);
+});
