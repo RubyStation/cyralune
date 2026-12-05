@@ -24,3 +24,9 @@ The development server is loopback-only. Do not publish it, expose it through a 
 A responsible authorized operator must review the provider terms, eligibility, intended audience, applicable device/network rules, and privacy requirements. Production needs authenticated users, durable atomic quotas and actual token/cost accounting, provider-side spending controls, managed server-side secrets, age-appropriate safety safeguards, abuse monitoring with data minimization, deletion and retention rules, and explicit disclosure of what leaves the browser. Do not use a public unauthenticated endpoint or put credentials in the static frontend. Review and test all of these before enabling live access. This checklist is not a certification of production security.
 
 Voice is deferred.
+
+## Credential and safety boundaries
+
+The mock server now verifies its temporary random developer credential using a server-side digest and constant-time comparison. It does not implement managed provider secret storage. Never put actual credentials in test messages, browser storage, source files, screenshots or logs. A narrow credential-pattern check rejects certain likely secrets without reflecting them; this is not comprehensive personal-data detection, moderation, or an age-appropriate AI safety system. The browser preview is separate from this test server.
+
+For a live deployment, an eligible responsible operator must configure managed secrets with least-privilege service access, rotation/revocation, access auditing and sanitized error handling; verify provider eligibility and permission to serve the intended audience; and test provider safety controls, crisis response, age-appropriate content boundaries, privacy, abuse handling and cost enforcement. No live provider is enabled by these changes. Do not acquire or insert live credentials for the mock server.
