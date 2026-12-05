@@ -14,5 +14,5 @@ export function createMockCredentialVerifier(token){
 // Narrow privacy check: catch recognizable credential-like strings before mock
 // context recall can reflect them. This is NOT a comprehensive safety system.
 export function containsLikelySecret(messages){
- return messages.some(m=>/\b(?:sk-ant-[A-Za-z0-9_-]{12,}|sk-proj-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{20,}|AIza[A-Za-z0-9_-]{35}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/.test(m.text));
+ return messages.some(m=>/\b(?:sk-ant-[A-Za-z0-9_-]{12,}|sk-proj-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{20,}|AIza[A-Za-z0-9_-]{35})|-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/.test(m.text));
 }
