@@ -1,0 +1,14 @@
+# Separate Netlify readiness project. Firebase Hosting remains unchanged.
+[build]
+  publish = "netlify-backend/public"
+
+[functions]
+  directory = "netlify-backend/functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
