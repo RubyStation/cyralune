@@ -102,15 +102,17 @@ function generate(c){
  let response;
  try{response=mockReply(buildContext(c.messages),prompt=>guideReply(prompt,lookup));}
  catch{status('Conversation could not be processed. Start a new chat or regenerate.');return;}
- const answer={role:'assistant',text:''},parts=chunks(response,24),j={chat:c,answer,timer:0};c.messages.push(answer);job=j;
+ const answer={role:'assistant',text:''},parts=chunks(response,12),j={chat:c,answer,timer:0};c.messages.push(answer);job=j;
  status('Streaming a local test response…');draw();resizeInput();
  let i=0;
+ // Keep the mock response cancellable for at least four seconds.
+ const interval=Math.max(90,Math.ceil(4000/Math.max(parts.length,1)));
  function tick(){
   if(job!==j)return;
-  if(i<parts.length){answer.text+=parts[i++];if(current()===c)drawMessages();j.timer=setTimeout(tick,35);return;}
+  if(i<parts.length){answer.text+=parts[i++];if(current()===c)drawMessages();j.timer=setTimeout(tick,interval);return;}
   job=null;c.updated=Date.now();persist();draw();resizeInput();status('Local test complete · no paid API connected.');
  }
- tick();
+ j.timer=setTimeout(tick,350);
 }
 function send(text){
  text=String(text).trim().slice(0,2000);if(!text||job)return;const c=current();
