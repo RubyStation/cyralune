@@ -1,4 +1,5 @@
 import {containsLikelyPrivateText,containsLikelyPrivateContext} from './zentra-ai-safety.mjs?v=1';
+import {localPreviewSession,requestLocalPreview} from './zentra-local-preview.mjs?v=1';
 import {guideReply} from './zentra-ai-core.js?v=4';
 import {buildContext,createLimiter,mockReply,chunks} from './zentra-ai-preview.mjs?v=1';
 (() => {
@@ -10,6 +11,7 @@ const maxChats=30,maxMessages=60;
 const key='zentra-ai-local-history-v1',pref='zentra-ai-local-remember-v1';
 let remember=false,chats=[],active=null,job=null;
 const limiter=createLimiter();
+const localSession=localPreviewSession(location,document.querySelector('meta[name="zentra-loopback-preview"]')?.content);
 const status=(text)=>{$('#zai-status').textContent=text;};
 function id(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
 function fresh(){return {id:id(),title:'New chat',messages:[],updated:Date.now()};}
@@ -93,13 +95,22 @@ function resizeInput(){input.style.height='auto';input.style.height=Math.min(130
 function lookup(query){const detail={query,results:[]};document.dispatchEvent(new CustomEvent('zentra:search',{detail}));return detail.results;}
 function stop(){
  if(!job)return;
- const j=job;job=null;clearTimeout(j.timer);
+ const j=job;job=null;clearTimeout(j.timer);j.controller?.abort();
  if(!j.answer.text.trim())j.chat.messages.pop();
  j.chat.updated=Date.now();persist();draw();resizeInput();status('Response stopped. Regenerate to try again.');
+}
+async function generateLocal(c){
+ let context;
+ try{context=buildContext(c.messages);if(containsLikelyPrivateContext(context))throw Error();}catch{status('Start a new chat without private information.');return;}
+ const answer={role:'assistant',text:''},controller=new AbortController(),j={chat:c,answer,timer:0,controller};
+ c.messages.push(answer);job=j;status('Requesting a local backend test response…');draw();resizeInput();
+ try{const reply=await requestLocalPreview(localSession,context,controller.signal);if(job!==j)return;if(containsLikelyPrivateText(reply))throw Error();answer.text=reply;job=null;c.updated=Date.now();persist();draw();resizeInput();status('Received from local backend · no paid API connected.');}
+ catch{if(job!==j)return;job=null;c.messages.pop();persist();draw();resizeInput();status('Backend preview only accepts a single Test formatting or Test markdown prompt in a new chat. Check the server if the test fails.');}
 }
 function generate(c){
  if(job)return;
  if(!limiter.take()){status('Test rate limit reached. Try again in a minute.');return;}
+ if(localSession){generateLocal(c);return;}
  let response;
  try{const context=buildContext(c.messages);if(containsLikelyPrivateContext(context)){status('This conversation contains possible private information. Start a new chat without it.');return;}response=mockReply(context,prompt=>guideReply(prompt,lookup));if(containsLikelyPrivateText(response)){status('A response was withheld because it may contain private information.');return;}}
  catch{status('Conversation could not be processed. Start a new chat or regenerate.');return;}
@@ -116,7 +127,7 @@ function generate(c){
  j.timer=setTimeout(tick,350);
 }
 function send(text){
- text=String(text).trim().slice(0,2000);if(!text||job)return;if(containsLikelyPrivateText(text)){status('Remove possible passwords, credentials, contact details or personal identifiers before sending.');return;}const c=current();
+ text=String(text).trim().slice(0,2000);if(localSession&&/^test (?:formatting|markdown)$/i.test(text))text=text.toLowerCase();if(!text||job)return;if(containsLikelyPrivateText(text)){status('Remove possible passwords, credentials, contact details or personal identifiers before sending.');return;}const c=current();
  // An interrupted request may leave a final user turn. Replace it before
  // generating to maintain alternating roles and avoid an invalid context.
  if(c.messages.at(-1)?.role==='user')c.messages.pop();
