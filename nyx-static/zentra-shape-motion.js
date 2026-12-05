@@ -20,18 +20,49 @@ function prepare(overlay,id,duration){
  const svg=make('svg',{viewBox:'0 0 1254 1254','aria-hidden':'true',overflow:'visible'},custom);
  const defs=make('defs',{},svg);
  const work=make('g',{},svg);
- const official=make('image',{href:artURL,x:0,y:0,width:W,height:W,preserveAspectRatio:'xMidYMid meet',opacity:0},svg);
+ const official=make('image',{x:0,y:0,width:W,height:W,preserveAspectRatio:'xMidYMid meet',opacity:0},svg);
  const word=document.createElement('div');word.className='zs-composition-word';word.textContent='ZENTRA';custom.append(word);
  stage.append(custom);
- let loaded=false,failed=false;
- const probe=new Image();probe.onload=()=>{loaded=true;};probe.onerror=()=>{failed=true;};probe.src=artURL;
- if(probe.complete&&probe.naturalWidth)loaded=true;
- const fallback=make('g',{opacity:0},svg);
- shapes.forEach((d,i)=>make('path',{d,fill:i===0?'#ff9c39':'#ff8422'},fallback));
- make('circle',{cx:CX,cy:CY,r:165,fill:'#090909',stroke:'#666','stroke-width':3},fallback);
- make('path',{d:'M663 490Q711 508 739 557',stroke:'white','stroke-width':23,'stroke-linecap':'round',fill:'none'},fallback);
- function finalMark(v){opacity(official,loaded&&!failed?v:0);opacity(fallback,loaded&&!failed?0:v);}
- function wordmark(v,transform='none'){word.style.opacity=String(clamp(v));word.style.transform=transform;}
+ let loaded=false,locked=false;
+ // Match the visible artwork to the ribbon silhouette rather than matching
+ // the padded image boxes. The swap must never resize or jump the emblem.
+ const probe=new Image();
+ async function ready(){
+  try{
+   if(probe.decode)await probe.decode();
+   if(locked||!probe.naturalWidth)return;
+   const canvas=document.createElement('canvas');
+   const scale=Math.min(1,512/Math.max(probe.naturalWidth,probe.naturalHeight));
+   canvas.width=Math.max(1,Math.round(probe.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(probe.naturalHeight*scale));
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(probe,0,0,canvas.width,canvas.height);
+   const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1;
+   for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+    const i=(y*canvas.width+x)*4;
+    // Measure the orange silhouette, not stray glow or transparent padding.
+    if(data[i+3]>100&&data[i]>100&&data[i]>data[i+2]*1.22&&data[i]>data[i+1]*1.08){
+     minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+    }
+   }
+   if(maxX>minX&&maxY>minY){
+    const k=Math.min(925/(maxX-minX+1),948/(maxY-minY+1));
+    set(official,'x',CX-(minX+(maxX-minX+1)/2)*k);
+    set(official,'y',CY-(minY+(maxY-minY+1)/2)*k);
+    set(official,'width',canvas.width*k);set(official,'height',canvas.height*k);
+   }
+   set(official,'href',artURL);loaded=true;
+  }catch{/* A missing or unreadable asset leaves the complete orange vector visible. */}
+ }
+ probe.onload=ready;probe.src=artURL;
+ if(probe.complete&&probe.naturalWidth)ready();
+ let finishWithImage=false;
+ function finalMark(t){
+  if(t>=6.7&&!locked){locked=true;finishWithImage=loaded;}
+  const v=finishWithImage?phase(t,6.7,8.15):0;
+  opacity(official,v);opacity(work,1-v);
+ }
  if(id!=='ribbon-relay')throw Error('Unknown composition');
   // A travelling band grows directly INSIDE the real crescent silhouettes.
   // Wide stroke masks reveal filled material, not traced outlines.
@@ -52,25 +83,45 @@ function prepare(overlay,id,duration){
   });
   const pupil=make('circle',{cx:CX,cy:CY,r:0,fill:'#090909',stroke:'#777','stroke-width':3},work);
   const rgb=[[255,154,57],[76,174,255],[237,241,245]],orange=[[255,180,42],[255,105,0]];
-  let landing=null;
-  function setupLanding(){
-   const dest=document.querySelector('.zentra-home:not([hidden]) .zentra-home-wordmark:not([hidden])');
-   if(!dest?.complete||!dest.naturalWidth)return;
-   const target=dest.getBoundingClientRect(),mark=svg.getBoundingClientRect();
-   if(!target.width||!target.height||!mark.width)return;
-   const width=Math.min(mark.width*.74/.414,innerWidth-24);
-   const height=width*target.height/target.width;
-   const left=Math.max(12,Math.min(mark.left+mark.width*.5-width*.25,innerWidth-width-12));
-   const top=mark.top+mark.height*.485-height*.5;
-   const lock=document.createElement('div');lock.className='zs-ribbon-lockup';
-   Object.assign(lock.style,{position:'absolute',left:left+'px',top:top+'px',width:width+'px',height:height+'px',opacity:'0',pointerEvents:'none'});
-   function layer(clip){const el=document.createElement('img');el.src=dest.currentSrc||dest.src;el.alt='';Object.assign(el.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',clipPath:clip});lock.append(el);return el;}
-   layer('inset(0 50% 0 0)');
-   const text=layer('inset(0 0 0 50%)');
-   text.style.maskImage='linear-gradient(90deg,#000 0%,#000 42%,transparent 58%,transparent 100%)';text.style.maskSize='300% 100%';text.style.maskPosition='100% 0';
-   stage.append(lock);landing={dest,lock,text,left,top,width,height};
+  let ending=null;
+  function prepareEnding(){
+   const r=svg.getBoundingClientRect();
+   if(!r.width||!r.height)return;
+   const viewport=overlay.getBoundingClientRect();
+   const width=Math.min(r.width,Math.max(80,(viewport.width-32)/1.65));
+   const startX=r.left+r.width/2-viewport.left,startY=r.top+r.height/2-viewport.top;
+   // Classic lockup: symbol moves left while the word is wiped in from left to right.
+   ending={startX,startY,startWidth:r.width,width};
+   Object.assign(word.style,{left:'91%',right:'auto',top:'48.5%',width:'max-content',textAlign:'left',letterSpacing:'.09em',transform:'translateY(-50%)',maskImage:'linear-gradient(90deg,#000 0%,#000 40%,transparent 60%,transparent 100%)',maskSize:'300% 100%',maskPosition:'100% 0'});
   }
-  let attempted=false;
+  function finishLayout(t){
+   if(t<7.9)return;
+   if(!ending)prepareEnding();
+   if(!ending)return;
+   const {startX,startY,startWidth,width}=ending;
+   const u=phase(t,7.9,9.0),reveal=phase(t,8.15,9.25),glide=phase(t,9.35,10.6);
+   let x=startX-width*.34*u,y=startY,w=lerp(startWidth,width,u);
+   // Always reveal the full name, even on a non-home route or when the asset is late.
+   // If Home is visible, use its measured responsive position for the last glide.
+   const home=document.querySelector('.zentra-home:not([hidden])');
+   const dest=home?.querySelector('.zentra-home-wordmark:not([hidden])');
+   const fallback=home?.querySelector('.zentra-home-fallback:not([hidden])');
+   const viewport=overlay.getBoundingClientRect();
+   let target=null;
+   if(dest?.complete&&dest.naturalWidth){
+    const r=dest.getBoundingClientRect();
+    if(r.width&&r.height)target={x:r.left+r.width*.25-viewport.left,y:r.top+r.height*.50-viewport.top,w:r.width*.414/.74};
+   }
+   if(!target&&fallback){
+    const icon=fallback.querySelector('img'),r=icon?.getBoundingClientRect();
+    if(r?.width&&r.height)target={x:r.left+r.width/2-viewport.left,y:r.top+r.height/2-viewport.top,w:r.width};
+   }
+   if(target){x=lerp(x,target.x,glide);y=lerp(y,target.y,glide);w=lerp(w,target.w,glide);}
+   Object.assign(custom.style,{left:x+'px',top:y+'px',width:w+'px'});
+   word.style.fontSize=Math.max(12,w*.17)+'px';
+   word.style.opacity=String(reveal);
+   word.style.maskPosition=(100*(1-reveal))+'% 0';
+  }
   const draw=t=>{
    ribbons.forEach(({trace,p,tip,complete,stops},i)=>{
     const start=.15+i*.86,u=phase(t,start,start+2.5),width=phase(t,start+.25,start+1.85);
@@ -80,19 +131,12 @@ function prepare(overlay,id,duration){
     set(tip,'stroke-dashoffset',-.94*u);opacity(tip,phase(t,start,start+.35)*(1-phase(t,start+1.4,start+2.55))*.9);
    });
    set(pupil,'r',165*phase(t,3.2,4.7));
-   const v=phase(t,6.72,7.45);opacity(work,1-v);finalMark(v);
-   if(t>=7.65&&!attempted){attempted=true;setupLanding();}
-   if(landing){
-    const {dest,lock,text,left,top,width,height}=landing;
-    const target=dest.getBoundingClientRect(),u=phase(t,9.0,10.55),cross=phase(t,7.65,8.1),reveal=phase(t,8.05,8.95);
-    custom.style.opacity=String(1-cross);lock.style.opacity=String(cross);
-    text.style.opacity=String(reveal);text.style.maskPosition=(100*(1-reveal))+'% 0';
-    if(target.width&&target.height)Object.assign(lock.style,{left:lerp(left,target.left,u)+'px',top:lerp(top,target.top,u)+'px',width:lerp(width,target.width,u)+'px',height:lerp(height,target.height,u)+'px'});
-   }else wordmark(phase(t,7.65,8.75),'translateY('+lerp(7,0,phase(t,7.65,8.75))+'px)');
+   finalMark(t);
+   finishLayout(t);
   };
 
  draw(0);
- return {draw(t){draw(Math.max(0,Math.min(t,duration)));},dispose(){custom.remove();landing?.lock.remove();}};
+ return {draw(t){draw(Math.max(0,Math.min(t,duration)));},dispose(){custom.remove();}};
 }
 window.ZentraShapeMotion={prepare};
 })();
