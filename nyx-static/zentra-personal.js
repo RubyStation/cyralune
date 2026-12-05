@@ -2,10 +2,10 @@
   'use strict';
   const root=document.documentElement;
   const key='zentra-personal-v1';
-  const defaults={name:'',avatar:'diamond',division:'none',motion:'full',customAccent:false,layout:'standard',showSearch:true,showSlogan:true,showGreeting:false,sound:true,startupSound:true,navSound:true,portalSound:true,volume:100,soundPreset:'03-glass-signature'};
+  const defaults={name:'',avatar:'diamond',division:'none',motion:'full',customAccent:false,layout:'standard',showSearch:true,showSlogan:true,showGreeting:false,sound:true,navSound:true,portalSound:true,volume:100};
   const $=s=>document.querySelector(s);
   const all=s=>[...document.querySelectorAll(s)];
-  const choices={avatar:['diamond','star','orbit','bolt','initial'],division:['none','anime','games','ai'],motion:['full','reduced','off'],layout:['standard','compact','minimal'],soundPreset:['01-orbital-rise','02-system-awakening','03-glass-signature','04-eclipse']};
+  const choices={avatar:['diamond','star','orbit','bolt','initial'],division:['none','anime','games','ai'],motion:['full','reduced','off'],layout:['standard','compact','minimal']};
   let p={...defaults};
   try{
     const raw=JSON.parse(localStorage.getItem(key)||'{}');
@@ -38,7 +38,7 @@
     const greeting=$('#zs-greeting');if(greeting){greeting.hidden=!p.showGreeting;greeting.textContent='Welcome, '+name+'.';}
     const volume=$('#zs-volume-label');if(volume)volume.textContent=p.volume+'%';
   }
-  const fields={name:'zs-name',avatar:'zs-avatar',division:'zs-division',motion:'zs-motion',customAccent:'zs-custom-accent',layout:'zs-layout',showSearch:'zs-show-search',showSlogan:'zs-show-slogan',showGreeting:'zs-show-greeting',sound:'zs-sound',startupSound:'zs-startup-sound',navSound:'zs-nav-sound',portalSound:'zs-portal-sound',volume:'zs-volume',soundPreset:'zn-sound-preset'};
+  const fields={name:'zs-name',avatar:'zs-avatar',division:'zs-division',motion:'zs-motion',customAccent:'zs-custom-accent',layout:'zs-layout',showSearch:'zs-show-search',showSlogan:'zs-show-slogan',showGreeting:'zs-show-greeting',sound:'zs-sound',navSound:'zs-nav-sound',portalSound:'zs-portal-sound',volume:'zs-volume'};
   function syncFields(){for(const [field,id] of Object.entries(fields)){const el=$('#'+id);if(!el)continue;if(el.type==='checkbox')el.checked=p[field];else el.value=p[field];}}
   for(const [field,id] of Object.entries(fields)){
     const el=$('#'+id);if(!el)continue;
@@ -95,37 +95,12 @@
       else if(navigator.userActivation?.isActive)audio.resume().then(sound).catch(()=>status('The browser blocked interface audio.'));
     }catch{status('Interface audio is unavailable in this browser.');}
   }
-  let introAudio=null,previewAudio=null,startedAt=0;
-  function stopAudio(which){if(which){which.pause();which.removeAttribute('src');which.load();}}
-  function makeAudio(){const sound=new window.Audio();sound.preload='auto';sound.volume=p.volume/100;sound.src=new URL('./assets/sounds/'+p.soundPreset+'.mp3',document.baseURI).href;return sound;}
-  function audioError(error){return error?.name==='NotAllowedError'?'Browser blocked playback. The sound can still be tested with Preview in Audio settings.': 'Sound file unavailable or unsupported. Check the deployed assets/sounds folder.';}
-  function previewSound(){stopAudio(previewAudio);previewAudio=makeAudio();const current=previewAudio;current.play().then(()=>status('Preview playing.')).catch(error=>{if(previewAudio===current)status(audioError(error));});}
-  $('#zn-reset-audio')?.addEventListener('click',()=>{for(const field of ['sound','startupSound','navSound','portalSound','volume','soundPreset'])p[field]=defaults[field];save();syncFields();render();status('Audio defaults restored. Startup sound is enabled at 100%.');});
-  $('#zs-sound-preview')?.addEventListener('click',previewSound);
-  $('#zn-sound-stop')?.addEventListener('click',()=>{stopAudio(previewAudio);previewAudio=null;});
+  $('#zn-reset-audio')?.addEventListener('click',()=>{for(const field of ['sound','navSound','portalSound','volume'])p[field]=defaults[field];save();syncFields();render();status('Interface audio defaults restored. Startup animations remain silent.');});
   document.addEventListener('click',event=>{
     if(!p.sound)return;
     if(p.portalSound&&event.target.closest('a.zentra-portal[href]'))play('portal');
     else if(p.navSound&&event.target.closest('#nav a,.rail .mark,[data-video-tab],#zs-profile-button'))play('nav');
   });
-  function startIntroSound(){
-    if(!document.getElementById('zentra-startup')||!startedAt)return;
-    if(!p.sound||!p.startupSound||p.volume===0){status('Startup sound is disabled in saved audio preferences.');return;}
-    // Reuse the media element preloaded while the entrance logo was visible.
-    if(!introAudio)introAudio=makeAudio();
-    const current=introAudio;
-    // Do not seek an uninitialized media element; start directly with the intro.
-    current.play().then(()=>{if(introAudio===current)status('Startup soundtrack played.');}).catch(error=>{if(introAudio===current)status(audioError(error));});
-  }
-  document.addEventListener('zentra:intro-ready',()=>{
-    if(!p.sound||!p.startupSound||p.volume===0)return;
-    stopAudio(introAudio);introAudio=makeAudio();introAudio.load();
-  });
-  document.addEventListener('zentra:intro-start',event=>{
-    startedAt=event.detail?.start||performance.now();const overlay=document.getElementById('zentra-startup');if(!overlay)return;
-    startIntroSound();
-  });
-  document.addEventListener('zentra:intro-end',()=>{stopAudio(introAudio);introAudio=null;startedAt=0;});
   document.addEventListener('DOMContentLoaded',()=>{refreshStats();accent();},{once:true});
   window.addEventListener('load',()=>{refreshStats();accent();},{once:true});
   syncFields();render();refreshStats();
