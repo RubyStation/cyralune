@@ -6,6 +6,7 @@ import {assertMockConfig,createDailyQuota} from './guard.mjs';
 import {containsLikelySecret} from './credential-boundary.mjs';
 import {reviewMockInput,reviewMockOutput} from './mock-safety.mjs';
 import {createMockBudget} from './mock-budget.mjs';
+import {createMockSecretAccess} from './mock-secret-access.mjs';
 import {validateMessages,createLimiter,mockReply,chunks,LIMITS} from '../nyx-static/zentra-ai-preview.mjs';
 const headers=Object.freeze({'cache-control':'no-store','content-type':'application/json; charset=utf-8','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; frame-ancestors 'none'"});
 const json=(status,error)=>({status,headers,body:JSON.stringify({error})});
@@ -15,6 +16,12 @@ export function createAuthenticatedMockHandler(config){return createHandler(conf
 export function createProtectedMockHandler(config={}){
  const budget=createMockBudget({store:config.budgetStore,cap:config.budgetCap});
  return createHandler(config,{budget});
+}
+// The strictest mock path tests a server-side secret reader with fake credentials.
+export function createCredentialProtectedMockHandler(config={}){
+ const budget=createMockBudget({store:config.budgetStore,cap:config.budgetCap});
+ const secretAccess=createMockSecretAccess({readSecret:config.readTestSecret});
+ return createHandler(config,{budget,secretAccess});
 }
 function createHandler({adminAuth,projectId,allowedUids,allowedOrigin,now=()=>Date.now(),limit=LIMITS.requestsPerMinute,quotas,quotaStore,env=process.env}={},protections){
  assertMockConfig(env);
@@ -36,6 +43,7 @@ function createHandler({adminAuth,projectId,allowedUids,allowedOrigin,now=()=>Da
    try{context=validateMessages(JSON.parse(rawBody).messages);}catch{return json(400,'Invalid conversation payload.');}
    if(containsLikelySecret(context))return json(400,'Remove credential-like text before sending a test message.');
    if(protections&&!reviewMockInput(context))return json(400,'Only predefined safe test prompts are enabled.');
+   if(protections?.secretAccess&&!await protections.secretAccess.available())return json(503,'Test credential unavailable.');
    const reply=mockReply(context).slice(0,LIMITS.maxOutputChars);
    if(protections&&!reviewMockOutput(context,reply))return json(503,'Mock output not approved.');
    let reserved;try{reserved=quota.reserve(context.reduce((sum,m)=>sum+m.text.length,0),reply.length);}catch{return json(503,'Quota storage unavailable.');}
