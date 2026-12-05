@@ -1,11 +1,9 @@
-/* Ribbon Relay — permanent startup. Earlier intros archived. */
+/* Zentra startup, isolated from the application and its stored preferences. */
 (() => {
   'use strict';
   const logoURL = './assets/zentra-logo.webp';
   const shell = document.querySelector('.app-shell');
   if (!shell) return;
-  const variant={id:'ribbon-relay',duration:11.5};
-  function blocked(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('low-data-mode')||['reduced','off'].includes(document.documentElement.dataset.zsMotion);}
   const css = document.createElement('style');
   css.textContent = [
     '.zentra-official-logo{object-fit:contain;border-radius:12%;filter:none!important}',
@@ -48,23 +46,17 @@
   ].join('\n');
   document.head.append(css);
 
-  function launch(){
-  if(document.getElementById('zentra-startup'))return 'An intro is already running.';
-  if(blocked())return 'Full motion is required for the intro. Check Appearance and Low-Data Mode.';
-  const duration=variant.duration,classic=false,blueprint=false,morph=true;
   let overlay;
   const image = new Image();
   image.onload = () => {
     overlay?.classList.add('zs-ready');
   };
   image.src = logoURL;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.classList.contains('low-data-mode') || ['reduced','off'].includes(document.documentElement.dataset.zsMotion)) return;
 
   overlay = document.createElement('div');
   overlay.id = 'zentra-startup';
-  overlay.dataset.variant=variant.id;
-  overlay.style.setProperty('--zs-duration',duration+'s');
-  if(!classic)overlay.classList.add('zs-variant');
-  if(morph)overlay.classList.add('zs-morph');
   overlay.classList.add('zs-waiting');
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-modal','true');
@@ -86,26 +78,11 @@
     '<img class="zs-final" src="'+logoURL+'" alt="" decoding="async"></div></div><div class="zs-word">ZENTRA</div></div>' +
     '<div class="zs-entry"><img src="./assets/zentra-mark-transparent.png" alt="" width="180" height="180"><strong>ZENTRA</strong><small>Everything. In one rotation.</small><button type="button" class="zs-enter" aria-label="Enter Zentra and start introduction"><span>Enter Zentra</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>' +
     '<button type="button" class="zs-skip">Skip intro</button>';
-  const art=overlay.querySelector('.zs-art');
   const prevFocus = document.activeElement;
   const previousInert = shell.inert;
   shell.inert = true;
   document.body.append(overlay);
   if (image.complete && image.naturalWidth) overlay.classList.add('zs-ready');
-  let motion=null;
-  if(morph){
-    // SVG geometry APIs may require a rendered element. Measure invisibly.
-    const stage=overlay.querySelector('.zs-stage');
-    stage.style.display='block';stage.style.visibility='hidden';
-    const paths=[...stage.querySelectorAll('.zs-arc > path')],originals=paths.map(p=>p.getAttribute('d'));
-    try{motion=window.ZentraShapeMotion?.prepare(overlay,variant.id,duration)||null;}
-    catch(error){
-      paths.forEach((p,i)=>{p.setAttribute('d',originals[i]);p.removeAttribute('opacity');});
-      stage.querySelector('.zs-motion-extras')?.remove();stage.querySelector('.zs-composition')?.remove();
-      console.warn('Zentra shape preview unavailable; using assembly fallback.',error);
-    }finally{stage.style.removeProperty('display');stage.style.removeProperty('visibility');}
-    if(motion)overlay.classList.add('zs-original-motion');else overlay.classList.add('zs-morph-fallback');
-  }
   const skip = overlay.querySelector('.zs-skip');
   const enter=overlay.querySelector('.zs-enter');
   const entry=overlay.querySelector('.zs-entry');
@@ -119,25 +96,85 @@
   const ease = t => t*t*(3-2*t);
   function recolor(now) {
     const t=(now-start)/1000;
-    const colorStart=classic?2.65:6.15;
-    const colorSpan=classic?.72:2.0;
-    if(motion){
-      try{motion.draw(t);}catch(error){motion.dispose?.();motion=null;overlay.classList.remove('zs-original-motion');overlay.classList.add('zs-morph-fallback');console.warn('Shape animation stopped.',error);}
-      if(motion){if(t<duration&&!ended)frame=requestAnimationFrame(recolor);return;}
-    }
     // A staggered moving orange wash, not an instant color switch.
     gradients.forEach((stops,i) => stops.forEach((stop,j) => {
-      const k=ease(Math.max(0,Math.min(1,(t-colorStart-i*.18-j*.20)/colorSpan)));
+      const k=ease(Math.max(0,Math.min(1,(t-2.65-i*.18-j*.20)/.72)));
       const c=initial[i][j].map((v,ch)=>Math.round(v+(target[j][ch]-v)*k));
       stop.setAttribute('stop-color','rgb('+c.join(',')+')');
     }));
-    if(t<(classic?4.1:8.65) && !ended) frame=requestAnimationFrame(recolor);
+    if(t<4.1 && !ended) frame=requestAnimationFrame(recolor);
+  }
+  // Use the very same transparent image the home page displays, at its actual
+  // responsive screen coordinates. No separate font or approximate landing point.
+  function alignHomeWordmark(){
+    if(ended)return;
+    const home=document.querySelector('.zentra-home:not([hidden])');
+    const destination=home?.querySelector('.zentra-home-wordmark:not([hidden])');
+    if(!destination?.complete || !destination.naturalWidth)return;
+    const rect=destination.getBoundingClientRect();
+    if(!rect.width || !rect.height)return;
+    const stage=overlay.querySelector('.zs-stage');
+    const mark=stage.querySelector('.zs-mark');
+    const art=stage.querySelector('.zs-art');
+    const current=art.getBoundingClientRect();
+
+    // The approved wordmark has its symbol in the left half. Match its visible
+    // diameter and center to the assembled startup artwork before the glide.
+    const initialWidth=current.width*.74/.414;
+    const initialHeight=initialWidth*rect.height/rect.width;
+    const initialLeft=current.left+current.width*.50-initialWidth*.25;
+    const initialTop=current.top+current.height*.475-initialHeight*.50;
+    const scale=initialWidth/rect.width;
+    const lockup=document.createElement('div');
+    lockup.setAttribute('aria-hidden','true');
+    Object.assign(lockup.style,{
+      position:'absolute',left:rect.left+'px',top:rect.top+'px',
+      width:rect.width+'px',height:rect.height+'px',pointerEvents:'none',
+      transformOrigin:'0 0',zIndex:'1',opacity:'1'
+    });
+    function layer(clip){
+      const img=document.createElement('img');
+      img.src=destination.currentSrc||destination.src;
+      img.alt='';
+      Object.assign(img.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',clipPath:clip});
+      lockup.append(img);
+      return img;
+    }
+    const symbol=layer('inset(0 50% 0 0)');
+    const text=layer('inset(0 0 0 50%)');
+    overlay.append(lockup);
+    // Freeze the assembled symbol at the handoff point and replace it gently.
+    const transform=getComputedStyle(mark).transform;
+    mark.style.animation='none';
+    mark.style.transform=transform;
+    const artTransform=getComputedStyle(art).transform;
+    art.style.animation='none';
+    art.style.transform=artTransform;
+    stage.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards',easing:'ease-out'});
+    symbol.animate([{opacity:0},{opacity:1}],{duration:260,fill:'both',easing:'ease-out'});
+    lockup.animate([
+      {transform:'translate('+(initialLeft-rect.left)+'px,'+(initialTop-rect.top)+'px) scale('+scale+')'},
+      {transform:'translate(0px,0px) scale(1)'}
+    ],{duration:1250,fill:'both',easing:'cubic-bezier(.22,.7,.24,1)'});
+    text.animate([
+      {clipPath:'inset(0 50% 0 50%)',opacity:0},
+      {clipPath:'inset(0 0% 0 50%)',opacity:1}
+    ],{delay:260,duration:970,fill:'both',easing:'ease-out'});
+    // Re-measure on resize, including a resized Chromebook window. The final
+    // overlay and homepage share an identical image box during the fade.
+    const realign=()=>{
+      const next=destination.getBoundingClientRect();
+      if(!next.width||!next.height)return;
+      Object.assign(lockup.style,{left:next.left+'px',top:next.top+'px',width:next.width+'px',height:next.height+'px'});
+    };
+    window.addEventListener('resize',realign,{signal:handoffEvents.signal});
+    setTimeout(()=>{if(!ended)realign();},1280);
   }
   const handoffEvents=new AbortController();
 
   function finish() {
     if(ended)return;
-    ended=true;motion?.dispose?.();clearTimeout(timer);clearTimeout(handoffTimer);cancelAnimationFrame(frame);handoffEvents.abort();
+    ended=true;clearTimeout(timer);clearTimeout(handoffTimer);cancelAnimationFrame(frame);handoffEvents.abort();
     document.removeEventListener('keydown',escape);
     document.dispatchEvent(new CustomEvent('zentra:intro-end'));
     overlay.remove();shell.inert=previousInert;
@@ -146,21 +183,21 @@
   function escape(e){if(e.key==='Escape'){e.preventDefault();finish();}}
   document.addEventListener('keydown',escape);
   skip.addEventListener('click',finish);
-  overlay.addEventListener('animationend',e=>{if(e.target===overlay&&['zs-exit','zsb-exit','zsc-exit'].includes(e.animationName))finish();});
+  overlay.addEventListener('animationend',e=>{if(e.target===overlay&&e.animationName==='zs-exit')finish();});
   function begin(){
     if(begun||ended)return;
     begun=true;
     entry.hidden=true;
     overlay.classList.remove('zs-waiting');
     start=performance.now();
+    // Start audio synchronously within the trusted click, not a timer or promise.
     document.dispatchEvent(new CustomEvent('zentra:intro-start',{detail:{start}}));
     frame=requestAnimationFrame(recolor);
-    timer=setTimeout(finish,Math.round(duration*1000+600));
+    handoffTimer=setTimeout(alignHomeWordmark,4130);
+    timer=setTimeout(finish,6900);
     skip.focus({preventScroll:true});
   }
   enter.addEventListener('click',begin,{once:true});
+  document.dispatchEvent(new CustomEvent('zentra:intro-ready'));
   enter.focus({preventScroll:true});
-  return '';
-  }
-  launch();
 })();
