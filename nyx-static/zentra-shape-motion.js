@@ -1,5 +1,4 @@
-/* Startup Studio III — four independent compositions using actual Zentra artwork.
-   Each runs once. No inherited assembly, snap, or looping finale. */
+/* Ribbon Relay — final choreography, actual logo contours and measured home landing. */
 (() => {
 'use strict';
 const NS='http://www.w3.org/2000/svg', W=1254, CX=624,CY=608;
@@ -33,9 +32,7 @@ function prepare(overlay,id,duration){
  make('path',{d:'M663 490Q711 508 739 557',stroke:'white','stroke-width':23,'stroke-linecap':'round',fill:'none'},fallback);
  function finalMark(v){opacity(official,loaded&&!failed?v:0);opacity(fallback,loaded&&!failed?0:v);}
  function wordmark(v,transform='none'){word.style.opacity=String(clamp(v));word.style.transform=transform;}
- const art=(parent,colors=hues)=>{const g=make('g',{},parent);shapes.forEach((d,i)=>make('path',{d,fill:colors[i]},g));make('circle',{cx:CX,cy:CY,r:165,fill:'#080808',stroke:'#666','stroke-width':3},g);make('path',{d:'M663 490Q711 508 739 557',fill:'none',stroke:'white','stroke-width':23,'stroke-linecap':'round'},g);return g;};
- let draw;
- if(id==='ribbon-relay'){
+ if(id!=='ribbon-relay')throw Error('Unknown composition');
   // A travelling band grows directly INSIDE the real crescent silhouettes.
   // Wide stroke masks reveal filled material, not traced outlines.
   const routes=[
@@ -46,95 +43,56 @@ function prepare(overlay,id,duration){
   const ribbons=shapes.map((d,i)=>{
    const m=make('mask',{id:'zsr-mask-'+i,maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:W},defs);
    const trace=make('path',{d:routes[i],fill:'none',stroke:'white','stroke-linecap':'round','stroke-linejoin':'round','pathLength':1,'stroke-dasharray':'1 1','stroke-dashoffset':1,'stroke-width':14},m);
-   const p=make('path',{d,fill:hues[i],mask:'url(#zsr-mask-'+i+')'},work);
+   const complete=make('rect',{width:W,height:W,fill:'white',opacity:0},m);
+   const gradient=make('linearGradient',{id:'zsr-ink-'+i,x1:'0%',y1:'0%',x2:'100%',y2:'100%'},defs);
+   const stops=[make('stop',{offset:'0%','stop-color':hues[i]},gradient),make('stop',{offset:'100%','stop-color':hues[i]},gradient)];
+   const p=make('path',{d,fill:'url(#zsr-ink-'+i+')',mask:'url(#zsr-mask-'+i+')'},work);
    const tip=make('path',{d:routes[i],fill:'none',stroke:hues[i],'stroke-width':11,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':'.065 1','stroke-dashoffset':.065,opacity:0},work);
-   return {trace,p,tip};
+   return {trace,p,tip,complete,stops};
   });
   const pupil=make('circle',{cx:CX,cy:CY,r:0,fill:'#090909',stroke:'#777','stroke-width':3},work);
-  draw=t=>{
-   ribbons.forEach(({trace,p,tip},i)=>{
+  const rgb=[[255,154,57],[76,174,255],[237,241,245]],orange=[[255,180,42],[255,105,0]];
+  let landing=null;
+  function setupLanding(){
+   const dest=document.querySelector('.zentra-home:not([hidden]) .zentra-home-wordmark:not([hidden])');
+   if(!dest?.complete||!dest.naturalWidth)return;
+   const target=dest.getBoundingClientRect(),mark=svg.getBoundingClientRect();
+   if(!target.width||!target.height||!mark.width)return;
+   const width=Math.min(mark.width*.74/.414,innerWidth-24);
+   const height=width*target.height/target.width;
+   const left=Math.max(12,Math.min(mark.left+mark.width*.5-width*.25,innerWidth-width-12));
+   const top=mark.top+mark.height*.485-height*.5;
+   const lock=document.createElement('div');lock.className='zs-ribbon-lockup';
+   Object.assign(lock.style,{position:'absolute',left:left+'px',top:top+'px',width:width+'px',height:height+'px',opacity:'0',pointerEvents:'none'});
+   function layer(clip){const el=document.createElement('img');el.src=dest.currentSrc||dest.src;el.alt='';Object.assign(el.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',clipPath:clip});lock.append(el);return el;}
+   layer('inset(0 50% 0 0)');
+   const text=layer('inset(0 0 0 50%)');
+   text.style.maskImage='linear-gradient(90deg,#000 0%,#000 42%,transparent 58%,transparent 100%)';text.style.maskSize='300% 100%';text.style.maskPosition='100% 0';
+   stage.append(lock);landing={dest,lock,text,left,top,width,height};
+  }
+  let attempted=false;
+  const draw=t=>{
+   ribbons.forEach(({trace,p,tip,complete,stops},i)=>{
     const start=.15+i*.86,u=phase(t,start,start+2.5),width=phase(t,start+.25,start+1.85);
     set(trace,'stroke-dashoffset',1-u);set(trace,'stroke-width',lerp(12,520,width));
-    opacity(p,phase(t,start,start+.35));
+    opacity(p,phase(t,start,start+.35));opacity(complete,phase(t,start+2.3,start+2.7));
+    stops.forEach((stop,j)=>{const q=phase(t,4.85+i*.12,6.55+i*.12);set(stop,'stop-color','rgb('+rgb[i].map((v,k)=>Math.round(lerp(v,orange[j][k],q))).join(',')+')');});
     set(tip,'stroke-dashoffset',-.94*u);opacity(tip,phase(t,start,start+.35)*(1-phase(t,start+1.4,start+2.55))*.9);
    });
    set(pupil,'r',165*phase(t,3.2,4.7));
-   const v=phase(t,5.1,6.65);opacity(work,1-v);finalMark(v);
-   wordmark(phase(t,6.55,7.7),'translateY('+lerp(9,0,phase(t,6.55,7.7))+'px)');
+   const v=phase(t,6.72,7.45);opacity(work,1-v);finalMark(v);
+   if(t>=7.65&&!attempted){attempted=true;setupLanding();}
+   if(landing){
+    const {dest,lock,text,left,top,width,height}=landing;
+    const target=dest.getBoundingClientRect(),u=phase(t,9.0,10.55),cross=phase(t,7.65,8.1),reveal=phase(t,8.05,8.95);
+    custom.style.opacity=String(1-cross);lock.style.opacity=String(cross);
+    text.style.opacity=String(reveal);text.style.maskPosition=(100*(1-reveal))+'% 0';
+    if(target.width&&target.height)Object.assign(lock.style,{left:lerp(left,target.left,u)+'px',top:lerp(top,target.top,u)+'px',width:lerp(width,target.width,u)+'px',height:lerp(height,target.height,u)+'px'});
+   }else wordmark(phase(t,7.65,8.75),'translateY('+lerp(7,0,phase(t,7.65,8.75))+'px)');
   };
- }else if(id==='foldfield'){
-  // Nine connected horizontal fields unfold like an accordion; the artwork
-  // is present from frame one and every field contains its actual portion.
-  const full=art(defs);set(full,'id','zsf-art');
-  const slices=Array.from({length:9},(_,i)=>{
-   const y=i*W/9,h=W/9+.8,clip=make('clipPath',{id:'zsf-clip-'+i,clipPathUnits:'userSpaceOnUse'},defs);
-   make('rect',{x:0,y,width:W,height:h},clip);
-   const row=make('g',{},work),inner=make('g',{'clip-path':'url(#zsf-clip-'+i+')'},row);
-   make('use',{href:'#zsf-art'},inner);
-   return {row,y,h};
-  });
-  draw=t=>{
-   slices.forEach(({row,y,h},i)=>{
-    const order=Math.abs(i-4),a=.25+order*.31,u=phase(t,a,a+2.9);
-    const sy=lerp(.055,1,u),shift=(i%2?1:-1)*lerp(340,0,u);
-    const center=y+h/2,cy=CY+(center-CY)*lerp(.13,1,u);
-    set(row,'transform','translate('+shift+' '+cy+') scale('+lerp(.82,1,u)+' '+sy+') translate(0 '+(-center)+')');
-    opacity(row,phase(t,a,a+.38));
-   });
-   const v=phase(t,4.8,6.1);opacity(work,1-v);finalMark(v);
-   wordmark(phase(t,5.55,6.85),'scaleX('+lerp(.82,1,phase(t,5.55,6.85))+')');
-  };
- }else if(id==='counterform'){
-  // The logo is revealed by material removal: an actual negative silhouette
-  // is subtracted from a solid disk. No fake crescents morph in afterwards.
-  const mask=make('mask',{id:'zsc-negative',maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:W},defs);
-  make('rect',{width:W,height:W,fill:'white'},mask);
-  const clip=make('clipPath',{id:'zsc-sweep',clipPathUnits:'userSpaceOnUse'},defs);
-  const sweep=make('rect',{x:-500,y:-900,width:0,height:3054,transform:'rotate(-25 624 608)'},clip);
-  const cut=make('g',{'clip-path':'url(#zsc-sweep)'},mask);
-  make('rect',{width:W,height:W,fill:'black'},cut);
-  shapes.forEach(d=>make('path',{d,fill:'white'},cut));
-  const under=art(work,['#ff9c39','#ff9c39','#ff9c39']);opacity(under,0);
-  const disk=make('circle',{cx:CX,cy:CY,r:0,fill:'#ff9c39',mask:'url(#zsc-negative)'},work);
-  const eye=make('circle',{cx:CX,cy:CY,r:0,fill:'#000'},work);
-  draw=t=>{
-   set(disk,'r',lerp(0,535,phase(t,.1,1.05)));
-   // Sweep subtracts all negative space from the disk; full logo fills
-   // underneath only after the carved contours are already visible.
-   set(sweep,'width',2500*phase(t,1.25,4.65));
-   opacity(under,phase(t,4.3,5.15));
-   set(eye,'r',165*phase(t,3.5,4.65));opacity(eye,1-phase(t,4.6,5.2));
-   const v=phase(t,5.25,6.45);opacity(work,1-v);finalMark(v);
-   wordmark(phase(t,6.4,7.35));
-  };
- }else if(id==='registration'){
-  // Each colored plate starts as a FULL image. A moving stencil registers
-  // it to a specific real crescent, like layers of a three-color print.
-  const plates=shapes.map((d,i)=>{
-   const mask=make('mask',{id:'zsg-mask-'+i,maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:W},defs);
-   const cover=make('rect',{x:0,y:0,width:W,height:W,fill:'white',opacity:1},mask);
-   make('path',{d,fill:'white'},mask);
-   // Remove the unregistered portions with an expanding inverse stencil.
-   const negative=make('path',{d:'M0 0H1254V1254H0Z '+d,fill:'black','fill-rule':'evenodd',opacity:0},mask);
-   const plate=make('g',{'mask':'url(#zsg-mask-'+i+')'},work);
-   const copy=art(plate,[hues[i],hues[i],hues[i]]);
-   return {plate,copy,negative,cover};
-  });
-  const eye=make('circle',{cx:CX,cy:CY,r:165,fill:'#060606',stroke:'#666','stroke-width':3,opacity:0},work);
-  draw=t=>{
-   plates.forEach(({plate,copy,negative},i)=>{
-    const a=i*.55,u=phase(t,a+.2,a+3.7),ink=phase(t,a+.1,a+.5);
-    const offset=(i-1)*lerp(290,0,u),y=(i===1?-1:1)*lerp(155,0,u);
-    set(copy,'transform','translate('+offset+' '+y+') rotate('+((i-1)*lerp(19,0,u))+' 624 608)');
-    opacity(plate,ink*(.48+.52*u));opacity(negative,phase(t,1.2+i*.36,4.4+i*.23));
-   });
-   opacity(eye,phase(t,4.35,5.0));
-   const v=phase(t,5.65,7.1);opacity(work,1-v);finalMark(v);
-   wordmark(phase(t,6.85,8.05),'translateX('+lerp(-14,0,phase(t,6.85,8.05))+'px)');
-  };
- }else throw Error('Unknown composition');
+
  draw(0);
- return {draw(t){draw(Math.max(0,Math.min(t,duration)));},dispose(){custom.remove();}};
+ return {draw(t){draw(Math.max(0,Math.min(t,duration)));},dispose(){custom.remove();landing?.lock.remove();}};
 }
 window.ZentraShapeMotion={prepare};
 })();
