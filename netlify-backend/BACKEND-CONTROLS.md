@@ -36,3 +36,35 @@ privacy, provider eligibility, and authorized network requirements in
 [the operator handoff](../ai-dev/ADULT-OPERATOR-HANDOFF.md) still apply.
 The operator must review these and approve a controlled release before any
 provider credential or paid access is activated. No API credits were used.
+
+## Netlify Blobs SDK integration
+
+`lib/netlify-budget-storage.mjs` now binds the ledger to the official
+`@netlify/blobs` SDK using the single site-wide store `zentra-budget`.
+Runtime storage uses Netlify's own function context; the local operator tool
+uses the authorized operator's existing Netlify credentials from the process
+environment, not arguments, browser input, or source. The private tool
+`operator-budget.mjs` supports only status and explicit initialization.
+It reports numeric totals or a generic storage error; it never reports
+credentials, and does not read Claude credentials. No HTTP route is added.
+
+Run the SDK tests using Node 22.12 or later:
+
+```sh
+npm ci --prefix netlify-backend --ignore-scripts
+node --test netlify-backend/tests/*.test.mjs
+node --test ai-dev/*.test.mjs
+```
+
+The SDK tests exercise the installed SDK's real HTTP protocol and conditional
+headers with an isolated fetch fixture; no requests leave the machine.
+All 60 original and 3 new SDK tests pass. Actual site storage is not yet
+provisioned or tested. An authorized operator can use their existing private
+Netlify environment configuration and the local status/initialize utility
+to verify and initialize the correct site after review. Do not provide
+Netlify access tokens in chat, command arguments, screenshots or GitHub.
+The operator should protect their environment and revoke obsolete tokens.
+
+The runtime credential interface remains test-only, and no Claude key binding,
+provider request, or real billing integration is enabled. No moderation or
+authentication protections were removed. No live AI requests are allowed.
