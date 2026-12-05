@@ -68,7 +68,7 @@
   if(settings)new MutationObserver(()=>{if(!settings.hidden){refreshStats();accent();}}).observe(settings,{attributes:true,attributeFilter:['hidden']});
   const home=$('.zentra-home');
   if(home)new MutationObserver(()=>{if(home.hidden)$('.zentra-discovery')?.classList.remove('zs-temporary-search');}).observe(home,{attributes:true,attributeFilter:['hidden']});
-  // Interface tones are synthesized locally; startup uses the original bundled MP3.
+  // Interface tones are synthesized locally; Ribbon Relay has its own sound module.
   let audio=null;
   function status(message){const el=$('#zs-audio-status');if(el)el.textContent=message;}
   const notes={signature:[[220,0,.36],[330,.13,.42],[440,.27,.52],[660,.43,.64]],nav:[[440,0,.10],[550,.055,.12]],portal:[[220,0,.22],[330,.08,.22],[494,.16,.35]]};
@@ -95,7 +95,7 @@
       else if(navigator.userActivation?.isActive)audio.resume().then(sound).catch(()=>status('The browser blocked interface audio.'));
     }catch{status('Interface audio is unavailable in this browser.');}
   }
-  $('#zn-reset-audio')?.addEventListener('click',()=>{for(const field of ['sound','navSound','portalSound','volume'])p[field]=defaults[field];save();syncFields();render();status('Interface audio defaults restored. Startup animations remain silent.');});
+  $('#zn-reset-audio')?.addEventListener('click',()=>{for(const field of ['sound','navSound','portalSound','volume'])p[field]=defaults[field];save();syncFields();render();status('Interface audio defaults restored.');});
   document.addEventListener('click',event=>{
     if(!p.sound)return;
     if(p.portalSound&&event.target.closest('a.zentra-portal[href]'))play('portal');
