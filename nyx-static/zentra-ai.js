@@ -1,3 +1,4 @@
+import {containsLikelyPrivateText,containsLikelyPrivateContext} from './zentra-ai-safety.mjs?v=1';
 import {guideReply} from './zentra-ai-core.js?v=4';
 import {buildContext,createLimiter,mockReply,chunks} from './zentra-ai-preview.mjs?v=1';
 (() => {
@@ -38,7 +39,7 @@ function drawHistory(){
   const open=document.createElement('button');open.type='button';open.className='zai-history-item';open.textContent=c.title;open.title=c.title;open.setAttribute('aria-current',c.id===active?'true':'false');
   open.onclick=()=>{stop();active=c.id;input.value='';resizeInput();draw();if(matchMedia('(max-width:800px)').matches)sidebar(false);};
   const rename=document.createElement('button');rename.type='button';rename.className='zai-icon';rename.textContent='⋯';rename.setAttribute('aria-label','Rename '+c.title);
-  rename.onclick=()=>{const value=prompt('Conversation name',c.title);if(value===null||!value.trim())return;c.title=value.trim().slice(0,80);persist();drawHistory();};
+  rename.onclick=()=>{const value=prompt('Conversation name',c.title);if(value===null||!value.trim())return;if(containsLikelyPrivateText(value)){status('Remove private information from the conversation name.');return;}c.title=value.trim().slice(0,80);persist();drawHistory();};
   row.append(open,rename);history.append(row);
  }
 }
@@ -100,7 +101,7 @@ function generate(c){
  if(job)return;
  if(!limiter.take()){status('Test rate limit reached. Try again in a minute.');return;}
  let response;
- try{response=mockReply(buildContext(c.messages),prompt=>guideReply(prompt,lookup));}
+ try{const context=buildContext(c.messages);if(containsLikelyPrivateContext(context)){status('This conversation contains possible private information. Start a new chat without it.');return;}response=mockReply(context,prompt=>guideReply(prompt,lookup));if(containsLikelyPrivateText(response)){status('A response was withheld because it may contain private information.');return;}}
  catch{status('Conversation could not be processed. Start a new chat or regenerate.');return;}
  const answer={role:'assistant',text:''},parts=chunks(response,12),j={chat:c,answer,timer:0};c.messages.push(answer);job=j;
  status('Streaming a local test response…');draw();resizeInput();
@@ -115,7 +116,7 @@ function generate(c){
  j.timer=setTimeout(tick,350);
 }
 function send(text){
- text=String(text).trim().slice(0,2000);if(!text||job)return;const c=current();
+ text=String(text).trim().slice(0,2000);if(!text||job)return;if(containsLikelyPrivateText(text)){status('Remove possible passwords, credentials, contact details or personal identifiers before sending.');return;}const c=current();
  // An interrupted request may leave a final user turn. Replace it before
  // generating to maintain alternating roles and avoid an invalid context.
  if(c.messages.at(-1)?.role==='user')c.messages.pop();
