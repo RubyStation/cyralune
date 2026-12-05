@@ -60,3 +60,42 @@ test('HTTP usage and daily cap',async t=>{
  assert.equal(usage.headers.get('cache-control'),'no-store');
  const data=await usage.json();assert.equal(data.used.requests,1);assert.equal(data.paidRequestsAllowed,false);
 });
+
+import {createQuotaStore} from './quota-store.mjs';
+import {mkdtempSync,rmSync,writeFileSync,mkdirSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+test('persistent mock quota survives a new server instance',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'zentra-quota-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ let time=0;const options={now:()=>time,limits:{requests:2,inputChars:10,outputChars:10}};
+ const first=createDailyQuota({...options,store:createQuotaStore(dir)});
+ assert.equal(first.reserve(5,5),true);
+ const second=createDailyQuota({...options,store:createQuotaStore(dir)});
+ assert.equal(second.snapshot().persistent,true);
+ assert.equal(second.snapshot().used.requests,1);
+ assert.equal(second.reserve(6,1),false);
+ assert.equal(second.reserve(5,5),true);
+ assert.equal(first.reserve(0,0),false);
+ assert.deepEqual(JSON.parse(readFileSync(join(dir,'quota.json'),'utf8')).used,{requests:2,inputChars:10,outputChars:10});
+ time=86400000;assert.equal(first.reserve(10,10),true);
+ time=0;assert.throws(()=>second.reserve(0,0),/clock/);
+});
+test('quota storage corruption and concurrent locks fail closed',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'zentra-quota-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const q=createDailyQuota({store:createQuotaStore(dir)});
+ writeFileSync(join(dir,'quota.json'),'invalid JSON');
+ assert.throws(()=>q.reserve(1,1));
+ writeFileSync(join(dir,'quota.json'),'{"day":"2026-12-04","used":{}}');
+ assert.throws(()=>q.reserve(1,1),/Invalid quota state/);
+ mkdirSync(join(dir,'quota.lock'));
+ assert.throws(()=>q.snapshot());
+});
+test('unavailable quota storage returns 503 without a response stream',async t=>{
+ const {server,token}=createDevServer({env:{},quotaStore:{transaction(){throw new Error('test storage failure');}}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>{server.closeAllConnections();server.close();});
+ const url='http://127.0.0.1:'+server.address().port,headers={authorization:'Bearer '+token,'content-type':'application/json'};
+ assert.equal((await fetch(url+'/usage',{headers})).status,503);
+ const r=await fetch(url+'/chat',{method:'POST',headers,body:JSON.stringify({messages:[user('hello')]})});
+ assert.equal(r.status,503);assert.match(await r.text(),/Quota storage unavailable/);
+});
