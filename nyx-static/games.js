@@ -6,7 +6,7 @@ const GAMES = [
   {id:'snowrider3d', name:'Snow Rider 3D', category:'Arcade', description:'A downhill winter arcade favorite.', playUrl:'./games/snowrider3d/index.html?v=20261201-3'},
   {id:'polytrack', name:'PolyTrack', category:'Driving', description:'Minimal racing, sharp turns, and time trials.', playUrl:'./games/polytrack/index.html'},
   {id:'geometrydash', name:'Geometry Dash', category:'Arcade', description:'A fast-paced rhythm platforming favorite.'},
-  {id:'subwaysurfers', name:'Subway Surfers', category:'Arcade', description:'The classic endless-running adventure.', playUrl:'./games/subwaysurfers/index.html'},
+  {id:'subwaysurfers', name:'Subway Surfers', category:'Arcade', description:'The classic endless-running adventure.', playUrl:'./games/subwaysurfers/index.html?v=20261204-1'},
   {id:'cookieclicker', name:'Cookie Clicker', category:'Other', description:'The original incremental clicking phenomenon.'},
   {id:'crossyroad', name:'Crossy Road', category:'Arcade', description:'Hop through traffic in this arcade classic.', playUrl:'./games/crossyroad/index.html'},
   {id:'run3', name:'Run 3', category:'Platformer', description:'Run and jump through twisting space tunnels.'},
