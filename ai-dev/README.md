@@ -50,3 +50,19 @@ Run `node --test ai-dev/*.test.mjs` to execute all 32 tests (24 existing plus 8 
 `createCredentialProtectedMockHandler` adds a server-side injected reader for the fixed test secret name `ZENTRA_TEST_CREDENTIAL`. Only synthetic fixture values are accepted; no provider API key may be used. The reader runs after authentication and mock input review, returns only an availability decision, suppresses error details, and is rechecked for each approved request so missing or rotated test credentials fail closed without reserving budget. No secret service is configured, and no real credential is retrieved by the application. This is a contract test, not managed storage or actual key rotation. The other local mock handlers remain unchanged in behavior. All 38 tests can be run using `node --test ai-dev/*.test.mjs`.
 
 Do not create live credentials for this build. Before proceeding to a live release, an eligible responsible operator must verify provider and intended-audience obligations, implement and test real input/output safety and privacy safeguards, actual Firebase authentication and durable distributed spend controls, then provision least-privilege managed secret access and verify it without exposing values. No hosting rewrites, provider requests or paid services are part of this prototype.
+
+## Browser privacy and safety guidance
+
+The AI preview now blocks recognizable credentials, email addresses, formatted US phone numbers and other narrow patterns before accepting new messages or conversation names. It checks context and proposed reply before streaming. The authenticated mock backend uses the same privacy gate. These checks are deliberately incomplete: do not submit actual private information. False positives may occur. Existing saved chats are not deleted; users can review or clear them using the existing privacy controls. The safety page discloses that responses are simulated and provides guidance on how to report concerns to a trusted adult or operator; it does not transmit reports or claim that a monitored reporting service exists. There are 41 local tests, including the original 38.
+
+## Required production review — live release remains blocked
+
+Anthropic's [guidelines for organizations serving minors](https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors) and [child safety guidance for developers](https://support.claude.com/en/articles/15591275-child-safety-guidance-for-developers) require a deployment-specific safety program. A responsible eligible operator must establish and verify:
+
+- Eligibility, provider terms and the intended audience; verified access/age assurance suitable to the audience, without collecting unnecessary identity data. Self-declared age or an unadvertised URL is not verification.
+- Actual input and output moderation, including a provider-recommended child-safety system prompt if available, independent safety testing, human escalation and controls for high-risk content; do not release unreviewed streaming output to users.
+- An accessible reporting mechanism monitored by an accountable operator, incident-response process, data retention/deletion rules and applicable child privacy obligations. The preview guidance is not a reporting backend or a privacy-law certification.
+- Production authentication, durable distributed limits, accurate provider-cost accounting, provider-side controls and managed credential storage with restricted service access.
+- Verified disclosures of external data processing, clear AI labeling, accessible education and review before any deployment.
+
+No checkbox, passing mock suite or configuration switch establishes provider eligibility or legal compliance. The operator must validate controls in a supervised environment and document their evidence before enabling any live model. No live provider connector, paid credentials or deployed backend were added here.
