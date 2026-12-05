@@ -1,19 +1,10 @@
-/* Startup Studio III — four independent compositions, with the preserved Blueprint and Classic. */
+/* Ribbon Relay — permanent startup. Earlier intros archived. */
 (() => {
   'use strict';
   const logoURL = './assets/zentra-logo.webp';
   const shell = document.querySelector('.app-shell');
   if (!shell) return;
-  const variants=[
-    {id:'blueprint',name:'Blueprint',duration:13,description:'The current traced logo, snap, three colors and orange reveal.'},
-    {id:'classic',name:'Classic',duration:6.3,description:'The original Zentra entrance.'},
-    {id:'ribbon-relay',name:'Ribbon Relay',duration:9.4,description:'A moving ribbon grows directly into the filled crescent silhouettes.'},
-    {id:'foldfield',name:'Foldfield',duration:8.6,description:'Nine sections of the real emblem unfold like an accordion.'},
-    {id:'counterform',name:'Counterform',duration:9.1,description:'A solid disk is carved into the exact logo by a moving negative stencil.'},
-    {id:'registration',name:'Registration',duration:10.1,description:'Three offset printing plates align and register to their individual crescent shapes.'}
-  ];
-  const key='zentra-startup-studio-v3';
-  function selected(){try{return variants.find(v=>v.id===localStorage.getItem(key))||variants[0];}catch{return variants[0];}}
+  const variant={id:'ribbon-relay',duration:11.5};
   function blocked(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('low-data-mode')||['reduced','off'].includes(document.documentElement.dataset.zsMotion);}
   const css = document.createElement('style');
   css.textContent = [
@@ -57,10 +48,10 @@
   ].join('\n');
   document.head.append(css);
 
-  function launch(variant=selected(),preview=false){
+  function launch(){
   if(document.getElementById('zentra-startup'))return 'An intro is already running.';
   if(blocked())return 'Full motion is required for the intro. Check Appearance and Low-Data Mode.';
-  const duration=variant.duration,classic=variant.id==='classic',blueprint=variant.id==='blueprint',morph=!classic&&!blueprint;
+  const duration=variant.duration,classic=false,blueprint=false,morph=true;
   let overlay;
   const image = new Image();
   image.onload = () => {
@@ -96,15 +87,6 @@
     '<div class="zs-entry"><img src="./assets/zentra-mark-transparent.png" alt="" width="180" height="180"><strong>ZENTRA</strong><small>Everything. In one rotation.</small><button type="button" class="zs-enter" aria-label="Enter Zentra and start introduction"><span>Enter Zentra</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>' +
     '<button type="button" class="zs-skip">Skip intro</button>';
   const art=overlay.querySelector('.zs-art');
-  if(blueprint)[...art.querySelectorAll('.zs-arc')].forEach((arc,i)=>{
-    arc.style.setProperty('--i',i);
-    const path=arc.querySelector('path');
-    path.classList.add('zs-drawn-fill');
-    const outline=path.cloneNode(false);
-    outline.classList.remove('zs-drawn-fill');outline.classList.add('zs-outline');
-    outline.removeAttribute('filter');outline.setAttribute('fill','none');outline.setAttribute('pathLength','1');
-    arc.append(outline);
-  });
   const prevFocus = document.activeElement;
   const previousInert = shell.inert;
   shell.inert = true;
@@ -125,7 +107,6 @@
     if(motion)overlay.classList.add('zs-original-motion');else overlay.classList.add('zs-morph-fallback');
   }
   const skip = overlay.querySelector('.zs-skip');
-  if(preview)skip.textContent='Close preview';
   const enter=overlay.querySelector('.zs-enter');
   const entry=overlay.querySelector('.zs-entry');
   const enterImage=entry.querySelector('img');
@@ -152,139 +133,6 @@
     }));
     if(t<(classic?4.1:8.65) && !ended) frame=requestAnimationFrame(recolor);
   }
-  // Use the very same transparent image the home page displays, at its actual
-  // responsive screen coordinates. No separate font or approximate landing point.
-  function alignHomeWordmark(){
-    if(ended)return;
-    const home=document.querySelector('.zentra-home:not([hidden])');
-    const destination=home?.querySelector('.zentra-home-wordmark:not([hidden])');
-    if(preview||!destination?.complete||!destination.naturalWidth)return;
-    const rect=destination.getBoundingClientRect();
-    if(!rect.width || !rect.height)return;
-    const stage=overlay.querySelector('.zs-stage');
-    const mark=stage.querySelector('.zs-mark');
-    const art=stage.querySelector('.zs-art');
-    const current=art.getBoundingClientRect();
-
-    // The approved wordmark has its symbol in the left half. Match its visible
-    // diameter and center to the assembled startup artwork before the glide.
-    const initialWidth=Math.min(current.width*.74/.414,Math.max(1,innerWidth-24));
-    const initialHeight=initialWidth*rect.height/rect.width;
-    const initialLeft=Math.max(12,Math.min(current.left+current.width*.50-initialWidth*.25,innerWidth-initialWidth-12));
-    const initialTop=current.top+current.height*.475-initialHeight*.50;
-    const scale=initialWidth/rect.width;
-    const origin='translate('+(initialLeft-rect.left)+'px,'+(initialTop-rect.top)+'px) scale('+scale+')';
-    const lockup=document.createElement('div');
-    lockup.setAttribute('aria-hidden','true');
-    Object.assign(lockup.style,{
-      position:'absolute',left:rect.left+'px',top:rect.top+'px',
-      width:rect.width+'px',height:rect.height+'px',pointerEvents:'none',
-      transformOrigin:'0 0',zIndex:'1',opacity:'1',transform:origin
-    });
-    function layer(clip){
-      const img=document.createElement('img');
-      img.src=destination.currentSrc||destination.src;
-      img.alt='';
-      Object.assign(img.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',clipPath:clip});
-      lockup.append(img);
-      return img;
-    }
-    const symbol=layer('inset(0 50% 0 0)');
-    const text=layer('inset(0 0 0 50%)');
-    text.style.maskImage='linear-gradient(90deg,#000 0%,#000 42%,transparent 58%,transparent 100%)';
-    text.style.maskSize='300% 100%';text.style.maskPosition='100% 0';
-    overlay.append(lockup);
-    // Freeze the assembled symbol at the handoff point and replace it gently.
-    const transform=getComputedStyle(mark).transform;
-    mark.style.animation='none';
-    mark.style.transform=transform;
-    const artTransform=getComputedStyle(art).transform;
-    art.style.animation='none';
-    art.style.transform=artTransform;
-    stage.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards',easing:'ease-out'});
-    symbol.animate([{opacity:0},{opacity:1}],{duration:260,fill:'both',easing:'ease-out'});
-    text.animate([
-      {maskPosition:'100% 0',opacity:0},
-      {maskPosition:'0% 0',opacity:1}
-    ],{delay:120,duration:1250,fill:'both',easing:'ease-in-out'});
-    lockup.animate([
-      {transform:origin},
-      {transform:'translate(0px,0px) scale(1)'}
-    ],{delay:1500,duration:1500,fill:'both',easing:'cubic-bezier(.22,.7,.24,1)'});
-    // Re-measure on resize, including a resized Chromebook window. The final
-    // overlay and homepage share an identical image box during the fade.
-    const realign=()=>{
-      const next=destination.getBoundingClientRect();
-      if(!next.width||!next.height)return;
-      Object.assign(lockup.style,{left:next.left+'px',top:next.top+'px',width:next.width+'px',height:next.height+'px'});
-    };
-    window.addEventListener('resize',realign,{signal:handoffEvents.signal});
-    setTimeout(()=>{if(!ended)realign();},3050);
-  }
-  function classicHandoff(){
-    if(ended)return;
-    const home=document.querySelector('.zentra-home:not([hidden])');
-    const destination=home?.querySelector('.zentra-home-wordmark:not([hidden])');
-    if(!destination?.complete || !destination.naturalWidth)return;
-    const rect=destination.getBoundingClientRect();
-    if(!rect.width || !rect.height)return;
-    const stage=overlay.querySelector('.zs-stage');
-    const mark=stage.querySelector('.zs-mark');
-    const art=stage.querySelector('.zs-art');
-    const current=art.getBoundingClientRect();
-
-    // The approved wordmark has its symbol in the left half. Match its visible
-    // diameter and center to the assembled startup artwork before the glide.
-    const initialWidth=current.width*.74/.414;
-    const initialHeight=initialWidth*rect.height/rect.width;
-    const initialLeft=current.left+current.width*.50-initialWidth*.25;
-    const initialTop=current.top+current.height*.475-initialHeight*.50;
-    const scale=initialWidth/rect.width;
-    const lockup=document.createElement('div');
-    lockup.setAttribute('aria-hidden','true');
-    Object.assign(lockup.style,{
-      position:'absolute',left:rect.left+'px',top:rect.top+'px',
-      width:rect.width+'px',height:rect.height+'px',pointerEvents:'none',
-      transformOrigin:'0 0',zIndex:'1',opacity:'1'
-    });
-    function layer(clip){
-      const img=document.createElement('img');
-      img.src=destination.currentSrc||destination.src;
-      img.alt='';
-      Object.assign(img.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',clipPath:clip});
-      lockup.append(img);
-      return img;
-    }
-    const symbol=layer('inset(0 50% 0 0)');
-    const text=layer('inset(0 0 0 50%)');
-    overlay.append(lockup);
-    // Freeze the assembled symbol at the handoff point and replace it gently.
-    const transform=getComputedStyle(mark).transform;
-    mark.style.animation='none';
-    mark.style.transform=transform;
-    const artTransform=getComputedStyle(art).transform;
-    art.style.animation='none';
-    art.style.transform=artTransform;
-    stage.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards',easing:'ease-out'});
-    symbol.animate([{opacity:0},{opacity:1}],{duration:260,fill:'both',easing:'ease-out'});
-    lockup.animate([
-      {transform:'translate('+(initialLeft-rect.left)+'px,'+(initialTop-rect.top)+'px) scale('+scale+')'},
-      {transform:'translate(0px,0px) scale(1)'}
-    ],{duration:1250,fill:'both',easing:'cubic-bezier(.22,.7,.24,1)'});
-    text.animate([
-      {clipPath:'inset(0 50% 0 50%)',opacity:0},
-      {clipPath:'inset(0 0% 0 50%)',opacity:1}
-    ],{delay:260,duration:970,fill:'both',easing:'ease-out'});
-    // Re-measure on resize, including a resized Chromebook window. The final
-    // overlay and homepage share an identical image box during the fade.
-    const realign=()=>{
-      const next=destination.getBoundingClientRect();
-      if(!next.width||!next.height)return;
-      Object.assign(lockup.style,{left:next.left+'px',top:next.top+'px',width:next.width+'px',height:next.height+'px'});
-    };
-    window.addEventListener('resize',realign,{signal:handoffEvents.signal});
-    setTimeout(()=>{if(!ended)realign();},1280);
-  }
   const handoffEvents=new AbortController();
 
   function finish() {
@@ -305,34 +153,14 @@
     entry.hidden=true;
     overlay.classList.remove('zs-waiting');
     start=performance.now();
-    // Intro playback is deliberately silent.
+    document.dispatchEvent(new CustomEvent('zentra:intro-start',{detail:{start}}));
     frame=requestAnimationFrame(recolor);
-    if(!preview&&blueprint)handoffTimer=setTimeout(alignHomeWordmark,9000);
-    if(!preview&&classic)handoffTimer=setTimeout(classicHandoff,4130);
     timer=setTimeout(finish,Math.round(duration*1000+600));
     skip.focus({preventScroll:true});
   }
   enter.addEventListener('click',begin,{once:true});
-  if(preview)begin();else enter.focus({preventScroll:true});
+  enter.focus({preventScroll:true});
   return '';
   }
-  const list=document.querySelector('#zs-intro-list'),notice=document.querySelector('#zs-intro-status');
-  function draw(){
-    if(!list)return;
-    list.replaceChildren();
-    const chosen=selected();
-    for(const v of variants){
-      const card=document.createElement('article');card.className='glass settings-card zs-intro-card';card.dataset.selected=String(chosen.id===v.id);
-      const title=document.createElement('h3');title.textContent=v.name;
-      const meta=document.createElement('p');meta.className='zs-intro-meta';meta.textContent=v.duration+' seconds'+(chosen.id===v.id?' · Selected':'');
-      const desc=document.createElement('p');desc.className='muted';desc.textContent=v.description;
-      const actions=document.createElement('div');actions.className='button-row';
-      const play=document.createElement('button');play.className='button';play.type='button';play.textContent='Preview';play.onclick=()=>{const error=launch(v,true);if(notice)notice.textContent=error||'Previewing '+v.name+'. Selection unchanged.';};
-      const use=document.createElement('button');use.className='button zs-primary';use.type='button';use.textContent=chosen.id===v.id?'Selected':'Use this intro';use.disabled=chosen.id===v.id;
-      use.onclick=()=>{try{localStorage.setItem(key,v.id);draw();if(notice)notice.textContent=v.name+' will play on your next visit.';list.querySelector('[data-selected="true"] button')?.focus();}catch{if(notice)notice.textContent='Could not save your selection.';}};
-      actions.append(play,use);card.append(title,meta,desc,actions);list.append(card);
-    }
-  }
-  document.querySelector('#zs-intro-reset')?.addEventListener('click',()=>{try{localStorage.removeItem(key);draw();if(notice)notice.textContent='Blueprint restored.';}catch{if(notice)notice.textContent='Could not save your selection.';}});
-  draw();launch();
+  launch();
 })();
