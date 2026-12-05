@@ -1,4 +1,4 @@
-/* Startup Studio II — Blueprint is the default, with Classic and eight geometric experiments. */
+/* Startup Studio III — four independent compositions, with the preserved Blueprint and Classic. */
 (() => {
   'use strict';
   const logoURL = './assets/zentra-logo.webp';
@@ -7,16 +7,12 @@
   const variants=[
     {id:'blueprint',name:'Blueprint',duration:13,description:'The current traced logo, snap, three colors and orange reveal.'},
     {id:'classic',name:'Classic',duration:6.3,description:'The original Zentra entrance.'},
-    {id:'fusion',name:'Fusion',duration:13,description:'Three circles merge and reshape into the emblem.'},
-    {id:'echo',name:'Echo',duration:13,description:'Expanding rings bend into the three crescents.'},
-    {id:'origami',name:'Origami',duration:13,description:'Angular sheets fold, then unfold into smooth curves.'},
-    {id:'metamorphosis',name:'Metamorphosis',duration:13,description:'Elongated shapes stretch and curl into the emblem.'},
-    {id:'replication',name:'Replication',duration:13,description:'One crescent duplicates, separates and reshapes.'},
-    {id:'mosaic',name:'Mosaic',duration:13,description:'Twelve tiles gather into three continuous shapes.'},
-    {id:'negative-space',name:'Negative Space',duration:13,description:'Moving cutouts carve the logo from a solid orange disk.'},
-    {id:'aperture',name:'Aperture',duration:13,description:'Three curved blades open to reveal the pupil.'}
+    {id:'ribbon-relay',name:'Ribbon Relay',duration:9.4,description:'A moving ribbon grows directly into the filled crescent silhouettes.'},
+    {id:'foldfield',name:'Foldfield',duration:8.6,description:'Nine sections of the real emblem unfold like an accordion.'},
+    {id:'counterform',name:'Counterform',duration:9.1,description:'A solid disk is carved into the exact logo by a moving negative stencil.'},
+    {id:'registration',name:'Registration',duration:10.1,description:'Three offset printing plates align and register to their individual crescent shapes.'}
   ];
-  const key='zentra-startup-studio-v2';
+  const key='zentra-startup-studio-v3';
   function selected(){try{return variants.find(v=>v.id===localStorage.getItem(key))||variants[0];}catch{return variants[0];}}
   function blocked(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('low-data-mode')||['reduced','off'].includes(document.documentElement.dataset.zsMotion);}
   const css = document.createElement('style');
@@ -120,13 +116,13 @@
     const stage=overlay.querySelector('.zs-stage');
     stage.style.display='block';stage.style.visibility='hidden';
     const paths=[...stage.querySelectorAll('.zs-arc > path')],originals=paths.map(p=>p.getAttribute('d'));
-    try{motion=window.ZentraShapeMotion?.prepare(overlay,variant.id)||null;}
+    try{motion=window.ZentraShapeMotion?.prepare(overlay,variant.id,duration)||null;}
     catch(error){
       paths.forEach((p,i)=>{p.setAttribute('d',originals[i]);p.removeAttribute('opacity');});
-      stage.querySelector('.zs-motion-extras')?.remove();
+      stage.querySelector('.zs-motion-extras')?.remove();stage.querySelector('.zs-composition')?.remove();
       console.warn('Zentra shape preview unavailable; using assembly fallback.',error);
     }finally{stage.style.removeProperty('display');stage.style.removeProperty('visibility');}
-    if(!motion)overlay.classList.add('zs-morph-fallback');
+    if(motion)overlay.classList.add('zs-original-motion');else overlay.classList.add('zs-morph-fallback');
   }
   const skip = overlay.querySelector('.zs-skip');
   if(preview)skip.textContent='Close preview';
@@ -144,7 +140,10 @@
     const t=(now-start)/1000;
     const colorStart=classic?2.65:6.15;
     const colorSpan=classic?.72:2.0;
-    if(motion)try{motion.draw(t);}catch(error){motion=null;overlay.classList.add('zs-morph-fallback');console.warn('Shape animation stopped.',error);}
+    if(motion){
+      try{motion.draw(t);}catch(error){motion.dispose?.();motion=null;overlay.classList.remove('zs-original-motion');overlay.classList.add('zs-morph-fallback');console.warn('Shape animation stopped.',error);}
+      if(motion){if(t<duration&&!ended)frame=requestAnimationFrame(recolor);return;}
+    }
     // A staggered moving orange wash, not an instant color switch.
     gradients.forEach((stops,i) => stops.forEach((stop,j) => {
       const k=ease(Math.max(0,Math.min(1,(t-colorStart-i*.18-j*.20)/colorSpan)));
@@ -290,7 +289,7 @@
 
   function finish() {
     if(ended)return;
-    ended=true;clearTimeout(timer);clearTimeout(handoffTimer);cancelAnimationFrame(frame);handoffEvents.abort();
+    ended=true;motion?.dispose?.();clearTimeout(timer);clearTimeout(handoffTimer);cancelAnimationFrame(frame);handoffEvents.abort();
     document.removeEventListener('keydown',escape);
     document.dispatchEvent(new CustomEvent('zentra:intro-end'));
     overlay.remove();shell.inert=previousInert;
@@ -299,23 +298,21 @@
   function escape(e){if(e.key==='Escape'){e.preventDefault();finish();}}
   document.addEventListener('keydown',escape);
   skip.addEventListener('click',finish);
-  overlay.addEventListener('animationend',e=>{if(e.target===overlay&&['zs-exit','zsb-exit'].includes(e.animationName))finish();});
+  overlay.addEventListener('animationend',e=>{if(e.target===overlay&&['zs-exit','zsb-exit','zsc-exit'].includes(e.animationName))finish();});
   function begin(){
     if(begun||ended)return;
     begun=true;
     entry.hidden=true;
     overlay.classList.remove('zs-waiting');
     start=performance.now();
-    // Start audio synchronously within the trusted click, not a timer or promise.
-    document.dispatchEvent(new CustomEvent('zentra:intro-start',{detail:{start}}));
+    // Intro playback is deliberately silent.
     frame=requestAnimationFrame(recolor);
-    if(!preview&&!classic)handoffTimer=setTimeout(alignHomeWordmark,9000);
+    if(!preview&&blueprint)handoffTimer=setTimeout(alignHomeWordmark,9000);
     if(!preview&&classic)handoffTimer=setTimeout(classicHandoff,4130);
     timer=setTimeout(finish,Math.round(duration*1000+600));
     skip.focus({preventScroll:true});
   }
   enter.addEventListener('click',begin,{once:true});
-  document.dispatchEvent(new CustomEvent('zentra:intro-ready'));
   if(preview)begin();else enter.focus({preventScroll:true});
   return '';
   }
