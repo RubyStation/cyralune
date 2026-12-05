@@ -231,12 +231,22 @@ modal.addEventListener('close', () => {
 });
 $('#game-preview-image').addEventListener('error', event => { event.target.hidden = true; });
 
+let launchGeneration = 0;
+let loadTimer = 0;
+let reportedStatus = false;
 function loadGame() {
   if (!selectedGame?.playUrl) return;
-  gameStatus.textContent = `Loading ${selectedGame.name} from Cryalune…`;
+  const generation = ++launchGeneration;
+  reportedStatus = false;
+  clearTimeout(loadTimer);
+  gameStatus.textContent = `Loading ${selectedGame.name}…`;
   $('#game-player-title').textContent = selectedGame.name;
   frame.title = `${selectedGame.name} game`;
   frame.src = selectedGame.playUrl;
+  loadTimer = setTimeout(() => {
+    if (generation !== launchGeneration || !player.open || reportedStatus) return;
+    gameStatus.textContent = 'The game is taking longer than expected. If it has not started, close it and try again. Missing files or access restrictions may prevent playback.';
+  }, 20000);
 }
 
 $('#game-preview-test').addEventListener('click', () => {
@@ -250,35 +260,52 @@ $('#game-preview-test').addEventListener('click', () => {
 
 frame.addEventListener('load', () => {
   if (!player.open || frame.getAttribute('src') !== selectedGame?.playUrl) return;
-  // Give the original 2048 start-up animation a frame to create its first tiles.
+  const generation = launchGeneration;
   setTimeout(() => {
-    if (!player.open || frame.getAttribute('src') !== selectedGame?.playUrl) return;
+    if (generation !== launchGeneration || !player.open || frame.getAttribute('src') !== selectedGame?.playUrl || reportedStatus) return;
     try {
       const game = frame.contentDocument;
-      if (selectedGame.id === '2048' && (!game?.querySelector('.game-container') || !frame.contentWindow?.GameManager)) {
-        gameStatus.textContent = 'The game did not initialize. Close and select Play to try again.';
+      if (game && (/^\s*(404|page not found|not found)\b/i.test(game.title || '') || game.querySelector('.app-shell'))) {
+        reportedStatus = true;
+        clearTimeout(loadTimer);
+        gameStatus.textContent = 'The game page is missing or returned the site instead. The complete game build is required.';
         return;
       }
-      gameStatus.textContent = selectedGame.id === 'snowrider3d'
-        ? 'Snow Rider page opened. The game engine is still loading.'
-        : selectedGame.id === '2048'
-          ? '2048 loaded. Use the arrow keys or swipe to move tiles.'
-          : `${selectedGame.name} opened. Follow the in-game instructions to play.`;
+      if (selectedGame.id === '2048' && (!game?.querySelector('.game-container') || !frame.contentWindow?.GameManager)) {
+        gameStatus.textContent = '2048 has not initialized yet. Close and select Play to retry if it remains stuck.';
+        return;
+      }
+      if (selectedGame.id === '2048') {
+        reportedStatus = true; clearTimeout(loadTimer);
+        gameStatus.textContent = '2048 loaded. Use the arrow keys or swipe to move tiles.';
+      } else {
+        gameStatus.textContent = `${selectedGame.name} page opened. Waiting for its game engine; follow the in-game instructions when ready.`;
+      }
       frame.contentWindow.focus();
     } catch {
-      gameStatus.textContent = 'The game opened. Check whether the tiles respond to your controls.';
+      gameStatus.textContent = 'The game page opened, but Zentra cannot verify that the engine is ready.';
     }
   }, 350);
+});
+
+frame.addEventListener('error', () => {
+  if (!player.open) return;
+  reportedStatus = true;clearTimeout(loadTimer);
+  gameStatus.textContent = 'The game page could not load. Check your connection and access permissions.';
 });
 
 window.addEventListener('message', event => {
   if (!player.open || event.origin !== location.origin || event.source !== frame.contentWindow) return;
   if (event.data?.type !== 'cryalune-game-status' || event.data.game !== selectedGame?.id) return;
-  if (event.data.status === 'ready' || event.data.status === 'error') gameStatus.textContent = event.data.text;
+  if ((event.data.status === 'ready' || event.data.status === 'error') && typeof event.data.text === 'string') {
+    reportedStatus = true; clearTimeout(loadTimer);
+    gameStatus.textContent = event.data.text.slice(0, 400);
+  }
 });
 
 $('#game-close').addEventListener('click', () => player.close());
 player.addEventListener('close', () => {
+  launchGeneration++;clearTimeout(loadTimer);reportedStatus=false;
   frame.removeAttribute('src');
   frame.src = 'about:blank';
   if (selectedGame) {
