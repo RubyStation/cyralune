@@ -57,3 +57,10 @@
 .zai-workspace[hidden],.zai-locked[hidden]{display:none!important}
 .zai-locked{min-height:calc(100dvh - 165px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;gap:14px;color:#eee;box-sizing:border-box}
 .zai-locked h1{font-size:clamp(26px,5vw,42px);margin:0;letter-spacing:-.04em}.zai-locked p{max-width:440px;color:#bdbdc5;margin:0;line-height:1.5}.zai-locked .button-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* Intelligence preview — preserve the existing monochrome layout. */
+#zai-stop[hidden],#zai-send[hidden]{display:none!important}
+.zai-regenerate{padding:5px 7px;border:1px solid #ffffff24;border-radius:7px;white-space:nowrap}.zai-regenerate:disabled{opacity:.35}
+.zai-test-status{font-size:10px;color:#a9a9b4;line-height:1.4;margin:7px 0 0;text-align:center;min-height:1.4em}
+.zai-message-text p{margin:0 0 8px}.zai-message-text p:last-child{margin-bottom:0}.zai-message-text h3,.zai-message-text h4,.zai-message-text h5{margin:8px 0;font-weight:650;line-height:1.4}.zai-message-text ul{padding-left:22px;margin:8px 0}.zai-message-text code{font:12px/1.5 ui-monospace,monospace;background:#ffffff0d;border-radius:4px;padding:2px 4px}.zai-message-text pre{max-width:100%;overflow:auto;padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#111115;white-space:pre;line-height:1.5}.zai-message-text pre code{background:none;padding:0}
+@media(max-width:420px){.zai-composer-bottom{gap:5px}.zai-regenerate{font-size:10px!important}.zai-mode{font-size:10px}}
