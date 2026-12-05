@@ -76,3 +76,7 @@ Run `node --test ai-dev/*.test.mjs` (43 tests, including two added loopback/clie
 ## Supervised review and adult handoff
 
 See [ADULT-OPERATOR-HANDOFF.md](ADULT-OPERATOR-HANDOFF.md) for the outstanding production safeguards, approved operator responsibilities, and secure credential storage during a future reviewed deployment. The in-memory supervised review workflow does not enable live model access. The local suite now contains 49 tests.
+
+## Netlify hosting readiness (no AI requests)
+
+The root `netlify.toml` configures an isolated Netlify site: publish `netlify-backend/public` and functions `netlify-backend/functions`. Firebase hosting remains unchanged. The only deployed-capable function is a non-sensitive, read-only readiness probe at `/.netlify/functions/readiness`. No chat, secrets, provider calls, cross-origin access, development-server exposure or live model integration is enabled. An eligible operator can import the repository into a separate Netlify project to validate the free hosting environment; do not configure live keys or activate AI services. The local test suite now contains 52 tests. This checks hosting readiness only, not production compliance.
