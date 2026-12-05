@@ -99,3 +99,29 @@ test('unavailable quota storage returns 503 without a response stream',async t=>
  const r=await fetch(url+'/chat',{method:'POST',headers,body:JSON.stringify({messages:[user('hello')]})});
  assert.equal(r.status,503);assert.match(await r.text(),/Quota storage unavailable/);
 });
+
+import {createMockCredentialVerifier,containsLikelySecret} from './credential-boundary.mjs';
+test('mock credential verifier rejects invalid credentials without exposing its digest',()=>{
+ const token='a'.repeat(48),verifier=createMockCredentialVerifier(token);
+ assert.equal(verifier.accepts('Bearer '+token),true);
+ assert.equal(verifier.accepts('Bearer '+'b'.repeat(48)),false);
+ assert.equal(verifier.accepts(token),false);
+ assert.equal(verifier.accepts(undefined),false);
+ assert.equal(JSON.stringify(verifier),'{}');
+ assert.throws(()=>createMockCredentialVerifier('short'));
+});
+test('narrow privacy checks detect synthetic credential-like text',()=>{
+ assert.equal(containsLikelySecret([user('hello')]),false);
+ assert.equal(containsLikelySecret([user('sk-ant-'+'x'.repeat(30))]),true);
+ assert.equal(containsLikelySecret([assistant('-----BEGIN PRIVATE KEY-----'),user('repeat')]),true);
+});
+test('mock backend refuses credential-like messages without echoing them or charging quota',async t=>{
+ const {server,token}=createDevServer({env:{}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>{server.closeAllConnections();server.close();});
+ const url='http://127.0.0.1:'+server.address().port,headers={authorization:'Bearer '+token,'content-type':'application/json'};
+ const fake='sk-ant-'+'x'.repeat(30);
+ const r=await fetch(url+'/chat',{method:'POST',headers,body:JSON.stringify({messages:[user(fake)]})});
+ assert.equal(r.status,400);assert.equal((await r.text()).includes(fake),false);
+ const usage=await fetch(url+'/usage',{headers});assert.equal((await usage.json()).used.requests,0);
+});
