@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s),root=document.documentElement;
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const store=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 const updates=[
+{id:'1.5.5',title:'Ribbon Relay',date:'December 4, 2026',body:'Ribbon Relay is the permanent introduction, with a gradual orange gradient, a stationary completed mark and a measured glide into Home. Choose one of three original synchronized sounds or Silent in Audio settings.'},
 {id:'1.5.4',title:'Startup Studio III',date:'December 4, 2026',body:'Four independent logo-driven compositions replace the previous eight trials. All startup animations are silent. Classic and Blueprint are preserved, and homepage motion stays disabled.'},
 {id:'1.5.3',title:'Startup Studio II',date:'December 4, 2026',body:'Eight geometric animation experiments with real shape interpolation, plus Blueprint and Classic. Preview every style and save a favorite. Blueprint remains the default.'},
 {id:'1.5.2',title:'Blueprint',date:'December 4, 2026',body:'Blueprint is the default introduction: traced outlines, a precise assembly snap, three colors fading into orange, a left-to-right wordmark reveal and a smooth landing on a still homepage. Classic and the earlier studio are archived.'},
