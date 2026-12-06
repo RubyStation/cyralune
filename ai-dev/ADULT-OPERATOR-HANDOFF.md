@@ -40,3 +40,14 @@ For the initial supervised pilot, the existing lifetime ledger conservatively re
 Before any actual request, the operator must provision and validate real identity/age assurance, durable review storage, a real classifier, reporting and retention processes, provider account limits, and an authorized private operator interface. The default deployment remains readiness-only. No provider secret belongs in that deployment yet.
 
 Run `node --test ai-dev/*.test.mjs netlify-backend/tests/*.test.mjs`. Passing tests do not constitute production compliance certification.
+
+## Messaging integration status
+
+The new internal messaging service binds the Claude draft connector to the
+durable review workflow and includes separate user/reviewer transport
+handlers. The browser-side message client understands pending and released
+responses, but is not activated in the public Zentra page. Production
+authentication, verified enrollment, real moderation, private operator
+access and deployment configuration remain outstanding; the service is not
+a deployed chat endpoint. See the messaging integration section in
+[Netlify backend controls](../netlify-backend/BACKEND-CONTROLS.md).

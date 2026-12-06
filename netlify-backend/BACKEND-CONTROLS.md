@@ -126,3 +126,33 @@ enforced on access, not a background erasure guarantee. Existing budget
 storage and production functions are unchanged.
 
 The full local suite has 78 tests, including five new storage/review tests.
+
+## Supervised messaging integration
+
+The internal Claude connector is now composed with the verified-role queue,
+content gate, durable review store and budget ledger by
+`lib/messaging-service.mjs`. The module provides separate user and reviewer
+request handlers with strict action schemas, authenticated role separation,
+separate HTTPS origins, bounded request bodies and sanitized responses.
+A user submits a message and reads the released result; the reviewer approves
+the input, generates a single provider draft, and independently approves or
+rejects the output. The user cannot generate directly or supply a model, key,
+upstream address, role, or reviewer decision. The browser message client
+`nyx-static/zentra-reviewed-messages.mjs` handles pending/released states via
+a trusted host-supplied authenticated transport. It is not wired into the
+public mock page yet and contains no network destination.
+
+The runtime composition uses the site-wide Netlify stores, without creating
+or resetting them automatically. Both request handlers are intentionally
+outside the published functions directory. No live endpoint or CORS policy
+is enabled. Production still requires real independently verified identity
+and audience enrollment, the real moderation classifier, separately
+authorized operator access, review storage provisioning, monitored reporting
+and retention, a reviewed hosting/transport configuration, pricing and
+provider-side budget controls. The existing conservative $10 reservations
+remain unchanged. Do not set a live credential until the deployment is
+independently validated.
+
+The full local test suite now passes 88 tests, including end-to-end fixture
+delivery through the browser client, separate role enforcement and rejection
+of malformed requests. No actual provider call is performed.
