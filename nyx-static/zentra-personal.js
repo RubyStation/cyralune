@@ -2,18 +2,19 @@
   'use strict';
   const root=document.documentElement;
   const key='zentra-personal-v1';
-  const defaults={name:'',avatar:'diamond',division:'none',motion:'full',customAccent:false,layout:'standard',showSearch:true,showSlogan:true,showGreeting:false,sound:true,startupSound:true,navSound:true,portalSound:true,volume:100,soundPreset:'03-glass-signature'};
+  const defaults={motion:'full',customAccent:false,layout:'standard',showSearch:true,showSlogan:true,sound:true,startupSound:true,navSound:true,portalSound:true,volume:100,soundPreset:'03-glass-signature'};
   const $=s=>document.querySelector(s);
   const all=s=>[...document.querySelectorAll(s)];
-  const choices={avatar:['diamond','star','orbit','bolt','initial'],division:['none','anime','games','ai'],motion:['full','reduced','off'],layout:['standard','compact','minimal'],soundPreset:['01-orbital-rise','02-system-awakening','03-glass-signature','04-eclipse']};
+  const choices={motion:['full','reduced','off'],layout:['standard','compact','minimal'],soundPreset:['01-orbital-rise','02-system-awakening','03-glass-signature','04-eclipse']};
   let p={...defaults};
   try{
     const raw=JSON.parse(localStorage.getItem(key)||'{}');
     if(raw&&typeof raw==='object'){
       for(const [name,allowed] of Object.entries(choices))if(allowed.includes(raw[name]))p[name]=raw[name];
       for(const name of Object.keys(defaults))if(typeof defaults[name]==='boolean'&&typeof raw[name]==='boolean')p[name]=raw[name];
-      if(typeof raw.name==='string')p.name=raw.name.trim().slice(0,24);
       if(Number.isFinite(raw.volume))p.volume=Math.max(0,Math.min(100,raw.volume));
+      // Remove legacy profile details without resetting unrelated preferences.
+      if(['name','avatar','division','showGreeting'].some(field=>Object.hasOwn(raw,field)))save();
     }
   }catch{}
   function save(){try{localStorage.setItem(key,JSON.stringify(p));}catch{}}
@@ -30,20 +31,14 @@
     root.dataset.zsSearch=p.showSearch?'on':'off';root.dataset.zsSlogan=p.showSlogan?'on':'off';
     root.dataset.zsAccent=p.customAccent?'custom':'division';
     accent();
-    const name=p.name||'Visitor';
-    const symbols={diamond:'◈',star:'✦',orbit:'◎',bolt:'ϟ',initial:Array.from(name)[0]?.toUpperCase()||'G'};
-    all('[data-zs-avatar]').forEach(el=>el.textContent=symbols[p.avatar]);
-    all('[data-zs-name]').forEach(el=>el.textContent=name);
-    all('[data-zs-division]').forEach(el=>el.textContent=p.division==='none'?'Local profile · This device':'Favorite division: '+({anime:'Anime',games:'Games',ai:'AI'}[p.division]));
-    const greeting=$('#zs-greeting');if(greeting){greeting.hidden=!p.showGreeting;greeting.textContent='Welcome, '+name+'.';}
     const volume=$('#zs-volume-label');if(volume)volume.textContent=p.volume+'%';
   }
-  const fields={name:'zs-name',avatar:'zs-avatar',division:'zs-division',motion:'zs-motion',customAccent:'zs-custom-accent',layout:'zs-layout',showSearch:'zs-show-search',showSlogan:'zs-show-slogan',showGreeting:'zs-show-greeting',sound:'zs-sound',startupSound:'zs-startup-sound',navSound:'zs-nav-sound',portalSound:'zs-portal-sound',volume:'zs-volume',soundPreset:'zn-sound-preset'};
+  const fields={motion:'zs-motion',customAccent:'zs-custom-accent',layout:'zs-layout',showSearch:'zs-show-search',showSlogan:'zs-show-slogan',sound:'zs-sound',startupSound:'zs-startup-sound',navSound:'zs-nav-sound',portalSound:'zs-portal-sound',volume:'zs-volume',soundPreset:'zn-sound-preset'};
   function syncFields(){for(const [field,id] of Object.entries(fields)){const el=$('#'+id);if(!el)continue;if(el.type==='checkbox')el.checked=p[field];else el.value=p[field];}}
   for(const [field,id] of Object.entries(fields)){
     const el=$('#'+id);if(!el)continue;
     el.addEventListener(el.type==='range'||el.type==='text'?'input':'change',()=>{
-      p[field]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):field==='name'?el.value.trim().slice(0,24):el.value;
+      p[field]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;
       save();render();
       if(field==='sound'&&p.sound)play('signature',true);
       if(field==='showSearch'&&!p.showSearch)$('.zentra-discovery')?.classList.remove('zs-temporary-search');
@@ -56,12 +51,10 @@
   function selectCategory(id){
     all('[data-zs-category]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.zsCategory===id)));
     all('[data-zs-group]').forEach(el=>el.hidden=el.dataset.zsGroup!==id);
-    if(id==='profile')refreshStats();
+    if(id==='data')refreshStats();
   }
   all('[data-zs-category]').forEach(el=>el.addEventListener('click',()=>selectCategory(el.dataset.zsCategory)));
-  $('#zs-profile-button')?.addEventListener('click',()=>{selectCategory('profile');location.hash='#settings';});
-  $('#zs-reset-profile')?.addEventListener('click',()=>{for(const field of ['name','avatar','division'])p[field]=defaults[field];save();syncFields();render();});
-  $('#zs-reset-layout')?.addEventListener('click',()=>{for(const field of ['layout','showSearch','showSlogan','showGreeting'])p[field]=defaults[field];save();syncFields();render();});
+  $('#zs-reset-layout')?.addEventListener('click',()=>{for(const field of ['layout','showSearch','showSlogan'])p[field]=defaults[field];save();syncFields();render();});
   $('#accent-input')?.addEventListener('input',accent);
   new MutationObserver(accent).observe(root,{attributes:true,attributeFilter:['data-cr-theme']});
   const settings=$('[data-view="settings"]');
@@ -106,7 +99,7 @@
   document.addEventListener('click',event=>{
     if(!p.sound)return;
     if(p.portalSound&&event.target.closest('a.zentra-portal[href]'))play('portal');
-    else if(p.navSound&&event.target.closest('#nav a,.rail .mark,[data-video-tab],#zs-profile-button'))play('nav');
+    else if(p.navSound&&event.target.closest('#nav a,.rail .mark,[data-video-tab]'))play('nav');
   });
   function startIntroSound(){
     if(!document.getElementById('zentra-startup')||!startedAt)return;
