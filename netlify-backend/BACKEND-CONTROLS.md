@@ -87,3 +87,19 @@ access token is not required and should be revoked.
 Run `node --test ai-dev/*.test.mjs netlify-backend/tests/*.test.mjs`
 after installing the pinned backend dependencies. The suite has 69 tests.
 No live model connection or public chat access is added.
+
+## Correction: initialize on successful deployment, not during a build
+
+Netlify build-plugin credentials can write only deploy-specific stores, which
+would not preserve the site-wide budget across deployments. The old plugin is
+no longer registered in `netlify.toml`; it is retained for reference only.
+The new `budget-on-deploy` function subscribes to Netlify's signed
+`deploySucceeded` event. It runs only when the explicit initialization flag
+is set and Netlify reports a published, ready, production deploy for the
+current site. It uses Netlify's own function storage credentials, initializes
+the same site-wide ledger conditionally, and reads it back. No public chat
+endpoint, user-controlled amount, secret, or paid request is exposed.
+The operator must check the function logs and Blobs page after deployment,
+then remove the initialization flag. A successful deployment alone does not
+prove storage initialization succeeded. No actual cloud execution has been
+verified; the 73 local tests cover the logic with fixtures.
