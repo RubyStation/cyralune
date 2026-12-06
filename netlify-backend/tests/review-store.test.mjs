@@ -75,3 +75,72 @@ test('corrupt state and private data fail closed',async()=>{
   f.corrupt();
   assert.equal((await f.queue().submit(alice,'Study question')).status,503);
 });
+
+test('provider claim is exclusive and user cannot read pending draft',async()=>{
+  const f=fixture();await f.initialize();
+  const {id}=await f.queue().submit(alice,'Explain fractions');
+  assert.equal((await f.queue().claimProviderInput(reviewer,id)).status,409);
+  await f.queue().reviewInput(reviewer,id,'approve');
+  assert.equal((await f.queue().claimProviderInput(alice,id)).status,403);
+  const claims=await Promise.all([f.queue().claimProviderInput(reviewer,id),f.queue().claimProviderInput(reviewer,id)]);
+  assert.deepEqual(claims.map(x=>x.status).sort(),[200,409]);
+  assert.equal((await f.queue().stageAnswer(reviewer,id,'Preview')).status,409);
+  assert.equal((await f.queue().stageProviderDraft(reviewer,id,'Fraction example')).status,200);
+  assert.equal((await f.queue().getResult(alice,id)).answer,undefined);
+  await f.queue().reviewOutput(reviewer,id,'approve');
+  assert.equal((await f.queue().getResult(alice,id)).answer,'Fraction example');
+});
+
+import {createClaudeDraftConnector,MODEL,MAX_CHARGE} from '../lib/claude-draft.mjs';
+async function connectorFixture({enabled=true,key=true,allow=true,outputAllow=true,reserve=true,response,fetchError=false}={}){
+  const f=fixture();await f.initialize();
+  const q=f.queue(),{id}=await q.submit(alice,'Explain fractions');
+  await q.reviewInput(reviewer,id,'approve');
+  const calls=[],charges=[];
+  const connector=createClaudeDraftConnector({queue:q,
+    env:{ZENTRA_PROVIDER_ENABLED:enabled?'1':'0',...(key?{ZENTRA_CLAUDE_API_KEY:'sk-ant-test-fixture'}:{})},
+    classify:async({kind})=>({decision:(kind==='input'?allow:outputAllow)?'allow':'deny'}),
+    budget:{async reserve(amount){charges.push(amount);return reserve;}},
+    fetchImpl:async(url,options)=>{
+      calls.push({url,options});
+      if(fetchError)throw Error('synthetic private provider failure');
+      return new Response(JSON.stringify(response??{type:'message',model:MODEL,role:'assistant',stop_reason:'end_turn',usage:{input_tokens:20,output_tokens:10},content:[{type:'text',text:'Fractions represent parts of a whole.'}]}));
+    }
+  });
+  return {q,connector,id,calls,charges,f};
+}
+test('connector makes one bounded provider-format request only after verified approval and reserves first',async()=>{
+  const {q,connector,id,calls,charges}=await connectorFixture();
+  assert.equal((await connector.draft(alice,id)).status,403);
+  const results=await Promise.all([connector.draft(reviewer,id),connector.draft(reviewer,id)]);
+  assert.deepEqual(results.map(x=>x.status).sort(),[200,409]);
+  assert.equal(calls.length,1);assert.deepEqual(charges,[MAX_CHARGE]);
+  const {url,options}=calls[0],body=JSON.parse(options.body);
+  assert.equal(url,'https://api.anthropic.com/v1/messages');
+  assert.equal(options.redirect,'error');assert.equal(body.model,MODEL);
+  assert.equal(body.max_tokens,512);assert.equal(body.stream,false);
+  assert.equal(body.tools,undefined);assert.deepEqual(body.messages,[{role:'user',content:'Explain fractions'}]);
+  assert.equal(options.headers.Authorization,'Bearer sk-ant-test-fixture');
+  assert.equal((await q.getResult(alice,id)).answer,undefined);
+  assert.equal(results.find(x=>x.status===200).answer,undefined);
+  await q.reviewOutput(reviewer,id,'approve');
+  assert.equal((await q.getResult(alice,id)).answer,'Fractions represent parts of a whole.');
+});
+test('disabled mode, missing key, denied input, and exhausted budget never contact provider',async()=>{
+  for(const [opts,status] of [[{enabled:false},503],[{key:false},503],[{allow:false},422],[{reserve:false},429]]){
+    const {connector,id,calls}=await connectorFixture(opts);
+    assert.equal((await connector.draft(reviewer,id)).status,status);
+    assert.equal(calls.length,0);
+  }
+});
+test('denied output, malformed response, and provider errors never release a draft or retry',async()=>{
+  for(const [opts,status] of [[{outputAllow:false},422],[{response:{error:'private fixture'}},502],[{fetchError:true},503]]){
+    const {q,connector,id,calls,charges,f}=await connectorFixture(opts);
+    assert.deepEqual(await connector.draft(reviewer,id),{status});
+    assert.equal((await q.getResult(alice,id)).state,'provider-failed');
+    assert.equal((await q.getResult(alice,id)).answer,undefined);
+    assert.equal((await connector.draft(reviewer,id)).status,409);
+    assert.equal(calls.length,1);assert.deepEqual(charges,[MAX_CHARGE]);
+    assert.equal(f.snapshot().items[0].prompt,null);
+  }
+});

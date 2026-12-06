@@ -68,6 +68,25 @@ export function createSupervisedReviewQueue({adminAuth,projectId,userUids,review
    const answer=cleaned(text,6000);if(!answer)return fail(400);
    i.answer=answer;i.state='awaiting-output-review';return {status:200,...summary(i)};
   }),
+  // A durable, atomic claim prevents concurrent provider calls for one item.
+  // These methods are server-side only, never browser endpoints.
+  claimProviderInput:action(reviewer,(_uid,_t,id)=>{
+   if(!stateStore)return fail(503);
+   const i=operatorItem(id);if(!i)return fail(404);
+   if(i.state!=='input-approved')return fail(409);
+   i.state='provider-processing';return {status:200,...summary(i),prompt:i.prompt};
+  }),
+  stageProviderDraft:action(reviewer,(_uid,_t,id,text)=>{
+   const i=operatorItem(id);if(!i)return fail(404);
+   if(i.state!=='provider-processing')return fail(409);
+   const answer=cleaned(text,6000);if(!answer)return fail(400);
+   i.answer=answer;i.state='awaiting-output-review';return {status:200,...summary(i)};
+  }),
+  failProviderDraft:action(reviewer,(_uid,_t,id)=>{
+   const i=operatorItem(id);if(!i)return fail(404);
+   if(i.state!=='provider-processing')return fail(409);
+   i.state='provider-failed';i.prompt=null;i.answer=null;return {status:200,...summary(i)};
+  }),
   reviewOutput:action(reviewer,(_uid,_t,id,decision)=>{
    const i=operatorItem(id);if(!i)return fail(404);
    if(i.state!=='awaiting-output-review')return fail(409);

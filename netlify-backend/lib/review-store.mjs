@@ -5,14 +5,14 @@ import {containsLikelyPrivateText} from '../../nyx-static/zentra-ai-safety.mjs';
 
 const KEY='review-queue-v1';
 const SCHEMA='zentra-reviewed-delivery-v1';
-const STATES=new Set(['awaiting-input-review','input-approved','awaiting-output-review','released','input-rejected','output-rejected','reported','report-resolved']);
+const STATES=new Set(['awaiting-input-review','input-approved','provider-processing','awaiting-output-review','released','input-rejected','output-rejected','reported','report-resolved','provider-failed']);
 const REPORTS=new Set(['unsafe-content','privacy','other']);
 const text=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n&&!containsLikelyPrivateText(s);
 function validRecord(r) {
   if (!r || typeof r.id!=='string'||! /^[0-9a-f-]{36}$/i.test(r.id) ||
       typeof r.uid!=='string'||!r.uid.trim()||r.uid.length>128 ||
       !STATES.has(r.state)||!Number.isSafeInteger(r.expiresAt)||r.expiresAt<=0) return false;
-  const hasPrompt=['awaiting-input-review','input-approved','awaiting-output-review'].includes(r.state);
+  const hasPrompt=['awaiting-input-review','input-approved','provider-processing','awaiting-output-review'].includes(r.state);
   const hasAnswer=['awaiting-output-review','released'].includes(r.state);
   return (hasPrompt ? text(r.prompt,2000) : r.prompt===null) &&
     (hasAnswer ? text(r.answer,6000) : r.answer===null) &&
