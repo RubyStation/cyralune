@@ -1,6 +1,13 @@
 # Separate Netlify readiness project. Firebase Hosting remains unchanged.
 [build]
+  command = "npm ci --prefix netlify-backend --ignore-scripts --no-audit --no-fund"
   publish = "netlify-backend/public"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[plugins]]
+  package = "./netlify-backend/budget-build-plugin"
 
 [functions]
   directory = "netlify-backend/functions"

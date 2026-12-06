@@ -68,3 +68,22 @@ The operator should protect their environment and revoke obsolete tokens.
 The runtime credential interface remains test-only, and no Claude key binding,
 provider request, or real billing integration is enabled. No moderation or
 authentication protections were removed. No live AI requests are allowed.
+
+## Token-free budget bootstrap on Netlify
+
+The optional local build plugin uses Netlify's own build-plugin Blobs
+credentials. It does not need a personal access token or Claude API key.
+An authorized operator can enable the single non-secret environment variable
+`ZENTRA_INITIALIZE_BUDGET=1` in the production build context, run a reviewed
+production deploy, check the deploy summary and the site's Blobs page, and
+then remove the variable. The plugin is inert by default and on previews and
+local builds. Existing ledger reservations are not reset. It verifies the
+ledger readback and fails the opted-in build with a sanitized message if
+storage is unavailable. Automated tests use isolated fixtures; actual
+Netlify execution still requires verification. The build may consume Netlify
+deployment credits; no AI requests are made. The previous exposed personal
+access token is not required and should be revoked.
+
+Run `node --test ai-dev/*.test.mjs netlify-backend/tests/*.test.mjs`
+after installing the pinned backend dependencies. The suite has 69 tests.
+No live model connection or public chat access is added.
