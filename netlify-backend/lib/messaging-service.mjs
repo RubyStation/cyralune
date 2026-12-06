@@ -7,6 +7,8 @@ import {createClaudeDraftConnector} from './claude-draft.mjs';
 import {createContentGate} from './content-gate.mjs';
 import {openRuntimeReviewStore} from './review-store.mjs';
 import {openRuntimeBudget} from './netlify-budget-storage.mjs';
+import {createProductionAccess} from './production-access.mjs';
+import {createProductionClassifier} from './production-safety.mjs';
 
 const headers=Object.freeze({
   'content-type':'application/json; charset=utf-8','cache-control':'no-store',
@@ -109,5 +111,12 @@ export function createMessagingHandlers({adminAuth,projectId,userUids,reviewerUi
 // Future trusted Netlify runtime composition only. No storage provisioning,
 // exported HTTP function, or automatic invocation occurs here.
 export function createRuntimeMessagingHandlers(config){
-  return createMessagingHandlers({...config,stateStore:openRuntimeReviewStore(),budget:openRuntimeBudget()});
+  const adminAuth=createProductionAccess(config);
+  const classify=createProductionClassifier({moderate:config.moderate});
+  // Do not accept an unvalidated classifier or substituted transport from a
+  // browser/production runtime configuration. No public handler is installed.
+  return createMessagingHandlers({
+    ...config,adminAuth,classify,fetchImpl:globalThis.fetch,
+    stateStore:openRuntimeReviewStore(),budget:openRuntimeBudget()
+  });
 }

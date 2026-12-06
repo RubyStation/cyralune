@@ -9,7 +9,7 @@ export function createFirebaseAuthBoundary({adminAuth,projectId,allowedUids,now=
  return Object.freeze({async authenticate(header){
   if(typeof header!=='string'||header.length>8192||!/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(header))return denied(401);
   let claims;
-  try{claims=await verify(header.slice(7),true);}catch(error){return denied(invalidCodes.has(error?.code)?401:503);}
+  try{claims=await verify(header.slice(7),true);}catch(error){return denied(error?.code==='auth/zentra-enrollment-denied'?403:invalidCodes.has(error?.code)?401:503);}
   const seconds=Math.floor(now()/1000);
   if(!Number.isFinite(seconds)||!claims||claims.aud!==projectId||claims.iss!==`https://securetoken.google.com/${projectId}`||typeof claims.uid!=='string'||!claims.uid.trim()||claims.uid.length>128||claims.sub!==claims.uid||!Number.isSafeInteger(claims.exp)||claims.exp<=seconds||!Number.isSafeInteger(claims.iat)||claims.iat>seconds||!Number.isSafeInteger(claims.auth_time)||claims.auth_time>seconds)return denied(401);
   if(claims.firebase?.sign_in_provider==='anonymous'||!allowed.has(claims.uid))return denied(403);

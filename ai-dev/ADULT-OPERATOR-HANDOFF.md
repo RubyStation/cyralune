@@ -51,3 +51,12 @@ authentication, verified enrollment, real moderation, private operator
 access and deployment configuration remain outstanding; the service is not
 a deployed chat endpoint. See the messaging integration section in
 [Netlify backend controls](../netlify-backend/BACKEND-CONTROLS.md).
+
+## Production access checks
+
+The production runtime now validates current Firebase user records and
+independently assigned enrollment, requires a fresh second-factor sign-in
+for reviewers, and validates complete safety decisions before a provider
+draft can be shown. No real identity or moderation service was configured.
+The operator must validate enrollment, review processes and provider
+requirements before live activation; tests use synthetic dependencies only.

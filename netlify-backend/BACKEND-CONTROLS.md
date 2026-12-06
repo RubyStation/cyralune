@@ -156,3 +156,30 @@ independently validated.
 The full local test suite now passes 88 tests, including end-to-end fixture
 delivery through the browser client, separate role enforcement and rejection
 of malformed requests. No actual provider call is performed.
+
+## Production access and safety validation
+
+The runtime composition now wraps Firebase Admin Auth with a production-only
+enrollment policy. It requires revocation-aware verification, verified email,
+an independently assigned allowlist and unexpired enrollment on both the
+signed token and the current account record. Reviewer membership is separate
+and additionally requires independently documented adult reviewer eligibility,
+a recent sign-in and a second factor. The claims are not proof of actual age:
+the operator must independently verify enrollment before assigning access and
+must not expose claim assignment or reviewer enrollment to visitors.
+
+The runtime moderation contract requires a separately validated classifier
+to make an explicit decision for every required safety/privacy category on
+both input and output. Missing, uncertain, flagged, conflicting or unavailable
+decisions are rejected. Local privacy protection also catches recognizable
+Netlify token and bearer-token strings. Human input/output review and the
+budget ledger remain required.
+
+These checks are implemented and tested with synthetic identity and
+moderation fixtures (94 tests total). A deployed Firebase Admin SDK,
+independently approved enrollment and reviewer assignments, working
+second-factor authentication, an evaluated real moderation service,
+operational monitoring and deletion, and independent release approval are
+still not configured. The runtime adapter does not create a public endpoint
+or activate the Claude key. Review the provider's current youth-serving
+application requirements and confirm the approved network and use case.
