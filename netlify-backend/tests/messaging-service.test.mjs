@@ -19,13 +19,14 @@ function storage(){
   }
  };
 }
-async function fixture({enabled=true,denyOutput=false,initialize=true,denyInput=false}={}){
+async function fixture({enabled=true,denyOutput=false,initialize=true,denyInput=false,cooldown=false}={}){
  const reviewStore=createReviewStore(storage()),budget=createBudgetLedger(storage()),calls=[],classifications=[];
  if(initialize){await reviewStore.initialize();await budget.initialize();}
- const now=()=>1700000000000,projectId='demo-messaging';
- const config={projectId,now,userUids:[alice,bob,'guest'],reviewerUids:[adult],userOrigin,reviewerOrigin,stateStore:reviewStore,budget,
+ let currentTime=1700000000000;
+ const now=()=>currentTime,projectId='demo-messaging';
+ const config={projectId,now,submitCooldownMs:cooldown?3000:0,userUids:[alice,bob,'guest'],reviewerUids:[adult],userOrigin,reviewerOrigin,stateStore:reviewStore,budget,
   adminAuth:{async verifyIdToken(token,revoked){
-   assert.equal(revoked,true);const uid=token.split('.')[1],seconds=now()/1000;
+   assert.equal(revoked,true);const uid=token.split('.')[1],seconds=Math.floor(now()/1000);
    return {uid,sub:uid,aud:projectId,iss:'https://securetoken.google.com/'+projectId,iat:seconds-1,exp:seconds+100,auth_time:seconds-1,firebase:{sign_in_provider:uid==='guest'?'anonymous':'password'}};
   }},
   env:{ZENTRA_PROVIDER_ENABLED:enabled?'1':'0',ZENTRA_CLAUDE_API_KEY:'sk-ant-fixture-not-real'},
@@ -45,11 +46,11 @@ async function fixture({enabled=true,denyOutput=false,initialize=true,denyInput=
     ...(method==='POST'?{body:opts.raw??JSON.stringify(body)}:{})
   });
   const r=await handler(request);assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(r.headers.get('access-control-allow-origin'),null);
-  return {status:r.status,...await r.json()};
+  return {status:r.status,...await r.json(),...(r.headers.has('retry-after')?{retryAfter:Number(r.headers.get('retry-after'))}:{})};
  };
  const user=(uid,body,opts)=>call('user',uid,body,opts);
  const reviewer=(body,opts)=>call('reviewer',adult,body,opts);
- return {user,reviewer,call,calls,classifications,budget,config};
+ return {user,reviewer,call,calls,classifications,budget,config,advance:ms=>currentTime+=ms};
 }
 test('full messaging transport delivers a provider fixture only after both approvals across runtime instances',async()=>{
  const f=await fixture();
@@ -140,4 +141,30 @@ test('browser message client receives released answers only and rejects malforme
  await assert.rejects(()=>client.result(id));
  const malformed=createReviewedMessageClient({transport:async()=>new Response(JSON.stringify({id,state:'awaiting-output-review',expiresAt:123,answer:'unreviewed'}))});
  await assert.rejects(()=>malformed.result(id));
+});
+
+test('three-second send cooldown is atomic across instances and survives message removal',async()=>{
+ const f=await fixture({cooldown:true});
+ const message={action:'submit',text:'Study question'};
+ const results=await Promise.all([f.user(alice,message),f.user(alice,message)]);
+ assert.deepEqual(results.map(x=>x.status).sort(),[201,429]);
+ assert.equal(results.find(x=>x.status===429).retryAfter,3);
+ assert.deepEqual(f.classifications,['input']);
+ await f.user(alice,{action:'remove',id:results.find(x=>x.status===201).id});
+ assert.equal((await f.user(alice,message)).status,429);
+ assert.equal((await f.user(bob,message)).status,201);
+ f.advance(2999);
+ const early=await f.user(alice,message);
+ assert.equal(early.status,429);assert.equal(early.retryAfter,1);
+ f.advance(1);
+ assert.equal((await f.user(alice,message)).status,201);
+ assert.equal(f.calls.length,0);
+});
+test('cooldown is reserved before moderation, even for rejected submissions',async()=>{
+ const f=await fixture({cooldown:true,denyInput:true});
+ const message={action:'submit',text:'Study question'};
+ assert.equal((await f.user(alice,message)).status,422);
+ assert.equal((await f.user(alice,message)).status,429);
+ assert.deepEqual(f.classifications,['input']);
+ assert.deepEqual(f.calls,[]);
 });

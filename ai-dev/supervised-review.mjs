@@ -2,14 +2,15 @@
 // deployment or real identity verification is configured by this module.
 // An operator must supply a trusted Firebase Admin SDK and verified allowlists.
 // Optional transaction storage persists review state; no remote route is exposed.
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {createFirebaseAuthBoundary} from './firebase-auth.mjs';
 import {assertMockConfig} from './guard.mjs';
 import {containsLikelyPrivateText} from '../nyx-static/zentra-ai-safety.mjs';
 const reportKinds=new Set(['unsafe-content','privacy','other']);
 const fail=status=>({status});
-export function createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,now=()=>Date.now(),ttlMs=60*60*1000,maxItems=40,env=process.env,stateStore}={}){
+export function createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,now=()=>Date.now(),ttlMs=60*60*1000,maxItems=40,env=process.env,stateStore,submitCooldownMs=0}={}){
  assertMockConfig(env);
+ if(![0,3000].includes(submitCooldownMs)||(submitCooldownMs&&!stateStore))throw Error('Invalid submission cooldown configuration.');
  if(!Array.isArray(userUids)||!userUids.length||!Array.isArray(reviewerUids)||!reviewerUids.length||reviewerUids.some(uid=>userUids.includes(uid)))throw Error('Separate verified user and reviewer access lists required.');
  if(!Number.isSafeInteger(ttlMs)||ttlMs<1||ttlMs>24*60*60*1000||!Number.isSafeInteger(maxItems)||maxItems<1||maxItems>100)throw Error('Invalid review retention or capacity.');
  const user=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:userUids,now});
@@ -21,7 +22,7 @@ export function createSupervisedReviewQueue({adminAuth,projectId,userUids,review
    const next=structuredClone(memory),result=fn(next);memory=next;return result;
  };
  const time=()=>{const value=now();if(!Number.isSafeInteger(value)||value<0)throw Error('Review clock unavailable.');return value;};
- const expire=(state)=>{const t=time();if(t<state.lastTime)throw Error('Review clock moved backwards.');state.lastTime=t;for(const [id,item] of items)if(item.expiresAt<=t)items.delete(id);return t;};
+ const expire=(state)=>{const t=time();if(t<state.lastTime)throw Error('Review clock moved backwards.');state.lastTime=t;if(state.cooldowns)state.cooldowns=state.cooldowns.filter(entry=>entry.until>t);for(const [id,item] of items)if(item.expiresAt<=t)items.delete(id);return t;};
  const cleaned=(value,max)=>typeof value==='string'&&value.trim()&&value.length<=max&&!containsLikelyPrivateText(value)?value.trim():null;
  const summary=item=>({id:item.id,state:item.state,expiresAt:item.expiresAt});
  const action=(auth,fn)=>async(header,...args)=>{
@@ -29,7 +30,7 @@ export function createSupervisedReviewQueue({adminAuth,projectId,userUids,review
    return await transaction(state=>{
     items=new Map(state.items.map(item=>[item.id,item]));
     const t=expire(state);
-    const result=fn(identity.uid,t,...args);
+    const result=fn(identity.uid,t,...args,state);
     state.items=[...items.values()];return result;
    });}
   catch{return fail(503);}
@@ -38,6 +39,19 @@ export function createSupervisedReviewQueue({adminAuth,projectId,userUids,review
  const ownedItem=(uid,id)=>{const item=operatorItem(id);return item?.uid===uid?item:undefined;};
  return Object.freeze({
   purgeExpired:action(reviewer,()=>({status:200})),
+  // Reserve a send attempt before external moderation or generation. No prompt
+  // or credential is stored. A separate short-lived marker survives deletion,
+  // refresh and concurrent requests on different function instances.
+  reserveSubmission:action(user,(uid,t,state)=>{
+   if(!submitCooldownMs)return {status:200};
+   const key=createHash('sha256').update(uid).digest('hex');
+   state.cooldowns??=[];
+   const existing=state.cooldowns.find(entry=>entry.key===key);
+   if(existing)return {status:429,retryAfter:Math.ceil((existing.until-t)/1000)};
+   if(state.cooldowns.length>=1000)return fail(429);
+   state.cooldowns.push({key,until:t+submitCooldownMs});
+   return {status:200};
+  }),
   submit:action(user,(uid,t,text)=>{
    const prompt=cleaned(text,2000);if(!prompt)return fail(400);
    if(items.size>=maxItems)return fail(429);

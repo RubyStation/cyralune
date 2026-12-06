@@ -19,9 +19,18 @@ function validRecord(r) {
     (r.state==='reported' ? REPORTS.has(r.report) : r.report===null) &&
     Object.keys(r).length===7;
 }
+function validCooldowns(data) {
+  if(data.cooldowns===undefined)return true; // existing v1 blobs remain valid
+  const entries=data.cooldowns;
+  return Array.isArray(entries)&&entries.length<=1000&&
+    entries.every(e=>e&&Object.keys(e).length===2&&typeof e.key==='string'&&
+      /^[0-9a-f]{64}$/.test(e.key)&&Number.isSafeInteger(e.until)&&
+      e.until>data.lastTime&&e.until<=data.lastTime+3000)&&
+    new Set(entries.map(e=>e.key)).size===entries.length;
+}
 function validate(data) {
   if (!data||data.schema!==SCHEMA||!Number.isSafeInteger(data.lastTime)||data.lastTime<0||
-      !Array.isArray(data.items)||data.items.length>100||
+      !Array.isArray(data.items)||data.items.length>100||!validCooldowns(data)||
       !data.items.every(validRecord)||new Set(data.items.map(r=>r.id)).size!==data.items.length)
     throw Error('Review storage unavailable.');
   return data;

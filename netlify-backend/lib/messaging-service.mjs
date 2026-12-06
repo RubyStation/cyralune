@@ -25,6 +25,8 @@ function response(result){
   const status=result?.status;
   if(status!==200&&status!==201){
     const code=errors.has(status)?status:503;
+    if(code===429&&Number.isInteger(result?.retryAfter)&&result.retryAfter>=1&&result.retryAfter<=3)
+      return new Response(JSON.stringify({error:'Wait before sending another message.'}),{status:429,headers:{...headers,'retry-after':String(result.retryAfter)}});
     return new Response(JSON.stringify({error:errors.get(code)}),{status:code,headers});
   }
   const {status:_status,...body}=result;
@@ -79,16 +81,18 @@ const descriptor=(keys,valid,run)=>({keys:['action',...keys],valid,run});
 const hasId=b=>idValid(b.id);
 const always=()=>true;
 
-export function createMessagingHandlers({adminAuth,projectId,userUids,reviewerUids,userOrigin,reviewerOrigin,stateStore,budget,classify,now,env=process.env,fetchImpl,timeoutMs}={}){
+export function createMessagingHandlers({adminAuth,projectId,userUids,reviewerUids,userOrigin,reviewerOrigin,stateStore,budget,classify,now,env=process.env,fetchImpl,timeoutMs,submitCooldownMs=0}={}){
   if(!httpsOrigin(userOrigin)||!httpsOrigin(reviewerOrigin)||userOrigin===reviewerOrigin||
      typeof stateStore?.transaction!=='function')throw Error('Separate authorized origins and durable review storage required.');
-  const queue=createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,stateStore,now,env});
+  const queue=createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,stateStore,now,env,submitCooldownMs});
   const userAuth=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:userUids,now});
   const reviewerAuth=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:reviewerUids,now});
   const gate=createContentGate({classify});
   const connector=createClaudeDraftConnector({queue,budget,classify,env,fetchImpl,timeoutMs});
   const userActions=Object.freeze({
     submit:descriptor(['text'],b=>typeof b.text==='string'&&b.text.trim().length>0&&b.text.length<=2000,async(h,b)=>{
+      const allowed=await queue.reserveSubmission(h);
+      if(allowed.status!==200)return allowed;
       // Don't persist rejected content, including normalized private data.
       if(!(await gate.input(b.text)).allowed)return fail(422);
       return queue.submit(h,b.text);
@@ -117,6 +121,6 @@ export function createRuntimeMessagingHandlers(config){
   // browser/production runtime configuration. No public handler is installed.
   return createMessagingHandlers({
     ...config,adminAuth,classify,fetchImpl:globalThis.fetch,
-    stateStore:openRuntimeReviewStore(),budget:openRuntimeBudget()
+    stateStore:openRuntimeReviewStore(),budget:openRuntimeBudget(),submitCooldownMs:3000
   });
 }

@@ -183,3 +183,20 @@ operational monitoring and deletion, and independent release approval are
 still not configured. The runtime adapter does not create a public endpoint
 or activate the Claude key. Review the provider's current youth-serving
 application requirements and confirm the approved network and use case.
+
+## Three-second send cooldown
+
+The production messaging composition now enforces a three-second interval
+per verified sender before invoking moderation or accepting a new prompt.
+The short-lived, pseudonymous cooldown marker is updated atomically with
+the existing review store, so refreshing the browser, deleting a message
+or sending simultaneous requests from multiple instances does not bypass
+the interval. A rejected attempt within the interval returns HTTP 429 with
+a Retry-After header. Expired markers are pruned on access and by the
+existing purge operation. No text or credential is stored in the marker.
+
+This is a rate limit, not a replacement for independent enrollment,
+moderation, human review, provider-side spending limits or the existing
+budget ledger. No live endpoint or credential was activated. The full
+local suite has 98 passing tests, including simultaneous send attempts,
+message deletion, separate sender intervals and rejection before moderation.
