@@ -103,3 +103,26 @@ The operator must check the function logs and Blobs page after deployment,
 then remove the initialization flag. A successful deployment alone does not
 prove storage initialization succeeded. No actual cloud execution has been
 verified; the 73 local tests cover the logic with fixtures.
+
+## Durable supervised message delivery foundation
+
+The existing independently authenticated review queue now optionally uses
+`lib/review-store.mjs`, a separate site-wide Netlify Blobs store using
+strong reads and conditional updates. This preserves message and approval
+state across different function instances, stops concurrent changes from
+bypassing review or capacity, and rejects corrupt/unavailable storage.
+Only the originating approved user may see an independently released answer.
+An approved reviewer can purge expired records; reporting removes raw text.
+
+The storage is **not provisioned or exposed as a network endpoint**. The
+queue accepts reviewer-staged answers only and retains the mock-mode guard.
+It has no provider connector or real API credentials. Before any reviewed
+release, the operator needs to configure real identity verification and
+independent authorization, safe data retention/physical expiry sweeping,
+report monitoring, provider eligibility and authorized network access,
+effective moderation and actual model spending enforcement. Records are
+stored in the separate queue only when explicitly initialized; expiry is
+enforced on access, not a background erasure guarantee. Existing budget
+storage and production functions are unchanged.
+
+The full local suite has 78 tests, including five new storage/review tests.

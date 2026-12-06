@@ -1,31 +1,43 @@
 // Server-only supervised review workflow. No provider, secret, HTTP route,
 // deployment or real identity verification is configured by this module.
 // An operator must supply a trusted Firebase Admin SDK and verified allowlists.
+// Optional transaction storage persists review state; no remote route is exposed.
 import {randomUUID} from 'node:crypto';
 import {createFirebaseAuthBoundary} from './firebase-auth.mjs';
 import {assertMockConfig} from './guard.mjs';
 import {containsLikelyPrivateText} from '../nyx-static/zentra-ai-safety.mjs';
 const reportKinds=new Set(['unsafe-content','privacy','other']);
 const fail=status=>({status});
-export function createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,now=()=>Date.now(),ttlMs=60*60*1000,maxItems=40,env=process.env}={}){
+export function createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,now=()=>Date.now(),ttlMs=60*60*1000,maxItems=40,env=process.env,stateStore}={}){
  assertMockConfig(env);
  if(!Array.isArray(userUids)||!userUids.length||!Array.isArray(reviewerUids)||!reviewerUids.length||reviewerUids.some(uid=>userUids.includes(uid)))throw Error('Separate verified user and reviewer access lists required.');
  if(!Number.isSafeInteger(ttlMs)||ttlMs<1||ttlMs>24*60*60*1000||!Number.isSafeInteger(maxItems)||maxItems<1||maxItems>100)throw Error('Invalid review retention or capacity.');
  const user=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:userUids,now});
  const reviewer=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:reviewerUids,now});
- const items=new Map();
+ if(stateStore!==undefined&&typeof stateStore?.transaction!=='function')throw Error('Invalid review storage.');
+ let items=new Map();
+ let memory={lastTime:0,items:[]};
+ const transaction=stateStore?fn=>stateStore.transaction(fn):async fn=>{
+   const next=structuredClone(memory),result=fn(next);memory=next;return result;
+ };
  const time=()=>{const value=now();if(!Number.isSafeInteger(value)||value<0)throw Error('Review clock unavailable.');return value;};
- let lastTime=0;
- const expire=()=>{const t=time();if(t<lastTime)throw Error('Review clock moved backwards.');lastTime=t;for(const [id,item] of items)if(item.expiresAt<=t)items.delete(id);return t;};
+ const expire=(state)=>{const t=time();if(t<state.lastTime)throw Error('Review clock moved backwards.');state.lastTime=t;for(const [id,item] of items)if(item.expiresAt<=t)items.delete(id);return t;};
  const cleaned=(value,max)=>typeof value==='string'&&value.trim()&&value.length<=max&&!containsLikelyPrivateText(value)?value.trim():null;
  const summary=item=>({id:item.id,state:item.state,expiresAt:item.expiresAt});
  const action=(auth,fn)=>async(header,...args)=>{
-  try{const identity=await auth.authenticate(header);if(!identity.ok)return fail(identity.status);const t=expire();return fn(identity.uid,t,...args);}
+  try{const identity=await auth.authenticate(header);if(!identity.ok)return fail(identity.status);
+   return await transaction(state=>{
+    items=new Map(state.items.map(item=>[item.id,item]));
+    const t=expire(state);
+    const result=fn(identity.uid,t,...args);
+    state.items=[...items.values()];return result;
+   });}
   catch{return fail(503);}
  };
  const operatorItem=(id)=>typeof id==='string'?items.get(id):undefined;
  const ownedItem=(uid,id)=>{const item=operatorItem(id);return item?.uid===uid?item:undefined;};
  return Object.freeze({
+  purgeExpired:action(reviewer,()=>({status:200})),
   submit:action(user,(uid,t,text)=>{
    const prompt=cleaned(text,2000);if(!prompt)return fail(400);
    if(items.size>=maxItems)return fail(429);
