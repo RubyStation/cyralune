@@ -60,3 +60,13 @@ for reviewers, and validates complete safety decisions before a provider
 draft can be shown. No real identity or moderation service was configured.
 The operator must validate enrollment, review processes and provider
 requirements before live activation; tests use synthetic dependencies only.
+
+## Account-free guest access
+
+The internal production messaging composition now takes independently
+verified guest sessions rather than visitor accounts. Guest credentials
+are temporary, non-profile identifiers. The operator must select and
+validate a real privacy-preserving age-assurance and consent verifier,
+human check, secure session transport, expiry/revocation procedures and
+remaining safeguards before connecting the live Claude credential.
+The code is not a released verification service or production approval.

@@ -9,6 +9,7 @@ import {openRuntimeReviewStore} from './review-store.mjs';
 import {openRuntimeBudget} from './netlify-budget-storage.mjs';
 import {createProductionAccess} from './production-access.mjs';
 import {createProductionClassifier} from './production-safety.mjs';
+import {createGuestSessionBoundary,openRuntimeGuestStore} from './guest-sessions.mjs';
 
 const headers=Object.freeze({
   'content-type':'application/json; charset=utf-8','cache-control':'no-store',
@@ -81,11 +82,11 @@ const descriptor=(keys,valid,run)=>({keys:['action',...keys],valid,run});
 const hasId=b=>idValid(b.id);
 const always=()=>true;
 
-export function createMessagingHandlers({adminAuth,projectId,userUids,reviewerUids,userOrigin,reviewerOrigin,stateStore,budget,classify,now,env=process.env,fetchImpl,timeoutMs,submitCooldownMs=0}={}){
+export function createMessagingHandlers({adminAuth,projectId,userUids,reviewerUids,userOrigin,reviewerOrigin,stateStore,budget,classify,now,env=process.env,fetchImpl,timeoutMs,submitCooldownMs=0,guestAuth}={}){
   if(!httpsOrigin(userOrigin)||!httpsOrigin(reviewerOrigin)||userOrigin===reviewerOrigin||
      typeof stateStore?.transaction!=='function')throw Error('Separate authorized origins and durable review storage required.');
-  const queue=createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,stateStore,now,env,submitCooldownMs});
-  const userAuth=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:userUids,now});
+  const queue=createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,stateStore,now,env,submitCooldownMs,guestAuth});
+  const userAuth=guestAuth??createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:userUids,now});
   const reviewerAuth=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:reviewerUids,now});
   const gate=createContentGate({classify});
   const connector=createClaudeDraftConnector({queue,budget,classify,env,fetchImpl,timeoutMs});
@@ -115,12 +116,16 @@ export function createMessagingHandlers({adminAuth,projectId,userUids,reviewerUi
 // Future trusted Netlify runtime composition only. No storage provisioning,
 // exported HTTP function, or automatic invocation occurs here.
 export function createRuntimeMessagingHandlers(config){
-  const adminAuth=createProductionAccess(config);
+  const adminAuth=createProductionAccess({...config,userUids:[]});
+  const guestAuth=createGuestSessionBoundary({stateStore:openRuntimeGuestStore(),verifyProof:config.verifyGuestProof,audience:config.userOrigin});
   const classify=createProductionClassifier({moderate:config.moderate});
   // Do not accept an unvalidated classifier or substituted transport from a
   // browser/production runtime configuration. No public handler is installed.
-  return createMessagingHandlers({
-    ...config,adminAuth,classify,fetchImpl:globalThis.fetch,
+  const handlers=createMessagingHandlers({
+    ...config,userUids:[],guestAuth,adminAuth,classify,fetchImpl:globalThis.fetch,
     stateStore:openRuntimeReviewStore(),budget:openRuntimeBudget(),submitCooldownMs:3000
   });
+  // Private host integration only; never expose raw verification assertions or
+  // bearer credentials to logs, URLs, or public browser storage.
+  return Object.freeze({...handlers,guestAuth});
 }

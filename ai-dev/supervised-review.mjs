@@ -8,12 +8,12 @@ import {assertMockConfig} from './guard.mjs';
 import {containsLikelyPrivateText} from '../nyx-static/zentra-ai-safety.mjs';
 const reportKinds=new Set(['unsafe-content','privacy','other']);
 const fail=status=>({status});
-export function createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,now=()=>Date.now(),ttlMs=60*60*1000,maxItems=40,env=process.env,stateStore,submitCooldownMs=0}={}){
+export function createSupervisedReviewQueue({adminAuth,projectId,userUids,reviewerUids,now=()=>Date.now(),ttlMs=60*60*1000,maxItems=40,env=process.env,stateStore,submitCooldownMs=0,guestAuth}={}){
  assertMockConfig(env);
  if(![0,3000].includes(submitCooldownMs)||(submitCooldownMs&&!stateStore))throw Error('Invalid submission cooldown configuration.');
- if(!Array.isArray(userUids)||!userUids.length||!Array.isArray(reviewerUids)||!reviewerUids.length||reviewerUids.some(uid=>userUids.includes(uid)))throw Error('Separate verified user and reviewer access lists required.');
+ if(!Array.isArray(userUids)||(!guestAuth&&!userUids.length)||!Array.isArray(reviewerUids)||!reviewerUids.length||reviewerUids.some(uid=>userUids.includes(uid)||uid.startsWith('guest:'))||(guestAuth&&typeof guestAuth.authenticate!=='function'))throw Error('Separate verified user and reviewer access lists required.');
  if(!Number.isSafeInteger(ttlMs)||ttlMs<1||ttlMs>24*60*60*1000||!Number.isSafeInteger(maxItems)||maxItems<1||maxItems>100)throw Error('Invalid review retention or capacity.');
- const user=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:userUids,now});
+ const user=guestAuth??createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:userUids,now});
  const reviewer=createFirebaseAuthBoundary({adminAuth,projectId,allowedUids:reviewerUids,now});
  if(stateStore!==undefined&&typeof stateStore?.transaction!=='function')throw Error('Invalid review storage.');
  let items=new Map();

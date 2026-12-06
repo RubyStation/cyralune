@@ -200,3 +200,30 @@ moderation, human review, provider-side spending limits or the existing
 budget ledger. No live endpoint or credential was activated. The full
 local suite has 98 passing tests, including simultaneous send attempts,
 message deletion, separate sender intervals and rejection before moderation.
+
+## Account-free verified guest sessions
+
+The production runtime now supports a separate opaque guest-session
+credential instead of a visitor Firebase account. A trusted independent
+verification service must confirm the human check, eligible age band,
+required guardian consent for teens, intended site and a fresh one-time
+assertion before a guest credential can be issued. Self-declared or
+browser-provided flags cannot serve as verification.
+
+The server-side guest storage uses strong reads and conditional writes.
+It remembers the guest for up to seven days, or a shorter verified
+eligibility period, and rejects reused assertions, expired and revoked
+credentials. Only hashed credentials and assertion IDs with expiry times
+are stored. No names, dates of birth, identity documents or profile
+pictures are stored here. Expired markers are pruned on access. Guest
+credentials cannot authenticate as reviewers. Existing cooldown,
+privacy, moderation, budget and review protections remain intact.
+
+The integration is deliberately not a deployed endpoint. A real vetted
+age-assurance/human-check and consent verifier, independently authorized
+reviewer and live moderation service still need to be configured and
+validated. The operator must provision guest/review storage, arrange
+revocation and retention procedures, and bind the private session to a
+secure host transport (not a URL or locally stored bearer token). The
+current public frontend remains a local preview. 103 local fixture
+tests pass; no real verification or API request has occurred.

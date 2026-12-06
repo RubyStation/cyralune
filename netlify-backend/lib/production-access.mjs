@@ -13,12 +13,12 @@ function eligible(claims,role,seconds){
 export function createProductionAccess({adminAuth,projectId,userUids,reviewerUids,now=()=>Date.now()}={}){
   if(typeof adminAuth?.verifyIdToken!=='function'||typeof adminAuth?.getUser!=='function'||
      typeof projectId!=='string'||!projectId.trim()||
-     !Array.isArray(userUids)||!userUids.length||!Array.isArray(reviewerUids)||!reviewerUids.length)
+     !Array.isArray(userUids)||!Array.isArray(reviewerUids)||!reviewerUids.length)
     throw Error('Verified production enrollment configuration required.');
   const roles=new Map();
   for(const [role,uids] of [['learner',userUids],['reviewer',reviewerUids]]){
     for(const uid of uids){
-      if(!validUid(uid)||roles.has(uid))throw Error('Invalid or overlapping enrollment.');
+      if(!validUid(uid)||uid.startsWith('guest:')||roles.has(uid))throw Error('Invalid or overlapping enrollment.');
       roles.set(uid,role);
     }
   }

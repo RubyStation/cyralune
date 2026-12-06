@@ -6,7 +6,7 @@ const normalize = text => text.normalize('NFKC').replace(/[\u200B-\u200F\u202A-\
 function containsPrivate(text) {
   const normalized = normalize(text);
   return containsLikelyPrivateText(normalized) ||
-    /\b(?:nfp_[A-Za-z0-9_-]{20,}|gcp_[A-Za-z0-9_-]{20,})\b/.test(normalized) ||
+    /\b(?:zg_[a-f0-9]{64}|nfp_[A-Za-z0-9_-]{20,}|gcp_[A-Za-z0-9_-]{20,})\b/.test(normalized) ||
     /\bBearer\s+[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/i.test(normalized) ||
     /(?:^|[^\d])(?:\d[ -]?){11,18}\d(?!\d)/.test(normalized) ||
     /\b(?:home address|street address|credit card|social security number)\s*[:=]\s*\S+/i.test(normalized);
