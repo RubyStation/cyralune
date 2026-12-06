@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBudgetBootstrap} from '../budget-build-plugin/index.js';
+import {createBudgetBootstrap} from '../budget-build-plugin/bootstrap.js';
+import * as plugin from '../budget-build-plugin/index.js';
 import {createBudgetLedger, CAP} from '../lib/budget.mjs';
 
 const enabled = {ZENTRA_INITIALIZE_BUDGET:'1', NETLIFY:'true', CONTEXT:'production'};
@@ -56,4 +57,9 @@ test('bootstrap reports generic failure without leaking private SDK diagnostics'
   assert.equal(h.events.length,1);
   assert.match(h.events[0].failure,/initialization failed/);
   assert.doesNotMatch(JSON.stringify(h.events),/private token fixture/);
+});
+
+test('Netlify plugin entry exports only valid lifecycle events',()=>{
+  assert.deepEqual(Object.keys(plugin),['onPostBuild']);
+  assert.equal(typeof plugin.onPostBuild,'function');
 });
