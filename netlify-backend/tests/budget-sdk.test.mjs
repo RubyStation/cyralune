@@ -70,3 +70,41 @@ test('credential errors are sanitized and command does not read provider keys',a
   await ledger.initialize();
   assert.deepEqual(accessed,['NETLIFY_SITE_ID','NETLIFY_AUTH_TOKEN']);
 });
+
+test('missing and malformed configuration has distinct safe diagnostics', async()=>{
+  for (const [config,code] of [
+    [{},'SITE_ID_MISSING'],
+    [{NETLIFY_SITE_ID:'invalid'},'SITE_ID_INVALID'],
+    [{NETLIFY_SITE_ID:env.NETLIFY_SITE_ID},'TOKEN_MISSING'],
+    [{...env,NETLIFY_AUTH_TOKEN:'bad private fixture'},'TOKEN_INVALID']
+  ]) {
+    const result=await runBudgetCommand(['initialize'],{open:()=>openOperatorBudget(config,()=>{throw Error('should not open SDK')})});
+    assert.equal(result.code,code);
+    assert.equal(result.phase,'configuration');
+    assert.equal(result.ok,false);
+    assert.doesNotMatch(JSON.stringify(result),/bad private fixture/);
+  }
+});
+
+test('SDK permission and missing resource failures produce safe codes, not response bodies', async()=>{
+  for (const [status,code] of [[401,'NETLIFY_ACCESS_DENIED'],[403,'NETLIFY_ACCESS_DENIED'],[404,'NETLIFY_NOT_FOUND'],[400,'NETLIFY_REQUEST_REJECTED']]) {
+    const open=()=>openOperatorBudget(env,opts=>getStore({...opts,fetch:async()=>new Response('private server fixture',{status})}));
+    const result=await runBudgetCommand(['initialize'],{open});
+    assert.equal(result.code,code);
+    assert.equal(result.phase,'initialize');
+    assert.equal(result.ok,false);
+    assert.doesNotMatch(JSON.stringify(result),/private server fixture|fake-test-fixture/);
+  }
+});
+
+test('network error and missing ledger remain fail-closed',async()=>{
+  const open=()=>({snapshot:async()=>{throw new TypeError('fetch failed')}});
+  const network=await runBudgetCommand(['status'],{open});
+  assert.equal(network.code,'NETWORK_UNAVAILABLE');
+  assert.equal(network.phase,'read');
+  const f=sdkFixture();
+  const missing=await runBudgetCommand(['status'],{open:()=>openOperatorBudget(env,f.sdk)});
+  assert.equal(missing.code,'STORAGE_UNAVAILABLE');
+  assert.equal(missing.phase,'read');
+  assert.equal(f.writes(),0);
+});
