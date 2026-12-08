@@ -36,3 +36,8 @@ export function mockReply(context,guide=()=> 'The mock provider has no general-p
  return String(guide(prompt)).slice(0,LIMITS.maxOutputChars);
 }
 export function chunks(text,size=28){const chars=Array.from(String(text).slice(0,LIMITS.maxOutputChars));const result=[];for(let i=0;i<chars.length;i+=size)result.push(chars.slice(i,i+size).join(''));return result;}
+
+// Treat all response text (including markup) as text, never as browser HTML.
+export function renderChatText(element, text){
+ element.textContent=String(text);
+}
