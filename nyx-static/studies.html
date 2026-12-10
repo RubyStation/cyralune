@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="./zentra-settings.css?v=1">
   <link rel="stylesheet" href="./zentra-next.css?v=2">
   <link rel="stylesheet" href="./zentra-ai.css?v=3">
+  <link rel="stylesheet" href="./home-purple.css?v=1">
   <script>try{const p=JSON.parse(localStorage.getItem("zentra-personal-v1")||"{}");if(["full","reduced","off"].includes(p.motion))document.documentElement.dataset.zsMotion=p.motion;}catch{}</script>
   <script defer src="./zentra-personal.js?v=13"></script>
   <link rel="stylesheet" href="./zentra-startup-studio.css?v=5">
@@ -69,6 +70,24 @@
             </form>
             <div id="zentra-results" class="zentra-results" role="listbox" aria-label="Search results" hidden></div>
           </div>
+          <section class="home-featured" aria-labelledby="home-featured-title">
+            <h2 id="home-featured-title">Featured Picks</h2>
+            <div class="home-featured-grid">
+              <article class="home-pick home-pick-anime">
+                <img src="./assets/home-jujutsu-kaisen.jpeg" alt="Jujutsu Kaisen featured artwork">
+                <div class="home-pick-copy"><span>ANIME</span><h3>Jujutsu Kaisen</h3><a href="#anime">Explore Anime <b aria-hidden="true">›</b></a></div>
+              </article>
+              <article class="home-pick home-pick-game">
+                <img src="./assets/home-crossy-road.png" alt="Crossy Road game artwork">
+                <div class="home-pick-copy"><span>GAME</span><h3>Crossy Road</h3><a href="#games">Explore Games <b aria-hidden="true">›</b></a></div>
+              </article>
+            </div>
+          </section>
+          <nav class="home-shortcuts" aria-label="Explore Zentra">
+            <a href="#anime"><span aria-hidden="true">▣</span>Anime</a>
+            <a href="#games"><span aria-hidden="true">♧</span>Games</a>
+            <a href="#ai"><span aria-hidden="true">✧</span>Zentra AI</a>
+          </nav>
           <nav class="zentra-portals" aria-label="Explore Zentra">
             <a class="zentra-portal" data-kind="anime" href="#anime">
               <div class="zentra-portal-header"><svg class="zentra-portal-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.6"/><path d="M10.15 9.2 15.7 12l-5.55 2.8Z" stroke="none" fill="currentColor"/></svg><span class="zentra-portal-brand">ZENTRA</span></div>
